@@ -10,13 +10,13 @@ google chrome documents
 
 https://developer.chrome.com/blog/devtools-grounded-real-world?hl=ko
 
-![{175D93CE-C7B2-4A67-8B63-B55DA1584B2A}.png](attachment:0ca10a41-251f-4f5e-acae-fc8e7177b8e2:175D93CE-C7B2-4A67-8B63-B55DA1584B2A.png)
+![image1.png](./src/image.png)
 
 보정을 누르면 모바일 기기에 맞도록 CPU를 제한한다.
 
 일반적인 휴대기기와 하위등급 휴대기기에 맞게 성능을 제한하기 때문에 좋은 컴퓨터를 사용하더라도 일정한 수준의 성능제어를 할 수 있을 것으로 기대한다.
 
-![{49204465-2771-4A00-A594-DCB9A71137F4}.png](attachment:27dca0c1-4084-4a8e-b3d0-847e85a3461e:49204465-2771-4A00-A594-DCB9A71137F4.png)
+![image2.png](./src/image2.png)
 
 만약 사양이 변경되거나 일시적으로 보정에 문제가 생겼다고 하더라도 재보정 할 수 있다.
 
@@ -24,7 +24,7 @@ https://developer.chrome.com/blog/devtools-grounded-real-world?hl=ko
 
 DevTools에서의 성능제한 방식은 간단한데, 원래의 스레드에서 n%의 시간동안 정지되도록 해서 성능에 제한을 건다.
 
-![{62B6023B-9A22-472D-9C80-0FF6CFF5A504}.png](attachment:cb48587a-f033-4e05-96fa-ef58f8150a3e:62B6023B-9A22-472D-9C80-0FF6CFF5A504.png)
+![image3.png](./src/image3.png)
 
 위처럼 약 3배의 성능제한이 걸린다면 33.3%만 운용하고 나머지 66.7%는 시간이 정지되는 방식이다.
 
@@ -34,7 +34,7 @@ DevTools에서의 성능제한 방식은 간단한데, 원래의 스레드에서
 
 그래서 해당 기능은 임시적으로 속도 측정에 사용해야하고 반드시 실제 적용하는 기기(모바일)을 사용해서 테스트를 해야 완벽한 문제도출이 가능하다.
 
-![image.png](attachment:29997f4a-9774-4ec8-8517-266450b71dff:image.png)
+![image4.png](./src/image4.png)
 
 이런식으로 측정 항복 패널의 측정 항목 통계에서 트레이스에서 측정된 측정항목이 실제 사용자가 경험하는 측정항목과 다른경우 알람을 받을 수 있다.
 
