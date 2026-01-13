@@ -6,9 +6,7 @@
 
 ## Setting → Throttling → Calibrate
 
-google chrome documents
-
-https://developer.chrome.com/blog/devtools-grounded-real-world?hl=ko
+[google chrome documents](https://developer.chrome.com/blog/devtools-grounded-real-world?hl=ko)
 
 ![image1.png](./src/image.png)
 
@@ -41,3 +39,4 @@ DevTools에서의 성능제한 방식은 간단한데, 원래의 스레드에서
 ### ps.
 
 노션 작성하면서 스크린샷 찍는다고 해당 기능을 켜놨는데 블럭 몇개 옮기는 것도 굉장히 느려졌다.
+잘 작동하는 것 같다.
