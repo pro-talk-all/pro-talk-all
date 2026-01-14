@@ -8,6 +8,7 @@
 
 - [기획 참고사항 정리](./Planning/README.md)
 - [AI 새 기술의 사조 정리](./AI/README.md)
+- [프로젝트 매니지먼트](./조영재/260114/Planning/ProjectManagement.md)
 
 ## 프로젝트 기술 확보를 위한 공부
 
@@ -20,6 +21,11 @@
 
 - [260114](./조영재/260114/React/README.md)
   - [Vite](./조영재/260114/React/HowToStartReactWithVite.md)
+
+### Design Pattern
+
+- [260114](./조영재/260114/README.md)
+  - [Observer Pattern](./조영재/260114/GoF/ObserverPattern.md)
 
 ### Java
 
