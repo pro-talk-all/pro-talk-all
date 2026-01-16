@@ -33,6 +33,8 @@
 
 - [260114](./260114/README.md)
   - [Observer Pattern](./260114/GoF/ObserverPattern.md)
+- [260116](./260116/README.md)
+  - [Static Factory Method Pattern](./260116/GoF/StaticFactoryMethodPattern.md)
 
 ### Collaboration
 - [260115](./260115/README.md)
