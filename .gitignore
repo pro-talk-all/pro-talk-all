@@ -1,0 +1,8 @@
+# Environment Variables
+.env
+
+# Database Data
+db-data/
+
+# JetBrains IDE
+**/.idea/
