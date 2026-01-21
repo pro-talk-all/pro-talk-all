@@ -6,3 +6,12 @@ db-data/
 
 # JetBrains IDE
 **/.idea/
+**/.iml
+
+# VS Code
+.vscode/
+
+# OS System Files
+.DS_Store
+Thumbs.db
+

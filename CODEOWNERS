@@ -1,9 +1,6 @@
-# 백엔드 코드는 백엔드 리드가 승인해야 함
-/backend/ @be_lead_id @be_sub_id
+/backend/ @jimin5305
 
-# 프론트엔드 코드는 프론트 리드가 승인해야 함
-/frontend/ @fe_lead_id
+/frontend/ @echo9810
 
-# CI 설정 등 공통은 팀장이 승인
-/.gitlab-ci.yml @team_leader
-/package.json @team_leader
+/.gitlab-ci.yml @kyubongg
+/package.json @kyubongg

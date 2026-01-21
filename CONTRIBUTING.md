@@ -20,21 +20,20 @@
 [#이슈번호] 타입: 설명
 
 - 상세 내용 (선택)
-```
 
 ### 타입 종류
 | 타입 | 설명 |
 |---|---|
-| `Feat` | 새로운 기능 추가 |
-| `Fix` | 버그 수정 |
-| `Refactor` | 코드 리팩토링 (기능 변경 없음) |
-| `Docs` | 문서 수정 |
-| `Style` | 코드 포맷팅 (로직 변경 없음) |
-| `Chore` | 빌드, 패키지 매니저 설정 등 |
+| `feat` | 새로운 기능 추가 |
+| `fix` | 버그 수정 |
+| `refactor` | 코드 리팩토링 (기능 변경 없음) |
+| `docs` | 문서 수정 |
+| `style` | 코드 포맷팅 (로직 변경 없음) |
+| `chore` | 빌드, 패키지 매니저 설정 등 |
 | `Test` | 테스트 코드 |
 
 ### 예시
-> `[#12] Feat: 사용자가 입력한 독서 기록 저장 API 구현`
+> `[#12] feat: 사용자가 입력한 독서 기록 저장 API 구현`
 
 ## 3. Merge Request (MR) Rules
 
@@ -45,3 +44,4 @@
 ## 4. Development Setup
 - **Line Ending**: `.gitattributes`에 의해 LF로 강제됩니다.
 - **Code Style**: Root의 `.editorconfig`를 통해 IDE 설정을 통일합니다.
+```

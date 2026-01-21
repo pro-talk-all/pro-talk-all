@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     environment {
+        COMPOSE_PROJECT_NAME = 'protalk'
         MYSQL_ROOT_PASSWORD = credentials('mysql-root-password')
         MYSQL_DATABASE      = credentials('mysql-database-name')
         MYSQL_USER          = credentials('mysql-user-id')
@@ -32,6 +33,7 @@ pipeline {
 
         stage('Build & Deploy') {
             steps {
+                sh 'docker rm -f protalk_backend protalk_frontend || true'
                 sh 'docker-compose up -d --build backend frontend'
             }
         }
