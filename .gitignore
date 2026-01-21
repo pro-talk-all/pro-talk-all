@@ -4,6 +4,12 @@
 # Database Data
 db-data/
 
+# SSL Certificates (Important!)
+certbot/
+
+# Jenkins Data (If local)
+jenkins_home/
+
 # JetBrains IDE
 **/.idea/
 **/.iml
@@ -14,4 +20,3 @@ db-data/
 # OS System Files
 .DS_Store
 Thumbs.db
-
