@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     environment {
+        COMPOSE_PROJECT_NAME = 'protalk'
         MYSQL_ROOT_PASSWORD = credentials('mysql-root-password')
         MYSQL_DATABASE      = credentials('mysql-database-name')
         MYSQL_USER          = credentials('mysql-user-id')
