@@ -32,6 +32,9 @@ pipeline {
         }
 
         stage('Build & Deploy') {
+            when {
+                branch 'master'
+            }
             steps {
                 sh '''
                     docker rm -f protalk_backend protalk_frontend || true
