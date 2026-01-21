@@ -32,7 +32,8 @@ pipeline {
 
         stage('Build & Deploy') {
             steps {
-                sh 'docker-compose up -d --build backend frontend'
+                sh 'docker rm -f protalk_backend protalk_frontend || true'
+                sh 'docker compose up -d --build backend frontend'
             }
         }
 
