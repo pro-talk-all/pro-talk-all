@@ -28,3 +28,5 @@ spring:
 # JWT Configuration
 jwt:
   secret: LhzJEC30kHTtYsnPShNUnsioBcGZlucEwbDEvpDK6iP
+  access-expiration: 3600000      # Access Token 1시간
+  refresh-expiration: 604800000   # Refresh Token 7일
