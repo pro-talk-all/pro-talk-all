@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @NoArgsConstructor
-public class RefreshRequest {
-    private String refreshToken;
+public class LoginRequestDto {
+    private String email;
+    private String password;
 }
