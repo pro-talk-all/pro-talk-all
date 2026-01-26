@@ -1,0 +1,43 @@
+package com.ssafy.ipv6.backend.auth.util;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ResponseCookie;
+
+public class CookieUtil {
+
+    private static final String REFRESH_TOKEN_COOKIE_NAME = "refreshToken";
+
+    // sameSite 옵션을 사용하기 위해 ResponseCookie를 사용함.
+    public static ResponseCookie createRefreshTokenCookie(String refreshToken, long maxAgeMillis) {
+        return ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, refreshToken)
+                .httpOnly(true)
+                .secure(true)
+                .path("/api/auth")
+                .maxAge(maxAgeMillis / 1000)
+                .sameSite("Strict")
+                .build();
+    }
+
+    public static ResponseCookie deleteRefreshTokenCookie() {
+        return ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
+                .httpOnly(true)
+                .secure(true)
+                .path("/api/auth")
+                .maxAge(0)
+                .sameSite("Strict")
+                .build();
+    }
+
+    public static String getRefreshTokenFromCookie(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (REFRESH_TOKEN_COOKIE_NAME.equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
+    }
+}
