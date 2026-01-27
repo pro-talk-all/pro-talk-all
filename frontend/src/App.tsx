@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MainLayout } from '@components/layout';
 import { SimulationPage } from '@pages/SimulationPage';
+import { MyVocabPage } from "@pages/vocab/MyVocabPage.tsx";
 
 function App() {
   const [currentPage, setCurrentPage] = useState('simulation');
@@ -22,7 +23,7 @@ function App() {
       case 'chat':
         return <div className="p-8 text-gray-500">채팅 페이지 (준비중)</div>;
       case 'vocabulary':
-        return <div className="p-8 text-gray-500">단어장 페이지 (준비중)</div>;
+        return <MyVocabPage />;
       case 'history':
         return <div className="p-8 text-gray-500">학습 기록 페이지 (준비중)</div>;
       case 'mypage':
