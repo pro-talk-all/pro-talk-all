@@ -10,6 +10,8 @@ import com.ssafy.ipv6.backend.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.dto.ErrorCode;
 import com.ssafy.ipv6.backend.exception.CustomException;
 import com.ssafy.ipv6.backend.mail.service.MailService;
+import com.ssafy.ipv6.backend.rank.entity.RankEntity;
+import com.ssafy.ipv6.backend.rank.respository.RankRepository;
 import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,7 @@ public class AuthServiceImpl implements AuthService {
     private final MailService mailService;
     private final CompanyRepository companyRepository;
     private final LoginLogService loginLogService;
+    private final RankRepository rankRepository;
 
     @Override
     public LoginResponseDto login(LoginRequestDto request, String ipAddress, String userAgent) {
@@ -82,7 +85,10 @@ public class AuthServiceImpl implements AuthService {
             CompanyEntity company = companyRepository.findByCompanyName(request.getCompanyName())
                 .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
-            user = UserEntity.fromCompanyUser(request, encodedPassword, company);
+            RankEntity rank = rankRepository.findByCompany_CompanyNameAndRankName(request.getCompanyName(), request.getRankName())
+                .orElseThrow(() -> new CustomException(ErrorCode.RANK_NOT_FOUND));
+
+            user = UserEntity.fromCompanyUser(request, encodedPassword, company, rank);
         } else {
             user = UserEntity.fromGeneralUser(request, encodedPassword);
         }

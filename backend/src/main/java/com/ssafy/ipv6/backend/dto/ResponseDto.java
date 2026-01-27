@@ -152,6 +152,8 @@ public class ResponseDto<T> {
         return error(ErrorCode.OJT_PROGRESS_NOT_FOUND);
     }
 
+    public static  ResponseEntity<ResponseDto<Void>> rankNotFound() { return error(ErrorCode.RANK_NOT_FOUND); }
+
     // 409 Conflict
     // 이미 가입된 이메일
     public static ResponseEntity<ResponseDto<Void>> duplicateEmail() {

@@ -12,4 +12,5 @@ public class SignUpRequestDto {
     private String phoneNumber;
     private String birth;
     private String companyName;
+    private String rankName;
 }
