@@ -2,6 +2,8 @@ package com.ssafy.ipv6.backend.user.entity;
 
 import com.ssafy.ipv6.backend.auth.dto.Request.SignUpRequestDto;
 import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.rank.entity.RankEntity;
+import com.ssafy.ipv6.backend.user.dto.request.UserUpdateRequestDto;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -52,14 +54,19 @@ public class UserEntity {
     @JoinColumn(name = "company_id")
     private CompanyEntity company;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "rank_id")
+    private RankEntity rank;
+
     @Builder(access = AccessLevel.PRIVATE)
-    private UserEntity(String email, String password, String name, String phoneNumber, String birth, CompanyEntity company) {
+    private UserEntity(String email, String password, String name, String phoneNumber, String birth, CompanyEntity company, RankEntity rank) {
         this.email = email;
         this.password = password;
         this.name = name;
         this.phoneNumber = phoneNumber;
         this.birth = birth;
         this.company = company;
+        this.rank = rank;
     }
 
     public static UserEntity fromGeneralUser(SignUpRequestDto request, String encodedPassword) {
@@ -72,7 +79,7 @@ public class UserEntity {
             .build();
     }
 
-    public static UserEntity fromCompanyUser(SignUpRequestDto request, String encodedPassword, CompanyEntity company) {
+    public static UserEntity fromCompanyUser(SignUpRequestDto request, String encodedPassword, CompanyEntity company, RankEntity rank) {
         return UserEntity.builder()
             .email(request.getEmail())
             .password(encodedPassword)
@@ -80,6 +87,14 @@ public class UserEntity {
             .phoneNumber(request.getPhoneNumber())
             .birth(request.getBirth())
             .company(company)
+            .rank(rank)
             .build();
+    }
+
+    public void updateProfile(UserUpdateRequestDto request, CompanyEntity company, RankEntity rank) {
+        this.name = request.getName();
+        this.phoneNumber = request.getPhoneNumber();
+        this.company = company;
+        this.rank = rank;
     }
 }
