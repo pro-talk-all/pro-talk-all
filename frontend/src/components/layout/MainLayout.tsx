@@ -25,9 +25,9 @@ export const MainLayout = ({
             {/* 헤더 */}
             <Header />
 
-            <div className="flex flex-1 overflow-hidden pt-14">
+            <div className="flex flex-1 overflow-hidden mt-14">
                 {/* 사이드바 - 왼쪽 고정 */}
-                <div className="flex-shrink-0">
+                <div className="flex-shrink-0 p-2.5 pt-5 pb-5 bg-[#F9F9F9]">
                     <Sidebar
                         userName={userName}
                         temperature={progress}
@@ -37,9 +37,9 @@ export const MainLayout = ({
                     />
                 </div>
 
-                {/* 메인 콘텐츠 - 배경색을 회색으로 유지 */}
-                <main className="flex-1 overflow-y-auto bg-[#f3f4f6] p-10">
-                    <div className="max-w-6xl mx-auto">
+                {/* 메인 콘텐츠 */}
+                <main className="flex-1 overflow-y-auto bg-[#F9F9F9] p-2.5 pt-5 pr-5 w-full">
+                    <div className="mx-auto">
                         {children}
                     </div>
                 </main>

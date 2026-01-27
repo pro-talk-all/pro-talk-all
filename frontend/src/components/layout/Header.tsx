@@ -6,7 +6,7 @@ interface HeaderProps {
 
 export const Header = ({ userType = '일반 회원' }: HeaderProps) => {
     return (
-        <header className="h-14 bg-[#f3f4f6] flex items-center justify-between px-8 fixed top-0 left-0 right-0 z-50">
+        <header className="h-14 bg-[#EFEFEF] flex items-center justify-between px-8 fixed top-0 left-0 right-0 z-50">
             {/* 로고 */}
             <div className="flex items-center gap-2">
                 <span className="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded font-bold">로고</span>
