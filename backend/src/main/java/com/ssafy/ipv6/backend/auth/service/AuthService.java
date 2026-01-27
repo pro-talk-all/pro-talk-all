@@ -6,7 +6,7 @@ import com.ssafy.ipv6.backend.auth.dto.Response.LoginResponseDto;
 
 public interface AuthService {
 
-    LoginResponseDto login(LoginRequestDto request);
+    LoginResponseDto login(LoginRequestDto request, String ipAddress, String userAgent);
 
     void signUp(SignUpRequestDto request);
 
