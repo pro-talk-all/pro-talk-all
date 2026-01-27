@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import type { Simulation, SimulationCategory } from '../types/simulation.types';
 import { SimulationCard } from './SimulationCard';
-import { Button } from '@components/ui/button';
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
 
 interface SimulationListProps {
     simulations: Simulation[];
@@ -39,7 +40,7 @@ export const SimulationList = ({ simulations, onSelect }: SimulationListProps) =
                 <div className="flex items-center justify-between">
                     <p className="text-gray-700 font-medium">시뮬레이션 스크립트를 선택하세요.</p>
 
-                    <div className="flex bg-gray-200 p-1 rounded-xl">
+                    <ButtonGroup className="p-1 rounded-xl bg-gray-200">
                         {categories.map((cat) => {
                             const isSelected = selectedCategory === cat.key;
                             return (
@@ -47,7 +48,7 @@ export const SimulationList = ({ simulations, onSelect }: SimulationListProps) =
                                     key={cat.key}
                                     onClick={() => setSelectedCategory(isSelected ? 'all' : cat.key)}
                                     variant="ghost"
-                                    className={`px-5 py-2 rounded-lg text-sm font-bold transition-all h-auto ${isSelected
+                                    className={`px-5 py-2 text-sm font-bold transition-all h-auto ${isSelected
                                         ? 'bg-[#5B85EA] text-white shadow-md hover:bg-[#4a70d0] hover:text-white'
                                         : 'text-gray-500 hover:text-gray-700 bg-transparent'
                                         }`}
@@ -56,7 +57,7 @@ export const SimulationList = ({ simulations, onSelect }: SimulationListProps) =
                                 </Button>
                             );
                         })}
-                    </div>
+                    </ButtonGroup>
                 </div>
             </div>
 
