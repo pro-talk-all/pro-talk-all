@@ -1,0 +1,36 @@
+# docker-compose.dev.yml - 로컬 개발용
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0.23
+    container_name: protalk_db
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-protalkcol}
+      MYSQL_USER: ${MYSQL_USER:-ssafy}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ssafy123}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      TZ: Asia/Seoul
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./db-data:/var/lib/mysql
+    networks:
+      - protalk-net
+
+  # Redis Cache
+  redis:
+    image: redis:alpine
+    container_name: protalk_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - protalk-net
+
+networks:
+  protalk-net:
+    driver: bridge
