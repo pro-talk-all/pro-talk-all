@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Simulation, SimulationCategory } from '../types/simulation.types';
 import { SimulationCard } from './SimulationCard';
+import { Button } from '@components/ui/button';
 
 interface SimulationListProps {
     simulations: Simulation[];
@@ -42,16 +43,17 @@ export const SimulationList = ({ simulations, onSelect }: SimulationListProps) =
                         {categories.map((cat) => {
                             const isSelected = selectedCategory === cat.key;
                             return (
-                                <button
+                                <Button
                                     key={cat.key}
                                     onClick={() => setSelectedCategory(isSelected ? 'all' : cat.key)}
-                                    className={`px-5 py-2 rounded-lg text-sm font-bold transition-all ${isSelected
-                                            ? 'bg-[#5B85EA] text-white shadow-md'
-                                            : 'text-gray-500 hover:text-gray-700'
+                                    variant="ghost"
+                                    className={`px-5 py-2 rounded-lg text-sm font-bold transition-all h-auto ${isSelected
+                                        ? 'bg-[#5B85EA] text-white shadow-md hover:bg-[#4a70d0] hover:text-white'
+                                        : 'text-gray-500 hover:text-gray-700 bg-transparent'
                                         }`}
                                 >
                                     {cat.label}
-                                </button>
+                                </Button>
                             );
                         })}
                     </div>

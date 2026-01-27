@@ -1,4 +1,5 @@
 // 헤더도 배경색을 맞춰야 함
+import { Button } from '@components/ui/button';
 interface HeaderProps {
     userType?: string;
 }
@@ -13,9 +14,12 @@ export const Header = ({ userType = '일반 회원' }: HeaderProps) => {
             </div>
 
             {/* 회원 타입 */}
-            <button className="px-4 py-1.5 bg-gray-200 rounded-full text-sm font-bold text-gray-600 hover:bg-gray-300 transition-colors">
+            <Button
+                variant="ghost"
+                className="px-4 py-1.5 bg-gray-200 rounded-full text-sm font-bold text-gray-600 hover:bg-gray-300 transition-colors h-auto"
+            >
                 {userType}
-            </button>
+            </Button>
         </header>
     );
 };
