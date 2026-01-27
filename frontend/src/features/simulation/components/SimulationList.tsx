@@ -24,7 +24,7 @@ export const SimulationList = ({ simulations, onSelect }: SimulationListProps) =
     ];
 
     return (
-        <div className="max-w-5xl">
+        <div className="w-full">
             {/* 상단 헤더 영역 */}
             <div className="flex flex-col gap-6 mb-8">
                 <div className="flex items-center gap-3">

@@ -58,7 +58,7 @@ const getIcon = (iconName: string, isActive: boolean, isBlueBg: boolean = false)
 
 export const Sidebar = ({ userName, temperature = 36.5, currentPage, onNavigate, onLogout }: SidebarProps) => {
     return (
-        <aside className="w-64 min-w-64 bg-[#f3f4f6] flex flex-col p-4">
+        <aside className="w-64 min-w-64 h-full bg-[#efefef] flex flex-col p-4 rounded-2xl border border-1 border-[#D9D9D9]">
             <div className="bg-transparent pl-2 pt-4 pb-8">
                 <h2 className="text-2xl font-bold text-gray-900 leading-tight mb-1">{userName}님,</h2>
                 <p className="text-gray-500 text-lg font-light">어서오세요</p>
