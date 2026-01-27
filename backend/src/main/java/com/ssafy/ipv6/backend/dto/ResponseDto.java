@@ -107,6 +107,9 @@ public class ResponseDto<T> {
         return error(ErrorCode.TOKEN_EXPIRED);
     }
 
+    // 인증되지 않은 이메일
+    public static ResponseEntity<ResponseDto<Void>> invalidEmail() { return error(ErrorCode.INVALID_EMAIL); }
+
     // 403 Forbidden
     // 권한 없음
     public static ResponseEntity<ResponseDto<Void>> forbiddenAccess() {
