@@ -1,7 +1,10 @@
 package com.ssafy.ipv6.backend.auth.resolver;
 
 import com.ssafy.ipv6.backend.auth.annotation.LoginUser;
+import com.ssafy.ipv6.backend.user.entity.UserEntity;
+import com.ssafy.ipv6.backend.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.MethodParameter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -9,14 +12,17 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
+import java.util.UUID;
+
 @Component
+@RequiredArgsConstructor
 public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver {
+
+    private final UserRepository userRepository;
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
-        // @LoginUser 어노테이션이 붙어있고, 타입이 Long인 경우 처리
-        return parameter.hasParameterAnnotation(LoginUser.class)
-                && parameter.getParameterType().equals(Long.class);
+        return parameter.hasParameterAnnotation(LoginUser.class);
     }
 
     @Override
@@ -33,6 +39,25 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
             return null;
         }
 
-        return Long.parseLong(userId);
+        Class<?> parameterType = parameter.getParameterType();
+
+        // UUID 타입이면 userId 반환
+        if (parameterType.equals(UUID.class)) {
+            return userId;
+        }
+
+        // String 타입이면 email 반환
+        if (parameterType.equals(String.class)) {
+            UserEntity user = userRepository.findByUserId(UUID.fromString(userId))
+                    .orElse(null);
+            return user != null ? user.getEmail() : null;
+        }
+
+        // UserEntity 타입이면 엔티티 반환
+        if (parameterType.equals(UserEntity.class)) {
+            return userRepository.findByUserId(UUID.fromString(userId)).orElse(null);
+        }
+
+        return null;
     }
 }
