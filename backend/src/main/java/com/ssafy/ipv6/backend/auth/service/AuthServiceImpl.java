@@ -4,7 +4,12 @@ import com.ssafy.ipv6.backend.Provider.JwtProvider;
 import com.ssafy.ipv6.backend.auth.dto.Request.LoginRequestDto;
 import com.ssafy.ipv6.backend.auth.dto.Request.SignUpRequestDto;
 import com.ssafy.ipv6.backend.auth.dto.Response.LoginResponseDto;
-import com.ssafy.ipv6.backend.user.entity.User;
+import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.company.repository.CompanyRepository;
+import com.ssafy.ipv6.backend.dto.ErrorCode;
+import com.ssafy.ipv6.backend.exception.CustomException;
+import com.ssafy.ipv6.backend.mail.service.MailService;
+import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,20 +25,22 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
     private final RefreshTokenService refreshTokenService;
+    private final MailService mailService;
+    private final CompanyRepository companyRepository;
 
     @Override
     public LoginResponseDto login(LoginRequestDto request) {
         // 1. 이메일로 사용자 조회
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("이메일 또는 비밀번호가 일치하지 않습니다."));
+        UserEntity user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new CustomException(ErrorCode.INVALID_CREDENTIALS));
 
         // 2. 비밀번호 검증
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("이메일 또는 비밀번호가 일치하지 않습니다.");
+            throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         // 3. 토큰 생성
-        String userId = String.valueOf(user.getId());
+        String userId = String.valueOf(user.getUserId());
         String accessToken = jwtProvider.createAccessToken(userId);
         String refreshToken = jwtProvider.createRefreshToken(userId);
 
@@ -46,18 +53,61 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void signUp(SignUpRequestDto request) {
-        // 1. 이메일 중복 확인
-        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다.");
+        // 1. 이메일 인증 완료 여부 확인
+        if (!mailService.isVerified(request.getEmail())) {
+            throw new CustomException(ErrorCode.INVALID_EMAIL);
         }
 
-        // 2. 회원가입
-        User user = User.builder()
-                .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .name(request.getName())
-                .build();
+        // 2. 이메일 중복 확인
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new CustomException(ErrorCode.DUPLICATE_EMAIL);
+        }
+
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+
+        // 3. 회원가입
+        UserEntity user;
+        if (request.getCompanyName() != null) {
+            CompanyEntity company = companyRepository.findByCompanyName(request.getCompanyName())
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+
+            user = UserEntity.fromCompanyUser(request, encodedPassword, company);
+        } else {
+            user = UserEntity.fromGeneralUser(request, encodedPassword);
+        }
 
         userRepository.save(user);
+    }
+
+    @Override
+    public LoginResponseDto refresh(String refreshToken) {
+        // 1. Refresh Token 유효성 검증
+        if (refreshToken == null || !jwtProvider.validateToken(refreshToken)) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        String userId = jwtProvider.getUserId(refreshToken);
+
+        // 2. Redis에 저장된 Refresh Token과 비교
+        if (!refreshTokenService.validateRefreshToken(userId, refreshToken)) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        // 3. 새로운 토큰 발급
+        String newAccessToken = jwtProvider.createAccessToken(userId);
+        String newRefreshToken = jwtProvider.createRefreshToken(userId);
+
+        // 4. Redis에 새로운 Refresh Token 저장
+        refreshTokenService.saveRefreshToken(userId, newRefreshToken);
+
+        return new LoginResponseDto(newAccessToken, newRefreshToken);
+    }
+
+    @Override
+    public void logout(String refreshToken) {
+        if (refreshToken != null && jwtProvider.validateToken(refreshToken)) {
+            String userId = jwtProvider.getUserId(refreshToken);
+            refreshTokenService.deleteRefreshToken(userId);
+        }
     }
 }

@@ -30,3 +30,20 @@ jwt:
   secret: ${JWT_SECRET}
   access-expiration: ${JWT_ACCESS_EXPIRATION}
   refresh-expiration: ${JWT_REFRESH_EXPIRATION}
+
+# Mail Configuration
+mail:
+  mock-enabled: ${MAIL_MOCK_ENABLED:false}
+
+spring.mail:
+  host: smtp.naver.com
+  port: 465
+  username: ${MAIL_USERNAME}
+  password: ${MAIL_PASSWORD}
+  properties:
+    mail:
+      smtp:
+        auth: true
+        ssl:
+          enable: true
+          trust: smtp.naver.com

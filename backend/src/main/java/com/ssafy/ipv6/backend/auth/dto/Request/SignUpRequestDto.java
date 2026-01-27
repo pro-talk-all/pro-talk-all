@@ -9,4 +9,7 @@ public class SignUpRequestDto {
     private String email;
     private String password;
     private String name;
+    private String phoneNumber;
+    private String birth;
+    private String companyName;
 }
