@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.util.UUID;
 
@@ -40,10 +41,12 @@ public class UserEntity {
     private String birth;
 
     @Column
-    private float mannerTemp;
+    @ColumnDefault("36.5")
+    private float mannerTemp = 36.5f;
 
     @Column
-    private boolean isApproved;
+    @ColumnDefault("false")
+    private Boolean isApproved = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")

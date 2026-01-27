@@ -4,6 +4,7 @@ import com.ssafy.ipv6.backend.Provider.JwtProvider;
 import com.ssafy.ipv6.backend.auth.dto.Request.LoginRequestDto;
 import com.ssafy.ipv6.backend.auth.dto.Request.SignUpRequestDto;
 import com.ssafy.ipv6.backend.auth.dto.Response.LoginResponseDto;
+import com.ssafy.ipv6.backend.auth.entity.LoginResult;
 import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.dto.ErrorCode;
@@ -27,15 +28,22 @@ public class AuthServiceImpl implements AuthService {
     private final RefreshTokenService refreshTokenService;
     private final MailService mailService;
     private final CompanyRepository companyRepository;
+    private final LoginLogService loginLogService;
 
     @Override
-    public LoginResponseDto login(LoginRequestDto request) {
+    public LoginResponseDto login(LoginRequestDto request, String ipAddress, String userAgent) {
         // 1. 이메일로 사용자 조회
         UserEntity user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new CustomException(ErrorCode.INVALID_CREDENTIALS));
+                .orElse(null);
+
+        if (user == null) {
+            loginLogService.saveLoginLog(null, LoginResult.FAILURE, ipAddress, userAgent);
+            throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
+        }
 
         // 2. 비밀번호 검증
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            loginLogService.saveLoginLog(user.getUserId(), LoginResult.FAILURE, ipAddress, userAgent);
             throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
         }
 
@@ -46,6 +54,9 @@ public class AuthServiceImpl implements AuthService {
 
         // 4. Refresh Token Redis에 저장
         refreshTokenService.saveRefreshToken(userId, refreshToken);
+
+        // 5. 로그인 성공 로그 저장
+        loginLogService.saveLoginLog(user.getUserId(), LoginResult.SUCCESS, ipAddress, userAgent);
 
         return new LoginResponseDto(accessToken, refreshToken);
     }

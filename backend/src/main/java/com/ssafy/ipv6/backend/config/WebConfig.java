@@ -14,6 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
 
+
     private final AuthInterceptor authInterceptor;
     private final LoginUserArgumentResolver loginUserArgumentResolver;
 
@@ -22,8 +23,8 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/v1/**")
                 .excludePathPatterns(
-                        "/api/auth/**",
-                        "/api/mail/**",
+                        "/api/v1/auth/**",
+                        "/api/v1/mail/**",
                         "/swagger-ui/**",
                         "/v3/api-docs/**"
                 );

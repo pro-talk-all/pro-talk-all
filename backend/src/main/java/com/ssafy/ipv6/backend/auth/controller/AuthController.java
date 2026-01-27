@@ -32,8 +32,15 @@ public class AuthController {
 
     @Operation(summary = "로그인", description = "이메일과 비밀번호로 로그인합니다.")
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDto request) {
-        LoginResponseDto result = authService.login(request);
+    public ResponseEntity<?> login(@RequestBody LoginRequestDto request, HttpServletRequest httpRequest) {
+        String ipAddress = getClientIp(httpRequest);
+        String userAgent = httpRequest.getHeader("User-Agent");
+
+        if (userAgent == null) {
+            userAgent = "Unknown";
+        }
+
+        LoginResponseDto result = authService.login(request, ipAddress, userAgent);
 
         ResponseCookie cookie = CookieUtil.createRefreshTokenCookie(
                 result.getRefreshToken(),
@@ -98,5 +105,17 @@ public class AuthController {
                         .code("SUCCESS")
                         .message("로그아웃이 성공적으로 처리되었습니다.")
                         .build());
+    }
+
+    private String getClientIp(HttpServletRequest request) {
+        String[] headers = {"X-Forwarded-For", "Proxy-Client-IP", "WL-Proxy-Client-IP"};
+
+        for (String header : headers) {
+            String ip = request.getHeader(header);
+            if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
+                return ip.contains(",") ? ip.split(",")[0].trim() : ip;
+            }
+        }
+        return request.getRemoteAddr();
     }
 }
