@@ -170,6 +170,11 @@ public class ResponseDto<T> {
         return error(ErrorCode.DUPLICATE_WORD_IN_DECK);
     }
 
+    // 이미 존재하는 기업 이름
+    public static ResponseEntity<ResponseDto<Void>> duplicateCompanyName() {
+        return error(ErrorCode.DUPLICATE_COMPANY_NAME);
+    }
+
     // 이미 학습한 카드
     public static ResponseEntity<ResponseDto<Void>> cardAlreadyExists() {
         return error(ErrorCode.CARD_ALREADY_EXISTS);
