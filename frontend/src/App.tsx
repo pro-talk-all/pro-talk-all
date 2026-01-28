@@ -1,3 +1,8 @@
+import { Routes, Route } from 'react-router-dom'
+import Login from './pages/Login.tsx'
+import SignUp from './pages/SingnUp.tsx'
+import FindId from './pages/FindId.tsx'
+import FindPassword from './pages/FindPassword.tsx'
 import { useState } from 'react';
 import { MainLayout } from '@components/layout';
 import { SimulationPage } from '@pages/SimulationPage';
@@ -43,6 +48,13 @@ function App() {
     >
       {renderPage()}
     </MainLayout>
+    <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<SignUp />} />
+      <Route path="/find-id" element={<FindId />} />
+      <Route path="/find-password" element={<FindPassword />} />
+    </Routes>
   );
 }
 

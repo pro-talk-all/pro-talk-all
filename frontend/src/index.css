@@ -1,5 +1,35 @@
 @import "tailwindcss";
 
+@theme {
+  /* Colors */
+  --color-primary: #3A78E9;
+  --color-background-light: #EFEFEF;
+  --color-background-dark: #1F2937;
+  --color-card-light: #FDFDFD;
+  --color-card-dark: #374151;
+  --color-text-light: #111827;
+  --color-text-dark: #F9FAFB;
+
+  /* Font Family */
+  --font-sans: 'Noto Sans KR', sans-serif;
+  --font-nexon: 'Nexon Lv1 Gothic', sans-serif;
+
+  /* Box Shadow */
+  --shadow-custom: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #EFEFEF;
+}
+
+html,
+#root {
+  min-height: 100vh;
+  background-color: #EFEFEF;
+}
 @plugin "tailwindcss-animate";
 @import "tw-animate-css";
 
