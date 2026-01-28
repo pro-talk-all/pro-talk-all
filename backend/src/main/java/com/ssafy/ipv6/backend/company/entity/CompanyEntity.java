@@ -2,6 +2,7 @@ package com.ssafy.ipv6.backend.company.entity;
 
 
 import com.ssafy.ipv6.backend.company.dto.request.CompanyRegistRequestDto;
+import com.ssafy.ipv6.backend.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -20,7 +21,7 @@ import java.util.UUID;
 @Table(name = "companies")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class CompanyEntity {
+public class CompanyEntity extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -33,31 +34,14 @@ public class CompanyEntity {
     @Column(nullable = false, unique = true)
     private String cultureFit;
 
-    @CreatedBy
-    @Column
-    private UUID createdBy;
-
-    @CreatedDate
-    @Column(nullable = false, unique = true)
-    private Timestamp createdDate;
-
-    @LastModifiedBy
-    @Column
-    private UUID lastModifiedBy;
-
-    @LastModifiedDate
-    @Column(nullable = false)
-    private Timestamp lastModifiedDate;
-
     @Column(nullable = false)
     private String accessCode;
 
-    public static CompanyEntity create(CompanyRegistRequestDto request, UUID createdBy) {
+    public static CompanyEntity create(CompanyRegistRequestDto request) {
         CompanyEntity company = new CompanyEntity();
         company.companyName = request.getCompanyName();
         company.cultureFit = request.getCultureFit();
-        company.createdBy = createdBy;
-        company.lastModifiedBy = createdBy;
+        company.accessCode = request.getAccessCode();
         return company;
     }
 }

@@ -2,6 +2,7 @@ package com.ssafy.ipv6.backend.user.entity;
 
 import com.ssafy.ipv6.backend.auth.dto.Request.SignUpRequestDto;
 import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.entity.BaseEntity;
 import com.ssafy.ipv6.backend.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.user.dto.request.UserUpdateRequestDto;
 import jakarta.persistence.*;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @Table(name = "users")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class UserEntity {
+public class UserEntity extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

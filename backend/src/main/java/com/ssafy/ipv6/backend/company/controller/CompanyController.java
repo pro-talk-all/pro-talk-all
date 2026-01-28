@@ -28,9 +28,9 @@ public class CompanyController {
 
     @Operation(summary = "기업 정보 등록", description = "기업 이름, 컬처핏, 기업인증 코드를 이용해 기업 정보를 등록합니다.")
     @PostMapping("/")
-    public ResponseEntity<ResponseDto<Void>> registCompany(@Valid @RequestBody CompanyRegistRequestDto request, @LoginUser UUID createdBy) {
+    public ResponseEntity<ResponseDto<Void>> registCompany(@Valid @RequestBody CompanyRegistRequestDto request) {
 
-        companyService.registCompany(request, createdBy);
+        companyService.registCompany(request);
 
         return ResponseDto.success(HttpStatus.CREATED, "기업 정보 등록이 성공적으로 처리되었습니다.", null);
     }
