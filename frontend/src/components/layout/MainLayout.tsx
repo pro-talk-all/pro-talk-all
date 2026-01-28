@@ -1,25 +1,32 @@
 // 메인 레이아웃 컴포넌트
-import { ReactNode } from 'react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
+
+
 interface MainLayoutProps {
-    children: ReactNode;
     userName: string;
     progress: number;
-    currentPage: string;
-    onNavigate: (page: string) => void;
     onLogout: () => void;
 }
 
 export const MainLayout = ({
-    children,
     userName,
     progress,
-    currentPage,
-    onNavigate,
     onLogout
 }: MainLayoutProps) => {
+
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    // URL을 기반으로 현재 페이지 추출 (현재 활성화된 메뉴 표시 위해서)
+    const currentPage = location.pathname.split('/').pop() || 'simulation';
+
+    const handleNavigate = (page: string) => {
+      navigate(`/app/${page}`);
+    }
+
     return (
         <div className="h-screen w-screen flex flex-col bg-[#f3f4f6] overflow-hidden">
             {/* 헤더 */}
@@ -32,7 +39,7 @@ export const MainLayout = ({
                         userName={userName}
                         temperature={progress}
                         currentPage={currentPage}
-                        onNavigate={onNavigate}
+                        onNavigate={handleNavigate}
                         onLogout={onLogout}
                     />
                 </div>
@@ -40,7 +47,8 @@ export const MainLayout = ({
                 {/* 메인 콘텐츠 */}
                 <main className="flex-1 overflow-y-auto bg-[#F9F9F9] p-2.5 pt-5 pr-5 w-full">
                     <div className="mx-auto">
-                        {children}
+                      {/* Outlet 사용해서 하위 Route를 렌더링 */}
+                        <Outlet />
                     </div>
                 </main>
             </div>
