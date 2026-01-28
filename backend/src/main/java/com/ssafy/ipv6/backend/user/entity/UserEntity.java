@@ -54,12 +54,15 @@ public class UserEntity {
     @JoinColumn(name = "company_id")
     private CompanyEntity company;
 
+    @Column(nullable = false)
+    private UserRole role;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "rank_id")
     private RankEntity rank;
 
     @Builder(access = AccessLevel.PRIVATE)
-    private UserEntity(String email, String password, String name, String phoneNumber, String birth, CompanyEntity company, RankEntity rank) {
+    private UserEntity(String email, String password, String name, String phoneNumber, String birth, CompanyEntity company, RankEntity rank, UserRole role) {
         this.email = email;
         this.password = password;
         this.name = name;
@@ -67,6 +70,7 @@ public class UserEntity {
         this.birth = birth;
         this.company = company;
         this.rank = rank;
+        this.role = role;
     }
 
     public static UserEntity fromGeneralUser(SignUpRequestDto request, String encodedPassword) {
