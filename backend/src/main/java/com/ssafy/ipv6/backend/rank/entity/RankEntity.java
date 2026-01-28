@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.rank.entity;
 
 import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -12,7 +13,7 @@ import java.util.UUID;
 @Table(name = "ranks")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class RankEntity {
+public class RankEntity extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -28,6 +29,5 @@ public class RankEntity {
 
     @Column(nullable = false)
     private int level;
-
 
 }

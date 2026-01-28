@@ -6,5 +6,5 @@ import java.util.UUID;
 
 public interface CompanyService {
 
-    void registCompany(CompanyRegistRequestDto request, UUID createdBy);
+    void registCompany(CompanyRegistRequestDto request);
 }
