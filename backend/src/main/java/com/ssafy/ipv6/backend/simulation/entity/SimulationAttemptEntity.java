@@ -1,11 +1,10 @@
 
 package com.ssafy.ipv6.backend.simulation.entity;
 
+import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -16,7 +15,9 @@ import java.util.UUID;
 @Table(name = "simul_attempts")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
+@Builder
 public class SimulationAttemptEntity {
 
     @Id
@@ -25,7 +26,7 @@ public class SimulationAttemptEntity {
     private UUID simulAttemptId;
 
     @Column(columnDefinition = "TEXT")
-    private String simulQuestion; // AI가 통해 물어본 질문
+    private String simulQuestion; // AI를 통해 물어본 질문
 
     @Column(length = 255)
     private String userSubject; // 제목(메일전용)
@@ -57,7 +58,6 @@ public class SimulationAttemptEntity {
     private Integer score; // 점수 (TINYINT -> Integer)
 
     // ------ 외래키 설정
-    // 로컬에 해당 Entity 가 없어서 주석처리함
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
@@ -66,9 +66,9 @@ public class SimulationAttemptEntity {
     @JoinColumn(name = "scenario_id", nullable = false)
     private ScenarioEntity scenario;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "company_id")
-//    private CompanyEntity company;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private CompanyEntity company;
 }
 
 
