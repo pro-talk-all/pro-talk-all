@@ -15,6 +15,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.rmi.server.UID;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -48,14 +49,12 @@ public class DeckEntity {
     private Integer deckReqStudyCount;
 
     //소유 사용자
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_user_id")
-    private UserEntity ownerUser;
+    @Column(name = "owner_user_id", columnDefinition = "BINARY(16)")
+    private UUID ownerUserId;
 
     //소유 회사
-    @ManyToOne(fetch =  FetchType.LAZY)
-    @JoinColumn(name = "owner_company_id")
-    private CompanyEntity ownerCompany;
+    @Column(name = "owner_company_id", columnDefinition = "BINARY(16)")
+    private UUID ownerCompanyId;
 
     /* Auditing */
     @CreatedDate
@@ -83,12 +82,12 @@ public class DeckEntity {
     }
 
     @Builder
-    public DeckEntity(String deckTitle, DeckType deckType, Integer deckReqStudyCount, UserEntity ownerUser, CompanyEntity ownerCompany) {
+    public DeckEntity(String deckTitle, DeckType deckType, Integer deckReqStudyCount, UUID ownerUserId, UUID ownerCompanyId) {
         this.deckTitle = deckTitle;
         this.deckType = deckType;
         this.deckReqStudyCount = deckReqStudyCount;
-        this.ownerUser = ownerUser;
-        this.ownerCompany = ownerCompany;
+        this.ownerUserId = ownerUserId;
+        this.ownerCompanyId = ownerCompanyId;
     }
 
 }

@@ -37,8 +37,10 @@ public class UserServiceImpl implements UserService{
         }
 
         RankEntity rank = null;
-        rank = rankRepository.findByCompany_CompanyNameAndRankName(request.getCompanyName(), request.getRankName())
-            .orElseThrow(() -> new CustomException(ErrorCode.RANK_NOT_FOUND));
+        if (company != null && request.getRankName() != null) {
+            rank = rankRepository.findByCompany_CompanyNameAndRankName(request.getCompanyName(), request.getRankName())
+                .orElseThrow(() -> new CustomException(ErrorCode.RANK_NOT_FOUND));
+        }
 
         user.updateProfile(request, company, rank);
 

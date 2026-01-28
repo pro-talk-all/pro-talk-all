@@ -1,9 +1,8 @@
 package com.ssafy.ipv6.backend.vocab.service;
 
-import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.dto.ErrorCode;
 import com.ssafy.ipv6.backend.exception.CustomException;
-import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.user.entity.UserRole;
 import com.ssafy.ipv6.backend.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.vocab.dto.response.DeckCreateResponseDto;
@@ -20,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -30,9 +30,9 @@ public class DeckServiceImpl implements DeckService {
     private final DeckWordMapRepository deckWordMapRepository;
 
     @Transactional
-    public DeckCreateResponseDto createDeck(UserEntity loginUser, DeckCreateRequestDto request) {
+    public DeckCreateResponseDto createDeck(LoginUserDto loginUser, DeckCreateRequestDto request) {
         DeckType deckType;
-        CompanyEntity ownerCompany = null;
+        UUID ownerCompanyId = null;
         UserRole userRole = loginUser.getRole();
 
 
@@ -46,8 +46,8 @@ public class DeckServiceImpl implements DeckService {
                 throw new CustomException(ErrorCode.INVALID_INPUT);
             }
 
-            ownerCompany = loginUser.getCompany();
-            if (ownerCompany == null) { //기업 정보가 없을 경우
+            ownerCompanyId = loginUser.getCompanyId();
+            if (ownerCompanyId == null) { //기업 정보가 없을 경우
                 throw new CustomException(ErrorCode.COMPANY_NOT_FOUND);
             }
 
@@ -65,8 +65,8 @@ public class DeckServiceImpl implements DeckService {
                 .deckTitle(request.getDeckTitle())
                 .deckType(deckType)
                 .deckReqStudyCount(request.getDeckReqStudyCount())
-                .ownerUser(loginUser)
-                .ownerCompany(ownerCompany)
+                .ownerUserId(loginUser.getUserId())
+                .ownerCompanyId(ownerCompanyId)
                 .build();
 
         DeckEntity savedDeck = deckRepository.save(deck);
