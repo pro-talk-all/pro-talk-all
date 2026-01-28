@@ -20,6 +20,7 @@ public enum ErrorCode {
     INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", "유효하지 않은 JWT 토큰"),
     TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED, "TOKEN_EXPIRED", "만료된 JWT 토큰"),
     INVALID_EMAIL(HttpStatus.UNAUTHORIZED, "INVALID_EMAIL", "인증되지 않은 이메일"),
+    UNAUTHORIZED_USER(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED_USER", "인증 정보가 없거나 유효하지 않습니다."),
 
     // 403 Forbidden
     FORBIDDEN_ACCESS(HttpStatus.FORBIDDEN, "FORBIDDEN_ACCESS", "권한 없음 (본인 또는 관리자가 아님)"),
