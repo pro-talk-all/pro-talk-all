@@ -2,12 +2,16 @@ package com.ssafy.ipv6.backend.rank.respository;
 
 import com.ssafy.ipv6.backend.rank.entity.RankEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public interface RankRepository extends JpaRepository<RankEntity, UUID> {
     Optional<RankEntity> findByRankName(String rankName);
     Optional<RankEntity> findByCompany_CompanyNameAndRankName(String companyName, String rankName);
+    List<RankEntity> findByCompanyId(UUID companyId);
 }
 

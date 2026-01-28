@@ -2,6 +2,8 @@ package com.ssafy.ipv6.backend.company.controller;
 
 import com.ssafy.ipv6.backend.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.company.dto.request.CompanyRegistRequestDto;
+import com.ssafy.ipv6.backend.company.dto.response.CompanyDetailResponseDto;
+import com.ssafy.ipv6.backend.company.dto.response.CompanyListResponseDto;
 import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.company.service.CompanyService;
 import com.ssafy.ipv6.backend.dto.ResponseDto;
@@ -11,11 +13,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Tag(name = "Company", description = "기업 API")
@@ -33,5 +33,20 @@ public class CompanyController {
         companyService.registCompany(request);
 
         return ResponseDto.success(HttpStatus.CREATED, "기업 정보 등록이 성공적으로 처리되었습니다.", null);
+    }
+
+    @Operation(summary = "기업 전체 조회", description = "모든 기업의 정보를 조회합니다.")
+    @GetMapping("/")
+    public ResponseEntity<ResponseDto<CompanyListResponseDto>> getCompanies() {
+        CompanyListResponseDto companies = companyService.getCompanies();
+        return ResponseDto.success(HttpStatus.OK, "전체 기업 조회에 성공했습니다.", companies);
+    }
+
+    @Operation(summary = "기업 상세 조회", description = "기업 ID를 사용해 해당 기업의 정보를 조회합니다.")
+    @GetMapping("/{companyId}")
+    public ResponseEntity<ResponseDto<CompanyDetailResponseDto>> getCompanyDetail(@PathVariable UUID companyId) {
+        CompanyDetailResponseDto companyDetail = companyService.getCompanyDetail(companyId);
+
+        return ResponseDto.success(HttpStatus.OK, companyDetail.getCompanyName() + "에 대한 정보가 조회에 성공했습니다.", companyDetail);
     }
 }
