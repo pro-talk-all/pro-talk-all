@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.auth.resolver;
 
 import com.ssafy.ipv6.backend.auth.annotation.LoginUser;
+import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,7 +54,13 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
             return user != null ? user.getEmail() : null;
         }
 
-        // UserEntity 타입이면 엔티티 반환
+        // LoginUserDto 타입이면 DTO 반환
+        if (parameterType.equals(LoginUserDto.class)) {
+            UserEntity user = userRepository.findByUserId(UUID.fromString(userId)).orElse(null);
+            return user != null ? LoginUserDto.from(user) : null;
+        }
+
+        // UserEntity 타입이면 Entity 반환
         if (parameterType.equals(UserEntity.class)) {
             return userRepository.findByUserId(UUID.fromString(userId)).orElse(null);
         }

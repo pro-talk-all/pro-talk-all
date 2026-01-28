@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.vocab.controller;
 
 import com.ssafy.ipv6.backend.auth.annotation.LoginUser;
+import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.vocab.dto.response.DeckCreateResponseDto;
@@ -21,7 +22,7 @@ public class DeckController {
 
     @PostMapping
     public DeckCreateResponseDto createDeck(
-            @LoginUser UserEntity loginUser,
+            @LoginUser LoginUserDto loginUser,
             @Valid @RequestBody DeckCreateRequestDto request
         ) {
         return deckService.createDeck(loginUser, request);
