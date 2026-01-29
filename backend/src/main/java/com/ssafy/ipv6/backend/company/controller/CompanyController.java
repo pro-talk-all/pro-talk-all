@@ -2,6 +2,8 @@ package com.ssafy.ipv6.backend.company.controller;
 
 import com.ssafy.ipv6.backend.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.company.dto.request.AddEmployeeRequestDto;
+import com.ssafy.ipv6.backend.company.dto.response.EmployeeListResponseDto;
 import com.ssafy.ipv6.backend.rank.dto.request.CompanyRegistRankRequestDto;
 import com.ssafy.ipv6.backend.company.dto.request.CompanyRegistRequestDto;
 import com.ssafy.ipv6.backend.company.dto.response.CompanyDetailResponseDto;
@@ -50,7 +52,15 @@ public class CompanyController {
     public ResponseEntity<ResponseDto<CompanyDetailResponseDto>> getCompanyDetail(@PathVariable UUID companyId) {
         CompanyDetailResponseDto companyDetail = companyService.getCompanyDetail(companyId);
 
-        return ResponseDto.success(HttpStatus.OK, companyDetail.getCompanyName() + "에 대한 정보가 조회에 성공했습니다.", companyDetail);
+        return ResponseDto.success(HttpStatus.OK, companyDetail.getCompanyName() + "에 대한 정보 조회에 성공했습니다.", companyDetail);
+    }
+
+    @Operation(summary = "기업 직원 전체 조회", description = "기업 ID를 사용해 해당 기업의 모든 직원정보를 조회합니다.")
+    @GetMapping("/{companyId}/employees")
+    public ResponseEntity<ResponseDto<EmployeeListResponseDto>> getEmployees(@LoginUser LoginUserDto loginUser) {
+        EmployeeListResponseDto employees = companyService.getEmployees(loginUser);
+
+        return ResponseDto.success(HttpStatus.OK, "기업 직원들의 정보 조회에 성공했습니다.", employees);
     }
 
     @Operation(summary = "기업 직급 등록", description = "기업 ID를 사용해 해당 기업의 직급 정보를 등록합니다.(기업 관리자만 호출 가능)")
@@ -67,5 +77,29 @@ public class CompanyController {
         CompanyRankListResponseDto ranks = rankService.getRanks(loginUser, companyId);
 
         return ResponseDto.success(HttpStatus.OK, "기업 직급 정보 조회가 성공적으로 처리되었습니다.", ranks);
+    }
+
+    @Operation(summary = "직원 추가", description = "기업 관리자가 직원을 추가합니다.")
+    @PostMapping("/{companyId}/employees")
+    public ResponseEntity<ResponseDto<Void>> addEmployee(
+        @LoginUser LoginUserDto loginUser,
+        @PathVariable UUID companyId,
+        @Valid @RequestBody AddEmployeeRequestDto request
+    ) {
+        companyService.addEmployee(loginUser, companyId, request);
+
+        return ResponseDto.success(HttpStatus.CREATED, "직원 추가가 성공적으로 처리되었습니다.", null);
+    }
+
+    @Operation(summary = "직원 제거", description = "기업 관리자가 직원을 제거합니다. (퇴사 처리)")
+    @DeleteMapping("/{companyId}/employees/{userId}")
+    public ResponseEntity<ResponseDto<Void>> removeEmployee(
+        @LoginUser LoginUserDto loginUser,
+        @PathVariable UUID companyId,
+        @PathVariable UUID userId
+    ) {
+        companyService.removeEmployee(loginUser, companyId, userId);
+
+        return ResponseDto.success(HttpStatus.OK, "직원 제거가 성공적으로 처리되었습니다.", null);
     }
 }

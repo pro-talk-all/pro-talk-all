@@ -1,14 +1,19 @@
 package com.ssafy.ipv6.backend.company.service;
 
+import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.company.dto.request.AddEmployeeRequestDto;
 import com.ssafy.ipv6.backend.company.dto.request.CompanyRegistRequestDto;
 import com.ssafy.ipv6.backend.company.dto.response.CompanyDetailResponseDto;
 import com.ssafy.ipv6.backend.company.dto.response.CompanyListResponseDto;
+import com.ssafy.ipv6.backend.company.dto.response.EmployeeListResponseDto;
 import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.dto.ErrorCode;
 import com.ssafy.ipv6.backend.exception.CustomException;
 import com.ssafy.ipv6.backend.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.rank.respository.RankRepository;
+import com.ssafy.ipv6.backend.user.entity.UserEntity;
+import com.ssafy.ipv6.backend.user.entity.UserRole;
 import com.ssafy.ipv6.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -60,5 +65,65 @@ public class CompanyServiceImpl implements CompanyService {
         int employeeCount = userRepository.countByCompany_CompanyId(companyId);
 
         return CompanyDetailResponseDto.from(companyEntity, ranks, employeeCount);
+    }
+
+    @Override
+    public EmployeeListResponseDto getEmployees(LoginUserDto loginUser) {
+
+        UUID companyId = loginUser.getCompanyId();
+
+        validateCompanyAdmin(loginUser, companyId);
+
+        List<UserEntity> userEntities = userRepository.findAllByCompany_CompanyId(companyId);
+
+        return EmployeeListResponseDto.from(userEntities);
+    }
+
+    @Override
+    @Transactional
+    public void addEmployee(LoginUserDto loginUser, UUID companyId, AddEmployeeRequestDto request) {
+
+        validateCompanyAdmin(loginUser, companyId);
+
+        UserEntity user = userRepository.findByEmail(request.getEmail())
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        if (user.getCompany() == null || !user.getCompany().getCompanyId().equals(companyId)) {
+            throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
+        }
+
+        if (user.getIsApproved()) {
+            throw new CustomException(ErrorCode.USER_ALREADY_APPROVED);
+        }
+
+        user.approve();
+    }
+
+    @Override
+    @Transactional
+    public void removeEmployee(LoginUserDto loginUser, UUID companyId, UUID userId) {
+
+        validateCompanyAdmin(loginUser, companyId);
+
+        UserEntity user = userRepository.findByUserId(userId)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        if (user.getCompany() == null || !user.getCompany().getCompanyId().equals(companyId)) {
+            throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
+        }
+
+        user.removeFromCompany();
+
+        userRepository.save(user);
+    }
+
+    private void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId) {
+        if (loginUser.getRole() != UserRole.COMPANYADMIN) {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+        }
+
+        if (loginUser.getCompanyId() == null || !companyId.equals(loginUser.getCompanyId())) {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+        }
     }
 }

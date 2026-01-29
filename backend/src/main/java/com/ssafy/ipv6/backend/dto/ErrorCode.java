@@ -37,6 +37,8 @@ public enum ErrorCode {
     RANK_NOT_FOUND(HttpStatus.NOT_FOUND, "RANK_NOT_FOUND", "기업 직급 정보를 찾을 수 없음"),
 
     // 409 Conflict
+    USER_NOT_IN_COMPANY(HttpStatus.CONFLICT, "USER_NOT_IN_COMPANY", "해당 기업 소속 직원이 아닙니다"),
+    USER_ALREADY_APPROVED(HttpStatus.CONFLICT, "USER_ALREADY_APPROVED", "이미 승인된 직원입니다"),
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", "이미 가입된 이메일"),
     DUPLICATE_RANK_LEVEL(HttpStatus.CONFLICT, "DUPLICATE_RANK_LEVEL", "동일한 레벨의 직급이 이미 존재"),
     DUPLICATE_RANK_NAME(HttpStatus.CONFLICT, "DUPLICATE_RANK_NAME", "동일한 이름의 직급이 이미 존재"),

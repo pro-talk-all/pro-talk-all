@@ -1,5 +1,6 @@
 package com.ssafy.ipv6.backend.user.entity;
 
+import com.ssafy.ipv6.backend.admin.dto.request.CreateCompanyAdminRequestDto;
 import com.ssafy.ipv6.backend.auth.dto.Request.SignUpRequestDto;
 import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.entity.BaseEntity;
@@ -82,6 +83,7 @@ public class UserEntity extends BaseEntity {
             .name(request.getName())
             .phoneNumber(request.getPhoneNumber())
             .birth(request.getBirth())
+            .role(UserRole.USER)
             .build();
     }
 
@@ -94,11 +96,34 @@ public class UserEntity extends BaseEntity {
             .birth(request.getBirth())
             .company(company)
             .rank(rank)
+            .role(UserRole.USER)
+            .build();
+    }
+
+    public static UserEntity createCompanyAdmin(CreateCompanyAdminRequestDto request, String encodedPassword, CompanyEntity company) {
+        return UserEntity.builder()
+            .email(request.getEmail())
+            .password(encodedPassword)
+            .name(request.getName())
+            .phoneNumber(request.getPhoneNumber())
+            .birth(request.getBirth())
+            .company(company)
+            .role(UserRole.COMPANYADMIN)
             .build();
     }
 
     public void updateProfile(UserUpdateRequestDto request) {
         this.name = request.getName();
         this.phoneNumber = request.getPhoneNumber();
+    }
+
+    public void approve() {
+        this.isApproved = true;
+    }
+
+    public void removeFromCompany() {
+        this.company = null;
+        this.rank = null;
+        this.isApproved = false;
     }
 }

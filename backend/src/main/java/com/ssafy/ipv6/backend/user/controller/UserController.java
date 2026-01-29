@@ -24,6 +24,7 @@ public class UserController {
 
     private final UserService userService;
 
+    @Operation(summary = "회원정보 수정", description = "비밀번호 인증이 완료된 사용자가 회원정보를 수정합니다.")
     @PutMapping("/")
     public ResponseEntity<ResponseDto<Void>> updateUser(
         @LoginUser String email,
@@ -34,6 +35,7 @@ public class UserController {
         return ResponseDto.success(HttpStatus.OK, "회원정보 수정이 성공적으로 처리되었습니다.", null);
     }
 
+    @Operation(summary = "회원 조회", description = "로그인한 유저의 이메일을 사용하여 해당 유저의 정보를 가져옵니다.")
     @GetMapping("/")
     public ResponseEntity<UserInfoResponseDto> getUser(@LoginUser String email) {
         UserInfoResponseDto response =  userService.getUser(email);
