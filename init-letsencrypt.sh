@@ -14,7 +14,7 @@ domains=(i14a206.p.ssafy.io)
 rsa_key_size=4096
 data_path="./certbot"
 email="jaonz0824@gmail.com" # 이메일 주소
-staging=0 # 테스트용이면 1, 실제 발급이면 0 (반드시 0이어야 함)
+staging=0 # 테스트용이면 1, 실제 발급이면 0
 
 # 2. SSL 설정 파일 다운로드 (없으면)
 if [ ! -e "$data_path/conf/options-ssl-nginx.conf" ] || [ ! -e "$data_path/conf/ssl-dhparams.pem" ]; then
@@ -25,9 +25,10 @@ if [ ! -e "$data_path/conf/options-ssl-nginx.conf" ] || [ ! -e "$data_path/conf/
   echo
 fi
 
-# 3. 기존 더미/잘못된 인증서 정리 (선택사항, 안전하게 진행)
-echo "### Cleaning up old certificates ..."
-$compose_cmd -p protalk down
+# 3. 기존 더미/잘못된 인증서 정리 및 컨테이너 정리 (Jenkins 제외)
+echo "### Cleaning up old certificates and containers (Preserving Jenkins) ..."
+# Jenkins(jenkins-server)를 제외한 애플리케이션 컨테이너만 정리
+docker rm -f protalk_frontend protalk_backend protalk_nginx protalk_certbot protalk_db protalk_redis || true
 
 # 4. 더미 인증서 생성 (Nginx를 켜기 위함)
 echo "### Creating dummy certificate for $domains ..."
