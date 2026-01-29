@@ -1,0 +1,70 @@
+package com.ssafy.ipv6.backend.common.auth.resolver;
+
+import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
+import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
+import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.MethodParameter;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.support.WebDataBinderFactory;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.method.support.ModelAndViewContainer;
+
+import java.util.UUID;
+
+@Component
+@RequiredArgsConstructor
+public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver {
+
+    private final UserRepository userRepository;
+
+    @Override
+    public boolean supportsParameter(MethodParameter parameter) {
+        return parameter.hasParameterAnnotation(LoginUser.class);
+    }
+
+    @Override
+    public Object resolveArgument(MethodParameter parameter,
+                                  ModelAndViewContainer mavContainer,
+                                  NativeWebRequest webRequest,
+                                  WebDataBinderFactory binderFactory) {
+        HttpServletRequest request = (HttpServletRequest) webRequest.getNativeRequest();
+
+        // AuthInterceptor에서 저장한 userId 가져오기
+        String userId = (String) request.getAttribute("userId");
+
+        if (userId == null) {
+            return null;
+        }
+
+        Class<?> parameterType = parameter.getParameterType();
+
+        // UUID 타입이면 userId 반환
+        if (parameterType.equals(UUID.class)) {
+            return userId;
+        }
+
+        // String 타입이면 email 반환
+        if (parameterType.equals(String.class)) {
+            UserEntity user = userRepository.findByUserId(UUID.fromString(userId))
+                    .orElse(null);
+            return user != null ? user.getEmail() : null;
+        }
+
+        // LoginUserDto 타입이면 DTO 반환
+        if (parameterType.equals(LoginUserDto.class)) {
+            UserEntity user = userRepository.findByUserIdWithCompany(UUID.fromString(userId)).orElse(null);
+            return user != null ? LoginUserDto.from(user) : null;
+        }
+
+        // UserEntity 타입이면 Entity 반환
+        if (parameterType.equals(UserEntity.class)) {
+            return userRepository.findByUserIdWithCompany(UUID.fromString(userId)).orElse(null);
+        }
+
+        return null;
+    }
+}

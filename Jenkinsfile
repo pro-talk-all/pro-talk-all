@@ -2,41 +2,80 @@ pipeline {
     agent any
 
     environment {
-        COMPOSE_PROJECT_NAME = 'protalk'
-        MYSQL_ROOT_PASSWORD = credentials('mysql-root-password')
-        MYSQL_DATABASE      = credentials('mysql-database-name')
-        MYSQL_USER          = credentials('mysql-user-id')
-        MYSQL_PASSWORD      = credentials('mysql-user-password')
-        DB_USERNAME         = credentials('db-username')
-        DB_PASSWORD         = credentials('db-password')
+        // === 1. 배포 및 인프라 설정 ===
+        COMPOSE_PROJECT_NAME   = 'protalk'
+        
+        // Credentials binding (환경변수로 주입)
+        MYSQL_ROOT_PASSWORD    = credentials('mysql-root-password')
+        MYSQL_DATABASE         = credentials('mysql-database-name')
+        MYSQL_USER             = credentials('mysql-user-id')
+        MYSQL_PASSWORD         = credentials('mysql-user-password')
+
+        DB_USERNAME            = credentials('db-username')
+        DB_PASSWORD            = credentials('db-password')
+
+        JWT_SECRET             = credentials('jwt-secret')
+        JWT_ACCESS_EXPIRATION  = 3600000
+        JWT_REFRESH_EXPIRATION = 60480000
+
+        MAIL_USERNAME          = credentials('mail-username')
+        MAIL_PASSWORD          = credentials('mail-password')
     }
 
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
+                // 디버깅용: 현재 잡히는 브랜치 이름 출력
+                sh 'echo "Current GIT_BRANCH: ${GIT_BRANCH}"'
             }
         }
 
         stage('Create Env File') {
             steps {
+                // [수정 포인트 1] 보안 경고 해결
+                // 쌍따옴표(") 대신 홑따옴표(')를 사용하고, ${VAR} 대신 $VAR를 사용하여
+                // 젠킨스가 아닌 리눅스 쉘이 변수를 처리하게 함 (비밀번호 노출 방지)
                 sh '''
-                    echo "MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}" > .env
-                    echo "MYSQL_DATABASE=${MYSQL_DATABASE}" >> .env
-                    echo "MYSQL_USER=${MYSQL_USER}" >> .env
-                    echo "MYSQL_PASSWORD=${MYSQL_PASSWORD}" >> .env
-                    echo "DB_USERNAME=${DB_USERNAME}" >> .env
-                    echo "DB_PASSWORD=${DB_PASSWORD}" >> .env
+                    echo "MYSQL_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD" > .env
+                    echo "MYSQL_DATABASE=$MYSQL_DATABASE" >> .env
+                    echo "MYSQL_USER=$MYSQL_USER" >> .env
+                    echo "MYSQL_PASSWORD=$MYSQL_PASSWORD" >> .env
+                    echo "DB_USERNAME=$DB_USERNAME" >> .env
+                    echo "DB_PASSWORD=$DB_PASSWORD" >> .env
+                    
+                    # JWT
+                    echo "JWT_ACCESS_EXPIRATION=$JWT_ACCESS_EXPIRATION" >> .env
+                    echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >> .env
+
+                    # Mail
+                    echo "MAIL_USERNAME=$MAIL_USERNAME" >> .env
+                    echo "MAIL_PASSWORD=$MAIL_PASSWORD" >> .env
+
+                    # JWT Secret Key
+                    mkdir -p ./backend/src/main/resources
+                    cp $JWT_SECRET ./backend/src/main/resources/jwt_secret.pem
+                    
+                    # .env에 JWT_SECRET 환경변수 추가 (줄바꿈 제거하여 한 줄로 저장)
+                    SECRET_CONTENT=$(cat $JWT_SECRET | tr -d '\r' | tr -d '\n')
+                    echo "JWT_SECRET=${SECRET_CONTENT}" >> .env
                 '''
             }
         }
 
+        // === Master 배포 ===
         stage('Build & Deploy') {
             when {
-                branch 'master'
+                // [수정 포인트 2] 브랜치 조건 변경
+                // 로컬 브랜치 이름이 없어도 원격 브랜치 변수(origin/master)를 확인하도록 변경
+                expression {
+                    return env.GIT_BRANCH == 'origin/master' || env.GIT_BRANCH == 'refs/remotes/origin/master'
+                }
             }
             steps {
+                echo "🚀 Master Branch Detected: Starting Deploy..."
                 sh '''
+                    # 기존 컨테이너 제거
                     docker rm -f protalk_backend protalk_frontend || true
 
                     if docker compose version > /dev/null 2>&1; then
@@ -48,10 +87,61 @@ pipeline {
             }
         }
 
+        // === FrontEnd CI ===
+        stage('FrontEnd Build Check'){
+            when{
+                expression {
+                    return env.GIT_BRANCH == 'origin/front/develop' || env.GIT_BRANCH == 'refs/remotes/origin/front/develop'
+                }
+            }
+            steps{
+                echo "🎨 FrontEnd Develop Branch Detected: Testing Build..."
+                script {
+                    // 이미지 태그에 쉘 변수가 아닌 Groovy 변수 바인딩 사용
+                    def imageTag = "test-front-${env.BUILD_ID}"
+                    try{
+                        // Groovy 변수를 문자열 안에 넣을때는 쌍따옴표 필요
+                        sh "docker build -t ${imageTag} ./frontend"
+                    } finally {
+                        sh "docker rmi ${imageTag} || true"
+                    }
+                }
+            }
+        }
+
+        // === BackEnd CI ===
+        stage('BackEnd Build Check'){
+            when{
+                expression {
+                    return env.GIT_BRANCH == 'origin/back/develop' || env.GIT_BRANCH == 'refs/remotes/origin/back/develop'
+                }
+            }
+            steps{
+                echo "🛠️ BackEnd Develop Branch Detected: Testing Build..."
+                script {
+                    def imageTag = "test-back-${env.BUILD_ID}"
+                    try{
+                        sh "docker build -t ${imageTag} ./backend"
+                    } finally {
+                        sh "docker rmi ${imageTag} || true"
+                    }
+                }
+            }
+        }
+
         stage('Cleanup') {
             steps {
                 sh 'docker image prune -f'
             }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ Pipeline Succeeded"
+        }
+        failure {
+            echo "❌ Pipeline Failed"
         }
     }
 }
