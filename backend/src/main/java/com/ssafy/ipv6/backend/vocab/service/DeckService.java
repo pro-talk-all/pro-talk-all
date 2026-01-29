@@ -1,7 +1,6 @@
 package com.ssafy.ipv6.backend.vocab.service;
 
 import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
-import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.vocab.dto.response.DeckCreateResponseDto;
 
