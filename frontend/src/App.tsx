@@ -7,7 +7,10 @@ import FindPassword from './pages/FindPassword.tsx'
 
 import { MainLayout } from '@components/layout';
 import { SimulationPage } from '@pages/SimulationPage';
-import { MyVocabPage } from "@pages/MyVocabPage.tsx";
+import { MyVocabularyPage } from "@pages/vocabulary/MyVocabularyPage.tsx";
+import { VocabularyListPage } from "@pages/vocabulary/VocabularyListPage.tsx"
+import { VocabularyLearningPage } from "@pages/vocabulary/VocabularyLearningPage.tsx"
+import { VocabularyTestPage } from "@pages/vocabulary/VocabularyTestPage.tsx"
 
 function App() {
 
@@ -33,7 +36,10 @@ function App() {
       >
         <Route index element={<Navigate to="simulation" />} />
         <Route path="simulation" element={<SimulationPage />} />
-        <Route path="vocabulary" element={<MyVocabPage />} />
+        <Route path="vocabulary" element={<MyVocabularyPage />} />
+        <Route path="all-vocabularies" element={<VocabularyListPage />} />
+        <Route path="learning" element={<VocabularyLearningPage />} />
+        <Route path="test" element={<VocabularyTestPage />} />
         <Route path="history" element={<div>학습 기록 (준비중)</div>} />
         <Route path="mypage" element={<div>마이페이지 (준비중)</div>} />
       </Route>
