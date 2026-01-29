@@ -6,6 +6,8 @@ import com.ssafy.ipv6.backend.exception.CustomException;
 import com.ssafy.ipv6.backend.user.entity.UserRole;
 import com.ssafy.ipv6.backend.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.vocab.dto.response.DeckCreateResponseDto;
+import com.ssafy.ipv6.backend.vocab.dto.response.DeckSearchListResponseDto;
+import com.ssafy.ipv6.backend.vocab.dto.response.DeckSearchResponseDto;
 import com.ssafy.ipv6.backend.vocab.entity.DeckEntity;
 import com.ssafy.ipv6.backend.vocab.entity.DeckWordMapEntity;
 import com.ssafy.ipv6.backend.vocab.entity.WordEntity;
@@ -30,12 +32,17 @@ public class DeckServiceImpl implements DeckService {
     private final WordRepository wordRepository;
     private final DeckWordMapRepository deckWordMapRepository;
 
+    /**
+     * 단어장 생성
+     * @param loginUser 사용자 정보
+     * @param request 단어장 생성 요청 정보
+     * @return 생성된 단어장 정보
+     */
     @Transactional
     public DeckCreateResponseDto createDeck(LoginUserDto loginUser, DeckCreateRequestDto request) {
         DeckType deckType;
         UUID ownerCompanyId = null;
         UserRole userRole = loginUser.getRole();
-
 
         if (userRole == UserRole.SERVICEADMIN) { //서비스 관리자일 경우
             deckType = DeckType.OFFICIAL;
@@ -61,17 +68,6 @@ public class DeckServiceImpl implements DeckService {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
 
-        //단어장 생성 및 저장
-        DeckEntity deck = DeckEntity.builder()
-                .deckTitle(request.getDeckTitle())
-                .deckType(deckType)
-                .deckReqStudyCount(request.getDeckReqStudyCount())
-                .ownerUserId(loginUser.getUserId())
-                .ownerCompanyId(ownerCompanyId)
-                .build();
-
-        DeckEntity savedDeck = deckRepository.save(deck);
-
         //wordId 검증
         List<Long> wordIds = request.getWordIds();
 
@@ -92,6 +88,21 @@ public class DeckServiceImpl implements DeckService {
             throw new CustomException(ErrorCode.WORD_NOT_FOUND); //실제 존재 여부
         }
 
+        //단어 총 개수 저장
+        int wordsCount = words.size();
+
+        //단어장 생성 및 저장
+        DeckEntity deck = DeckEntity.builder()
+                .deckTitle(request.getDeckTitle())
+                .deckType(deckType)
+                .deckReqStudyCount(request.getDeckReqStudyCount())
+                .wordsCount(wordsCount)
+                .ownerUserId(loginUser.getUserId())
+                .ownerCompanyId(ownerCompanyId)
+                .build();
+
+        DeckEntity savedDeck = deckRepository.save(deck);
+
         //단어와 단어장 연결
         List<DeckWordMapEntity> deckWordMaps = new ArrayList<>();
 
@@ -107,6 +118,7 @@ public class DeckServiceImpl implements DeckService {
 
         deckWordMapRepository.saveAll(deckWordMaps);
 
+        //응답 DTO 반환
         return new DeckCreateResponseDto(
             savedDeck.getDeckId(),
             savedDeck.getDeckTitle(),
@@ -114,4 +126,28 @@ public class DeckServiceImpl implements DeckService {
             deckWordMaps.size()
         );
     }
+
+    @Transactional(readOnly = true)
+    public DeckSearchListResponseDto searchMyDecks(LoginUserDto loginUser) {
+
+        List<DeckSearchResponseDto> decks;
+
+        //일반 사용자
+        if(loginUser.getCompanyId() == null) {
+            decks = deckRepository.findOfficialDecksForGeneralUser(
+                loginUser.getUserId(),
+                DeckType.OFFICIAL
+            );
+
+        } else {
+            //기업 사용자
+            decks = deckRepository.findAccessibleDecksForCompanyUser(
+                loginUser.getUserId(),
+                loginUser.getCompanyId()
+            );
+        }
+
+        return DeckSearchListResponseDto.from(decks);
+    }
+
 }

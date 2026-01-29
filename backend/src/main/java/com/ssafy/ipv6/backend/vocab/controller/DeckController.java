@@ -5,6 +5,7 @@ import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.dto.ResponseDto;
 import com.ssafy.ipv6.backend.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.vocab.dto.response.DeckCreateResponseDto;
+import com.ssafy.ipv6.backend.vocab.dto.response.DeckSearchListResponseDto;
 import com.ssafy.ipv6.backend.vocab.service.DeckService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,4 +32,13 @@ public class DeckController {
 
         return ResponseDto.success(HttpStatus.OK, "단어장 생성에 성공했습니다.", deckService.createDeck(loginUser, request));
     }
+
+    @Operation(summary = "내 단어장 목록 조회", description = "사용자에 해당되는 단어장 목록을 조회합니다.")
+    @GetMapping("/decks")
+    public ResponseEntity<ResponseDto<DeckSearchListResponseDto>> searchAllDecks(@LoginUser LoginUserDto loginUser) {
+        DeckSearchListResponseDto decks = deckService.searchMyDecks(loginUser);
+
+        return ResponseDto.success(HttpStatus.OK, "내 단어장 목록 조회에 성공했습니다.", decks);
+    }
+
 }
