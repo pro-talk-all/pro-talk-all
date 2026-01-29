@@ -97,10 +97,8 @@ public class UserEntity extends BaseEntity {
             .build();
     }
 
-    public void updateProfile(UserUpdateRequestDto request, CompanyEntity company, RankEntity rank) {
+    public void updateProfile(UserUpdateRequestDto request) {
         this.name = request.getName();
         this.phoneNumber = request.getPhoneNumber();
-        this.company = company;
-        this.rank = rank;
     }
 }

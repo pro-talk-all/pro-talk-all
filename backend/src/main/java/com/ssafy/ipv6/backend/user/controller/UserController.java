@@ -1,11 +1,13 @@
 package com.ssafy.ipv6.backend.user.controller;
 
 import com.ssafy.ipv6.backend.auth.annotation.LoginUser;
+import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.auth.dto.Request.PasswordAuthRequestDto;
 import com.ssafy.ipv6.backend.dto.ResponseDto;
 import com.ssafy.ipv6.backend.user.dto.request.UserUpdateRequestDto;
 import com.ssafy.ipv6.backend.user.dto.response.UserInfoResponseDto;
-import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,10 +39,16 @@ public class UserController {
         UserInfoResponseDto response =  userService.getUser(email);
 
         return ResponseEntity.ok().body(response);
-
     }
 
+    @Operation(summary = "비밀번호 인증", description = "비밀번호를 입력해서 사용자 본인인증을 합니다.")
+    @PostMapping("/verify-password")
+    public ResponseEntity<ResponseDto<Void>> verifyPassword(
+        @Valid @RequestBody PasswordAuthRequestDto request,
+        @LoginUser LoginUserDto loginUser
+    ) {
+        userService.verifyPassword(request.getPassword(), loginUser);
 
-
-
+        return ResponseDto.success(HttpStatus.OK, "비밀번호 인증에 성공했습니다.", null);
+    }
 }
