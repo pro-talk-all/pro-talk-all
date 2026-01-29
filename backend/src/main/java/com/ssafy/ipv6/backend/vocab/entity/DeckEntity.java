@@ -1,7 +1,5 @@
 package com.ssafy.ipv6.backend.vocab.entity;
 
-import com.ssafy.ipv6.backend.company.entity.CompanyEntity;
-import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.vocab.entity.enums.DeckType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -15,7 +13,6 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.rmi.server.UID;
 import java.time.LocalDateTime;
 import java.util.UUID;
 

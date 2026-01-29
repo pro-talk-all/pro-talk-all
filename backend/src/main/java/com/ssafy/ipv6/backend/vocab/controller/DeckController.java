@@ -2,30 +2,33 @@ package com.ssafy.ipv6.backend.vocab.controller;
 
 import com.ssafy.ipv6.backend.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.auth.dto.LoginUserDto;
-import com.ssafy.ipv6.backend.user.entity.UserEntity;
+import com.ssafy.ipv6.backend.dto.ResponseDto;
 import com.ssafy.ipv6.backend.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.vocab.dto.response.DeckCreateResponseDto;
 import com.ssafy.ipv6.backend.vocab.service.DeckService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/decks")
+@Tag(name = " Deck", description = "단어장 API")
+@RequestMapping("/api/v1/vocab")
 @RequiredArgsConstructor
 public class DeckController {
 
     private final DeckService deckService;
 
-    @PostMapping
-    public DeckCreateResponseDto createDeck(
+    @Operation(summary = "단어장 생성", description = "서비스관리자 또는 기업관리자일 경우 단어장을 생성합니다.")
+    @PostMapping("/decks")
+    public ResponseEntity<ResponseDto<DeckCreateResponseDto>> createDeck(
             @LoginUser LoginUserDto loginUser,
             @Valid @RequestBody DeckCreateRequestDto request
         ) {
-        return deckService.createDeck(loginUser, request);
-    }
 
+        return ResponseDto.success(HttpStatus.OK, "단어장 생성에 성공했습니다.", deckService.createDeck(loginUser, request));
+    }
 }

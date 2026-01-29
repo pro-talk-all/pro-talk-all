@@ -2,10 +2,12 @@ package com.ssafy.ipv6.backend.vocab.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "words")
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class WordEntity {
 
