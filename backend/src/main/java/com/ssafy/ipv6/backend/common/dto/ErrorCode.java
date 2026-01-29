@@ -35,6 +35,7 @@ public enum ErrorCode {
     SCENARIO_NOT_FOUND(HttpStatus.NOT_FOUND, "SCENARIO_NOT_FOUND", "시나리오를 찾을 수 없음"),
     OJT_PROGRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "OJT_PROGRESS_NOT_FOUND", "OJT 진행 상황을 찾을 수 없음"),
     RANK_NOT_FOUND(HttpStatus.NOT_FOUND, "RANK_NOT_FOUND", "기업 직급 정보를 찾을 수 없음"),
+    HISTORY_NOT_FOUND(HttpStatus.NOT_FOUND, "HISTORY_NOT_FOUND", "해당 시뮬레이션 수행 기록을 찾을 수 없음"),
 
     // 409 Conflict
     USER_NOT_IN_COMPANY(HttpStatus.CONFLICT, "USER_NOT_IN_COMPANY", "해당 기업 소속 직원이 아닙니다"),
