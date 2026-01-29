@@ -56,8 +56,9 @@ pipeline {
                     mkdir -p ./backend/src/main/resources
                     cp $JWT_SECRET ./backend/src/main/resources/jwt_secret.pem
                     
-                    # .env에 JWT_SECRET 환경변수 추가
-                    echo "JWT_SECRET=$(cat $JWT_SECRET)" >> .env
+                    # .env에 JWT_SECRET 환경변수 추가 (줄바꿈 문자를 \\n으로 치환하여 한 줄로 저장)
+                    SECRET_CONTENT=$(cat $JWT_SECRET | awk '{printf "%s\\\\n", $0}')
+                    echo "JWT_SECRET=\"${SECRET_CONTENT}\"" >> .env
                 '''
             }
         }
