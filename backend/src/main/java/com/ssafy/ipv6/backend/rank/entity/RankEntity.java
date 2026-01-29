@@ -30,4 +30,11 @@ public class RankEntity extends BaseEntity {
     @Column(nullable = false)
     private int level;
 
+    public static RankEntity create(CompanyEntity company, String rankName, int level) {
+        RankEntity rank = new RankEntity();
+        rank.company = company;
+        rank.rankName = rankName;
+        rank.level = level;
+        return rank;
+    }
 }

@@ -1,5 +1,7 @@
 package com.ssafy.ipv6.backend.mail.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -7,5 +9,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class MailSendRequestDto {
 
+    @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
+        message = "이메일 형식이 올바르지 않습니다.")
+    @NotBlank(message = "이메일은 필수로 입력해야합니다.")
     private String email;
+
 }
