@@ -45,6 +45,9 @@ public class DeckEntity {
     //필수 학습 개수
     private Integer deckReqStudyCount;
 
+    //총 단어 개수
+    private Integer wordsCount;
+
     //소유 사용자
     @Column(name = "owner_user_id", columnDefinition = "BINARY(16)")
     private UUID ownerUserId;
@@ -79,10 +82,11 @@ public class DeckEntity {
     }
 
     @Builder
-    public DeckEntity(String deckTitle, DeckType deckType, Integer deckReqStudyCount, UUID ownerUserId, UUID ownerCompanyId) {
+    public DeckEntity(String deckTitle, DeckType deckType, Integer deckReqStudyCount, Integer wordsCount, UUID ownerUserId, UUID ownerCompanyId) {
         this.deckTitle = deckTitle;
         this.deckType = deckType;
         this.deckReqStudyCount = deckReqStudyCount;
+        this.wordsCount = wordsCount;
         this.ownerUserId = ownerUserId;
         this.ownerCompanyId = ownerCompanyId;
     }
