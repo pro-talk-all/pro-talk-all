@@ -55,6 +55,9 @@ pipeline {
                     # JWT Secret Key
                     mkdir -p ./backend/src/main/resources
                     cp $JWT_SECRET ./backend/src/main/resources/jwt_secret.pem
+                    
+                    # .env에 JWT_SECRET 환경변수 추가
+                    echo "JWT_SECRET=$(cat $JWT_SECRET)" >> .env
                 '''
             }
         }
