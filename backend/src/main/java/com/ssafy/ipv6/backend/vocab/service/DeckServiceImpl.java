@@ -13,11 +13,12 @@ import com.ssafy.ipv6.backend.vocab.entity.enums.DeckType;
 import com.ssafy.ipv6.backend.vocab.repository.DeckRepository;
 import com.ssafy.ipv6.backend.vocab.repository.DeckWordMapRepository;
 import com.ssafy.ipv6.backend.vocab.repository.WordRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -73,10 +74,22 @@ public class DeckServiceImpl implements DeckService {
 
         //wordId 검증
         List<Long> wordIds = request.getWordIds();
-        List<WordEntity> words = wordRepository.findAllById(wordIds);
 
+        if(wordIds == null || wordIds.isEmpty()) { //비어있는지
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        if(wordIds.size() > 50) {
+            throw  new CustomException(ErrorCode.INVALID_INPUT); //최대 개수 제한(50개)
+        }
+
+        if(wordIds.size() != new HashSet<>(wordIds).size()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT); //중복 ID 방지
+        }
+
+        List<WordEntity> words = wordRepository.findAllById(wordIds);
         if(words.size() != wordIds.size()) {
-            throw new CustomException(ErrorCode.WORD_NOT_FOUND);
+            throw new CustomException(ErrorCode.WORD_NOT_FOUND); //실제 존재 여부
         }
 
         //단어와 단어장 연결

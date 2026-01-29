@@ -14,7 +14,7 @@ import java.util.UUID;
 @Table(name = "dict_user_word_card")
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class DictUserWordCardEntity {
+public class UserWordCardEntity {
 
     //사용자 단어 카드 PK
     @Id
