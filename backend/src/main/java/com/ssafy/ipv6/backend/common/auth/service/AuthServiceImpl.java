@@ -1,0 +1,130 @@
+package com.ssafy.ipv6.backend.common.auth.service;
+
+import com.ssafy.ipv6.backend.common.Provider.JwtProvider;
+import com.ssafy.ipv6.backend.common.auth.dto.Request.LoginRequestDto;
+import com.ssafy.ipv6.backend.common.auth.dto.Request.SignUpRequestDto;
+import com.ssafy.ipv6.backend.common.auth.dto.Response.LoginResponseDto;
+import com.ssafy.ipv6.backend.common.auth.entity.LoginResult;
+import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
+import com.ssafy.ipv6.backend.common.dto.ErrorCode;
+import com.ssafy.ipv6.backend.common.exception.CustomException;
+import com.ssafy.ipv6.backend.domain.mail.service.MailService;
+import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
+import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
+import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
+import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class AuthServiceImpl implements AuthService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtProvider jwtProvider;
+    private final RefreshTokenService refreshTokenService;
+    private final MailService mailService;
+    private final CompanyRepository companyRepository;
+    private final LoginLogService loginLogService;
+    private final RankRepository rankRepository;
+
+    @Override
+    public LoginResponseDto login(LoginRequestDto request, String ipAddress, String userAgent) {
+        // 1. 이메일로 사용자 조회
+        UserEntity user = userRepository.findByEmail(request.getEmail())
+                .orElse(null);
+
+        if (user == null) {
+            loginLogService.saveLoginLog(null, LoginResult.FAILURE, ipAddress, userAgent);
+            throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
+        }
+
+        // 2. 비밀번호 검증
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            loginLogService.saveLoginLog(user.getUserId(), LoginResult.FAILURE, ipAddress, userAgent);
+            throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
+        }
+
+        // 3. 토큰 생성
+        String userId = String.valueOf(user.getUserId());
+        String accessToken = jwtProvider.createAccessToken(userId);
+        String refreshToken = jwtProvider.createRefreshToken(userId);
+
+        // 4. Refresh Token Redis에 저장
+        refreshTokenService.saveRefreshToken(userId, refreshToken);
+
+        // 5. 로그인 성공 로그 저장
+        loginLogService.saveLoginLog(user.getUserId(), LoginResult.SUCCESS, ipAddress, userAgent);
+
+        return new LoginResponseDto(accessToken, refreshToken);
+    }
+
+    @Override
+    @Transactional
+    public void signUp(SignUpRequestDto request) {
+        // 1. 이메일 인증 완료 여부 확인
+        if (!mailService.isVerified(request.getEmail())) {
+            throw new CustomException(ErrorCode.INVALID_EMAIL);
+        }
+
+        // 2. 이메일 중복 확인
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new CustomException(ErrorCode.DUPLICATE_EMAIL);
+        }
+
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+
+        // 3. 회원가입
+        UserEntity user;
+        if (request.getCompanyName() != null) {
+            CompanyEntity company = companyRepository.findByCompanyName(request.getCompanyName())
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+
+            RankEntity rank = rankRepository.findByCompany_CompanyNameAndRankName(request.getCompanyName(), request.getRankName())
+                .orElseThrow(() -> new CustomException(ErrorCode.RANK_NOT_FOUND));
+
+            user = UserEntity.fromCompanyUser(request, encodedPassword, company, rank);
+        } else {
+            user = UserEntity.fromGeneralUser(request, encodedPassword);
+        }
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public LoginResponseDto refresh(String refreshToken) {
+        // 1. Refresh Token 유효성 검증
+        if (refreshToken == null || !jwtProvider.validateToken(refreshToken)) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        String userId = jwtProvider.getUserId(refreshToken);
+
+        // 2. Redis에 저장된 Refresh Token과 비교
+        if (!refreshTokenService.validateRefreshToken(userId, refreshToken)) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        // 3. 새로운 토큰 발급
+        String newAccessToken = jwtProvider.createAccessToken(userId);
+        String newRefreshToken = jwtProvider.createRefreshToken(userId);
+
+        // 4. Redis에 새로운 Refresh Token 저장
+        refreshTokenService.saveRefreshToken(userId, newRefreshToken);
+
+        return new LoginResponseDto(newAccessToken, newRefreshToken);
+    }
+
+    @Override
+    public void logout(String refreshToken) {
+        if (refreshToken != null && jwtProvider.validateToken(refreshToken)) {
+            String userId = jwtProvider.getUserId(refreshToken);
+            refreshTokenService.deleteRefreshToken(userId);
+        }
+    }
+}

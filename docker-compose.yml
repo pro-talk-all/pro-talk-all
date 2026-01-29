@@ -58,6 +58,8 @@ services:
 
   # 3. Spring Boot Backend
   backend:
+    env_file:
+      - .env
     build: ./backend
     container_name: protalk_backend
     # ports:
