@@ -13,10 +13,12 @@ import com.ssafy.ipv6.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserServiceImpl implements UserService{
 
     private final UserRepository userRepository;
@@ -24,6 +26,7 @@ public class UserServiceImpl implements UserService{
     private final RankRepository rankRepository;
 
     @Override
+    @Transactional
     public void updateUser(String email, UserUpdateRequestDto request) {
 
         // 이미 비밀번호 인증으로 들어온 후에 정보 수정을 할 수 있기 때문에 따로 확인 x

@@ -55,6 +55,7 @@ public class UserEntity extends BaseEntity {
     @JoinColumn(name = "company_id")
     private CompanyEntity company;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
 

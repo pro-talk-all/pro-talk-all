@@ -9,8 +9,6 @@ import java.util.UUID;
 public interface CompanyService {
 
     void registCompany(CompanyRegistRequestDto request);
-
     CompanyListResponseDto getCompanies();
-
     CompanyDetailResponseDto getCompanyDetail(UUID companyId);
 }

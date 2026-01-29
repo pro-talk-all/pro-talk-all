@@ -2,6 +2,8 @@ package com.ssafy.ipv6.backend.user.repository;
 
 import com.ssafy.ipv6.backend.user.entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -16,5 +18,8 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     Optional<UserEntity> findByUserId(UUID uuid);
 
-    int countByCompanyId(UUID companyId);
+    @Query("SELECT u FROM UserEntity u LEFT JOIN FETCH u.company WHERE u.userId = :userId")
+    Optional<UserEntity> findByUserIdWithCompany(@Param("userId") UUID userId);
+
+    int countByCompany_CompanyId(UUID companyId);
 }

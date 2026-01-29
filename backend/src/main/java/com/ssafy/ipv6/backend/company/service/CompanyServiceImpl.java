@@ -10,26 +10,29 @@ import com.ssafy.ipv6.backend.exception.CustomException;
 import com.ssafy.ipv6.backend.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.rank.respository.RankRepository;
 import com.ssafy.ipv6.backend.user.repository.UserRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 
 @Slf4j
 @Service
-@AllArgsConstructor
-public class CompanyServiceImpl implements CompanyService{
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyRepository companyRepository;
     private final RankRepository rankRepository;
     private final UserRepository userRepository;
 
     @Override
+    @Transactional
     public void registCompany(CompanyRegistRequestDto request) {
 
-        if(companyRepository.findByCompanyName(request.getCompanyName()).isPresent()){
+        if (companyRepository.findByCompanyName(request.getCompanyName()).isPresent()) {
             throw new CustomException(ErrorCode.DUPLICATE_COMPANY_NAME);
         }
 
@@ -43,9 +46,7 @@ public class CompanyServiceImpl implements CompanyService{
 
         List<CompanyEntity> companies = companyRepository.findAll();
 
-        CompanyListResponseDto response = CompanyListResponseDto.from(companies);
-
-        return response;
+        return CompanyListResponseDto.from(companies);
     }
 
     @Override
@@ -54,11 +55,10 @@ public class CompanyServiceImpl implements CompanyService{
         CompanyEntity companyEntity = companyRepository.findByCompanyId(companyId)
             .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
-        List<RankEntity> ranks = rankRepository.findByCompanyId(companyId);
+        List<RankEntity> ranks = rankRepository.findByCompany_CompanyId(companyId);
 
-        int employeeCount = userRepository.countByCompanyId(companyId);
+        int employeeCount = userRepository.countByCompany_CompanyId(companyId);
 
-        CompanyDetailResponseDto response = CompanyDetailResponseDto.from(companyEntity, ranks, employeeCount);
-        return response;
+        return CompanyDetailResponseDto.from(companyEntity, ranks, employeeCount);
     }
 }
