@@ -11,6 +11,7 @@ import com.ssafy.ipv6.backend.dto.ResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -32,7 +33,10 @@ public class AuthController {
 
     @Operation(summary = "로그인", description = "이메일과 비밀번호로 로그인합니다.")
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequestDto request, HttpServletRequest httpRequest) {
+    public ResponseEntity<?> login(
+        @Valid @RequestBody LoginRequestDto request,
+        HttpServletRequest httpRequest
+    ) {
         String ipAddress = getClientIp(httpRequest);
         String userAgent = httpRequest.getHeader("User-Agent");
 
@@ -59,7 +63,9 @@ public class AuthController {
 
     @Operation(summary = "회원가입", description = "이메일과 비밀번호로 회원가입합니다.")
     @PostMapping("/signup")
-    public ResponseEntity<ResponseDto<Void>> signUp(@RequestBody SignUpRequestDto request) {
+    public ResponseEntity<ResponseDto<Void>> signUp(
+        @Valid @RequestBody SignUpRequestDto request
+    ) {
         authService.signUp(request);
         return ResponseDto.success(HttpStatus.CREATED, "회원가입이 성공적으로 처리되었습니다.", null);
     }

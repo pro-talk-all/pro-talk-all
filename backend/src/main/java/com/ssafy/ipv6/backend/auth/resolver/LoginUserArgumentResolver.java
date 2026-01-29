@@ -56,13 +56,13 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
 
         // LoginUserDto 타입이면 DTO 반환
         if (parameterType.equals(LoginUserDto.class)) {
-            UserEntity user = userRepository.findByUserId(UUID.fromString(userId)).orElse(null);
+            UserEntity user = userRepository.findByUserIdWithCompany(UUID.fromString(userId)).orElse(null);
             return user != null ? LoginUserDto.from(user) : null;
         }
 
         // UserEntity 타입이면 Entity 반환
         if (parameterType.equals(UserEntity.class)) {
-            return userRepository.findByUserId(UUID.fromString(userId)).orElse(null);
+            return userRepository.findByUserIdWithCompany(UUID.fromString(userId)).orElse(null);
         }
 
         return null;

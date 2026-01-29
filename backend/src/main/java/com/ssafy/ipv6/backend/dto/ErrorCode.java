@@ -38,6 +38,7 @@ public enum ErrorCode {
     // 409 Conflict
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "DUPLICATE_EMAIL", "이미 가입된 이메일"),
     DUPLICATE_RANK_LEVEL(HttpStatus.CONFLICT, "DUPLICATE_RANK_LEVEL", "동일한 레벨의 직급이 이미 존재"),
+    DUPLICATE_RANK_NAME(HttpStatus.CONFLICT, "DUPLICATE_RANK_NAME", "동일한 이름의 직급이 이미 존재"),
     DUPLICATE_WORD_IN_DECK(HttpStatus.CONFLICT, "DUPLICATE_WORD_IN_DECK", "단어장에 이미 존재하는 단어"),
     DUPLICATE_COMPANY_NAME(HttpStatus.CONFLICT, "DUPLICATE_COMPANY_NAME", "이미 존재하는 기업 이름"),
     CARD_ALREADY_EXISTS(HttpStatus.CONFLICT, "CARD_ALREADY_EXISTS", "이미 학습 카드가 존재하는 단어"),
