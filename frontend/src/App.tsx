@@ -4,19 +4,19 @@ import Login from './pages/Login.tsx'
 import SignUp from './pages/SingnUp.tsx'
 import FindId from './pages/FindId.tsx'
 import FindPassword from './pages/FindPassword.tsx'
-
 import { MainLayout } from '@components/layout';
 import { SimulationPage } from '@pages/SimulationPage';
+import LearningRecordPage from "@pages/LearningRecord";
+import MyPage from "@pages/MyPage";
 import { MyVocabularyPage } from "@pages/vocabulary/MyVocabularyPage.tsx";
 import { VocabularyListPage } from "@pages/vocabulary/VocabularyListPage.tsx"
 import { VocabularyLearningPage } from "@pages/vocabulary/VocabularyLearningPage.tsx"
 import { VocabularyTestPage } from "@pages/vocabulary/VocabularyTestPage.tsx"
-
 function App() {
-
   return (
+    <>
     <Routes>
-       로그인 영역
+      {/* 로그인 영역 */}
       <Route path="/" element={<Login />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
@@ -40,10 +40,11 @@ function App() {
         <Route path="all-vocabularies" element={<VocabularyListPage />} />
         <Route path="learning" element={<VocabularyLearningPage />} />
         <Route path="test" element={<VocabularyTestPage />} />
-        <Route path="history" element={<div>학습 기록 (준비중)</div>} />
-        <Route path="mypage" element={<div>마이페이지 (준비중)</div>} />
+        <Route path="history" element={<LearningRecordPage />} />
+        <Route path="mypage" element={<MyPage />} />
       </Route>
     </Routes>
+    </>
   );
 }
 
