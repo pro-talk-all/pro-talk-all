@@ -73,15 +73,14 @@ pipeline {
                 }
             }
             steps {
-                echo "🚀 Master Branch Detected: Starting Deploy..."
+                    echo "🚀 Master Branch Detected: Starting Deploy..."
                 sh '''
-                    # 기존 컨테이너 제거
-                    docker rm -f protalk_backend protalk_frontend || true
+                    SERVICES="db redis backend frontend nginx certbot"
 
                     if docker compose version > /dev/null 2>&1; then
-                        docker compose up -d --build --no-deps backend frontend
+                        docker compose up -d --build $SERVICES
                     else
-                        docker-compose up -d --build --no-deps backend frontend
+                        docker-compose up -d --build $SERVICES
                     fi
                 '''
             }
