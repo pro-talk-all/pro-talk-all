@@ -2,7 +2,7 @@ package com.ssafy.ipv6.backend.domain.simulation.repository;
 
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
-import com.ssafy.ipv6.backend.simulation.entity.*;
+import com.ssafy.ipv6.backend.domain.simulation.entity.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
