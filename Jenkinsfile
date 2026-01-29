@@ -53,12 +53,25 @@ pipeline {
                     echo "MAIL_PASSWORD=$MAIL_PASSWORD" >> .env
 
                     # JWT Secret Key
-                    mkdir -p ./backend/src/main/resources
-                    cp $JWT_SECRET ./backend/src/main/resources/jwt_secret.pem
-                    
-                    # .env에 JWT_SECRET 환경변수 추가 (줄바꿈 제거하여 한 줄로 저장)
-                    SECRET_CONTENT=$(cat $JWT_SECRET | tr -d '\r' | tr -d '\n')
-                    echo "JWT_SECRET=${SECRET_CONTENT}" >> .env
+                    echo "Checking JWT_SECRET file at: $JWT_SECRET"
+                    if [ -f "$JWT_SECRET" ]; then
+                        echo "File exists. Copying..."
+                        mkdir -p ./backend/src/main/resources
+                        cp "$JWT_SECRET" ./backend/src/main/resources/jwt_secret.pem
+                        
+                        echo "Reading content..."
+                        # .env에 JWT_SECRET 환경변수 추가 (메타문자 문제 방지 위해 작은 따옴표 사용 시도)
+                        SECRET_CONTENT=$(cat "$JWT_SECRET" | tr -d '\r' | tr -d '\n')
+                        
+                        if [ -z "$SECRET_CONTENT" ]; then
+                            echo "ERROR: Secret content is empty!"
+                        else
+                            echo "JWT_SECRET=${SECRET_CONTENT}" >> .env
+                            echo "Added JWT_SECRET to .env (Length: ${#SECRET_CONTENT})"
+                        fi
+                    else
+                        echo "ERROR: JWT_SECRET file not found at $JWT_SECRET"
+                    fi
                 '''
             }
         }
