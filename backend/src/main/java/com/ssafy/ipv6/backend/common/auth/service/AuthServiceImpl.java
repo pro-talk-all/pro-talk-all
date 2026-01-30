@@ -138,11 +138,25 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId) {
-        if (loginUser.getRole() != UserRole.COMPANYADMIN) {
+
+        if (loginUser.getRole() != UserRole.COMPANYADMIN ||
+            loginUser.getCompanyId() == null ||
+            !companyId.equals(loginUser.getCompanyId())
+        ) {
             throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
         }
 
-        if (loginUser.getCompanyId() == null || !companyId.equals(loginUser.getCompanyId())) {
+    }
+
+    @Override
+    public void validateSelfOrAdmin(LoginUserDto loginUser, UUID userId) {
+
+        UserRole userRole = loginUser.getRole();
+        boolean isAdmin = userRole.equals(UserRole.SERVICEADMIN) || userRole.equals(UserRole.COMPANYADMIN);
+
+        boolean isSelf = loginUser.getUserId().equals((userId));
+
+        if (!isAdmin && !isSelf) {
             throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
         }
     }
