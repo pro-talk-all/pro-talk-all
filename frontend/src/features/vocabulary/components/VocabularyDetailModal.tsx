@@ -47,13 +47,13 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
   //테스트페이지 경로로 이동
   const handleGoToTest = () => {
-    navigate(`/app/test`, { state: {vocabId: vocab.id}});
+    navigate(`/app/vocabulary/test`, { state: {vocabId: vocab.id}});
     onClose();
   }
 
   //학습페이지 경로로 이동
   const handleGoToLearning = () => {
-    navigate(`/app/learning`, { state: {vocabId: vocab.id} });
+    navigate(`/app/vocabulary/learning`, { state: {vocabId: vocab.id} });
     onClose();
   }
 
