@@ -4,10 +4,7 @@ import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.dto.ResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioResponseDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResponseDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultDetailResponseDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
 import com.ssafy.ipv6.backend.domain.simulation.service.SimulationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -41,6 +38,22 @@ public class SimulationController {
                                                                                @LoginUser UUID userId){
         List<ScenarioResponseDto> scenarios = simulationService.getScenarios(userId, dto);
         return ResponseDto.success(HttpStatus.OK, "시나리오를 성공적으로 조회했습니다.", scenarios);
+    }
+
+    /**
+     * 시나리오 상세 조회
+     * @param scenarioId 조회할 시나리오 ID
+     * @param userId 로그인한 사용자 ID
+     * @return 시나리오 상세 정보 응답
+     */
+    @Operation(summary = "시나리오 상세 조회", description = "시나리오 상세 정보를 조회합니다.")
+    @GetMapping("/scenarios/{scenarioId}")
+    public ResponseEntity<ResponseDto<ScenarioDetailResponseDto>> getScenarioDetail(
+        @PathVariable("scenarioId") UUID scenarioId,
+        @LoginUser UUID userId
+    ){
+        ScenarioDetailResponseDto scenarioDetail = simulationService.getScenarioDetail(scenarioId, userId);
+        return ResponseDto.success(HttpStatus.OK, "시나리오 상세 정보를 성공적으로 조회했습니다.", scenarioDetail);
     }
 
     /**

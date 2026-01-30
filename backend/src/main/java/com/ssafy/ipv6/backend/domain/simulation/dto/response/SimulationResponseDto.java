@@ -16,7 +16,9 @@ import java.util.UUID;
 public class SimulationResponseDto { // 시뮬레이션 결과를 담을 DTO (답장, 피드백 등)
     private UUID simulAttemptId;
     private String userSubject; // 제목(메일전용)
-    private String recipient; // 수신자 - userName
+    private String senderName;    // 발신자 이름 (유저 이름)
+    private String senderEmail;   // 발신자 이메일
+    private String recipient; // 수신자 - ex 차장
     private LocalDateTime createdAt; // 생성일
     private String content; // AI 답장 내용
     private String aiFeedback; // 피드백
@@ -26,8 +28,10 @@ public class SimulationResponseDto { // 시뮬레이션 결과를 담을 DTO (�
         return SimulationResponseDto.builder()
             .simulAttemptId(entity.getSimulAttemptId())
             .userSubject(entity.getUserSubject())
-            .recipient(entity.getUser().getName())
-            .createdAt(entity.getStudiedAt())
+            .senderName(entity.getUser().getName())
+            .senderEmail(entity.getUser().getEmail())
+            .recipient(entity.getRecipientRole())
+            .createdAt(entity.getCreatedAt())
             .content(entity.getAiTotalContent()) // TODO : 파싱한 값에 맞게 수정 필요
             .aiFeedback(entity.getAiTotalContent()) // 동일
             .score(entity.getScore())
