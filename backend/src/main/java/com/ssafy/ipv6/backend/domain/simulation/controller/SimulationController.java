@@ -103,4 +103,20 @@ public class SimulationController {
         SimulationResultDetailResponseDto result = simulationService.getSimulationDetail(simulAttemptId, userId);
         return ResponseDto.success(HttpStatus.OK, "해당 시뮬레이션 결과를 성공적으로 조회했습니다.", result);
     }
+
+
+    /**
+     * 특정 유저의 시뮬레이션 평가 점수 조회
+     * @param targetUserId 조회하려는 유저의 usrId
+     * @param currentUserId 현재 로그인한 유저의 userId
+     * @return 평가 점수 리스트 반환
+     */
+    @Operation(summary = "시뮬레이션 평가 점수 조회", description = "특정 회원의 시뮬레이션 평가 점수를 조회합니다.")
+    @GetMapping("/scores/{userId}")
+    public ResponseEntity<ResponseDto<SimulationScoreResponseDto>> getSimulationScores(@PathVariable("userId") UUID targetUserId,
+                                                                                             @LoginUser UUID currentUserId
+                                                              ){
+        SimulationScoreResponseDto scores = simulationService.getSimulationScores(targetUserId, currentUserId);
+        return ResponseDto.success(HttpStatus.OK, "평가 점수를 성공적으로 조회했습니다.", scores);
+    }
 }
