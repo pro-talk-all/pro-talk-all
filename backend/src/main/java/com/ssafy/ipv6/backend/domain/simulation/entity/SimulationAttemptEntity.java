@@ -26,7 +26,7 @@ public class SimulationAttemptEntity {
     private UUID simulAttemptId;
 
     @Column(columnDefinition = "TEXT")
-    private String simulQuestion; // AI를 통해 물어본 질문
+    private String simulQuestion; // AI를 통해 나온 질문
 
     @Column(length = 255)
     private String userSubject; // 제목(메일전용)
@@ -45,6 +45,10 @@ public class SimulationAttemptEntity {
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String inputContent; // 본문 내용
+
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt; // 생성일
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -12,4 +13,5 @@ public interface CompanyOjtPolicyRepository extends JpaRepository<CompanyOjtPoli
 
     CompanyOjtPolicyEntity findByVersionAndCompanyId(String version, UUID companyId);
     List<CompanyOjtPolicyEntity> findByCompanyId(UUID companyId);
+    Optional<CompanyOjtPolicyEntity> findByPolicyId(UUID policyId);
 }

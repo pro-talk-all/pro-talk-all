@@ -4,16 +4,16 @@ import com.ssafy.ipv6.backend.domain.ai.service.AiService;
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioResponseDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResponseDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
+import com.ssafy.ipv6.backend.domain.simulation.entity.EvaluationScoreEntity;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
 import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultDetailResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.SimulationAttemptEntity;
 import com.ssafy.ipv6.backend.domain.simulation.repository.ScenarioRepository;
+import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationScoreRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -32,6 +33,7 @@ public class SimulationServiceImpl implements SimulationService {
     private final ScenarioRepository scenarioRepository;
     private final SimulationRepository simulationRepository;
     private final UserRepository userRepository;
+    private final SimulationScoreRepository simulationScoreRepository;
     private final AiService aiService;
 
     // 조건에 맞는 시나리오 조회
@@ -55,6 +57,44 @@ public class SimulationServiceImpl implements SimulationService {
                 .collect(Collectors.toList());
     }
 
+    // 특정 시나리오 상세 조회 -> 시뮬레이션 시도 화면에 함께 제공
+    @Override
+    public ScenarioDetailResponseDto getScenarioDetail(UUID scenarioId, UUID userId) {
+        // JWT 에서 가져온 userId가 정상적으로 넘어왔는지 확인
+        if (userId == null) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED_USER); // 401
+        }
+        // userId 유효성 검사
+        userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
+
+        // scenarioId 유효성 검사
+        ScenarioEntity scenario = scenarioRepository.findById(scenarioId)
+            .orElseThrow(()-> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
+
+        // AI 호출로 시나리오 필수 요건 생성
+        // TODO : AI 를 이용한 요구사항 생성
+        //String aiResponse = aiService.getRequirementsWithAi();
+
+        // 더미 데이터 (임시)
+        String aiResponse = "받는 사람: 김싸피 부장\n" +
+            "참조: 박싸피 부장\n" +
+            "첨부파일: 프로젝트 제안서";
+
+        // \n 를 기준으로 String -> List
+        List<String> requirements = Arrays.stream(aiResponse.split("\n"))
+            .filter(s -> !s.isBlank())
+            .collect(Collectors.toList());
+
+        // dto 에 시나리오 정보와 요구사항을 담아 반환
+        return ScenarioDetailResponseDto.builder()
+            .scenarioId(scenarioId)
+            .title(scenario.getTitle())
+            .description(scenario.getDescription())
+            .requirements(requirements)
+            .build();
+    }
+
     // 입력값을 받아 AI 총평을 포함하여 DB에 등록
     @Transactional
     public SimulationResponseDto submitSimulationAttemptWithAi(SimulationRequestDto dto, UUID userId){
@@ -72,6 +112,8 @@ public class SimulationServiceImpl implements SimulationService {
         // TODO : AI 통신 및 파싱 로직 구현
         // AiFeedbackResponse aiTotalContent = aiService.analyzeContent(dto.getInputContent());
         //int score = aiFeedback.getScore();
+
+        // TODO : AI 총평 속 점수 EvaluationScoreEntity 에 담아 해당 DB에 저장
 
         // 구현 전이라 임시로
         String aiTotalContent = "{\"message\": \"임시 AI 총평입니다.\"}";
@@ -117,10 +159,7 @@ public class SimulationServiceImpl implements SimulationService {
         UserEntity currentUser = validateAndGetUser(currentUserId);
 
         // 서비스/기업 관리자가 아니면서, 요청받은 targetUserId가 본인의 ID가 아닐 경우
-        if (currentUser.getRole().equals(UserRole.USER)
-                && !currentUserId.equals(targetUserId)) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS); // 403
-        }
+        checkPermission(currentUser, targetUserId);
 
         // 타겟 유저가 실제로 존재하는지만 체크
         if (!userRepository.existsById(targetUserId)) {
@@ -149,11 +188,12 @@ public class SimulationServiceImpl implements SimulationService {
         SimulationAttemptEntity entity = simulationRepository.findById(simulAttemptId)
             .orElseThrow(() -> new CustomException(ErrorCode.HISTORY_NOT_FOUND));
 
-        // 서비스/기업 관리자가 아니면서, 요청받은 userId가 본인의 ID가 아닐 경우
+        // UUID 가 잘 넘어왔는지, 존재하는 회원인지 확인
         UserEntity currentUser = validateAndGetUser(userId);
-        if (currentUser.getRole().equals(UserRole.USER) && !entity.getUser().getUserId().equals(userId)) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS); // 403
-        }
+
+        // 서비스/기업 관리자가 아니면서, 요청받은 userId가 본인의 ID가 아닐 경우
+        UUID ownerId = entity.getUser().getUserId();
+        checkPermission(currentUser, ownerId);
 
         // AI 기능 구현 전이므로 더미데이터, 기능 추가 후 삭제 예정
         List<String> feedbackReasons = List.of(
@@ -171,6 +211,25 @@ public class SimulationServiceImpl implements SimulationService {
         return SimulationResultDetailResponseDto.from(entity, feedbackReasons);
     }
 
+    // 시뮬레이션 평가 점수 조회
+    @Transactional(readOnly = true)
+    @Override
+    public SimulationScoreResponseDto getSimulationScores(UUID targetUserId, UUID currentUserId) {
+        // UUID 가 잘 넘어왔는지, 존재하는 회원인지 확인
+        UserEntity currentUser = validateAndGetUser(currentUserId);
+
+        // 서비스/기업 관리자가 아니면서, 요청받은 userId가 본인의 ID가 아닌지 확인
+        checkPermission(currentUser, targetUserId);
+
+        // 평가 점수 리스트 가져오기
+        List<EvaluationScoreEntity> entities = simulationScoreRepository.findAllBySimulationAttempt_User_UserId(targetUserId);
+        // 리스트 크기로 시도 개수 카운트
+        int completeSimulCount = entities.size();
+
+        // DTO 로 반환
+        return SimulationScoreResponseDto.fromEntity(entities, completeSimulCount);
+    }
+
     /**
      *   공통 검증 로직 모듈화
      */
@@ -184,5 +243,13 @@ public class SimulationServiceImpl implements SimulationService {
         // 존재하는 유저인지 확인
         return userRepository.findById(userId)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
+    }
+
+    // 서비스/기업 관리자가 아니면서, 요청받은 userId가 본인의 ID가 아닌지 확인
+    // 리스트 조회, 상세 조회, 평가 점수 조회 시 사용
+    private void checkPermission(UserEntity currentUser, UUID targetUserId) {
+        if (currentUser.getRole() == UserRole.USER && !currentUser.getUserId().equals(targetUserId)) {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+        }
     }
 }
