@@ -3,6 +3,10 @@ package com.ssafy.ipv6.backend.domain.ojt.controller;
 import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.dto.ResponseDto;
+import com.ssafy.ipv6.backend.domain.ojt.certification.dto.request.UserOjtCertificationRequestDto;
+import com.ssafy.ipv6.backend.domain.ojt.certification.dto.response.OjtCertificationResponseDto;
+import com.ssafy.ipv6.backend.domain.ojt.certification.dto.response.UserOjtCertificationResponseDto;
+import com.ssafy.ipv6.backend.domain.ojt.certification.service.OjtCertificationService;
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegistRequestDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.response.CompanyOjtPolicyListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.service.CompanyOjtPolicyService;
@@ -23,7 +27,8 @@ import java.util.UUID;
 public class OjtController {
 
      private final CompanyOjtPolicyService companyOjtPolicyService;
-     private final UserOjtProgressService userOjtProgressService; // 우선 주석 처리
+     private final UserOjtProgressService userOjtProgressService;
+     private final OjtCertificationService ojtCertificationService;
 
     @GetMapping("/policy")
     public ResponseEntity<ResponseDto<CompanyOjtPolicyListResponseDto>> getCompanyOjtPolicy(
@@ -62,5 +67,25 @@ public class OjtController {
         UserOjtProgressResponseDto response = userOjtProgressService.getUserOjtProgress(loginUser,userId);
 
         return ResponseDto.success(HttpStatus.OK, "해당 사용자의 OJT 진행상황 조회에 성공했습니다.", response);
+    }
+
+    @GetMapping("/certification/{userId}")
+    public ResponseEntity<ResponseDto<UserOjtCertificationResponseDto>> getUserOjtCertification(
+        @LoginUser LoginUserDto loginUser,
+        @PathVariable("userId") UUID userId
+    ){
+        UserOjtCertificationResponseDto response = ojtCertificationService.getUserOjtCertification(loginUser, userId);
+
+        return ResponseDto.success(HttpStatus.OK, "해당 사용자의 OJT 인증서 조회에 성공했습니다.", response);
+    }
+
+    @PostMapping("/certification/{userId}")
+    public ResponseEntity<ResponseDto<OjtCertificationResponseDto>> registUserOjtCertification(
+        @Valid UserOjtCertificationRequestDto request,
+        @LoginUser LoginUserDto loginUser
+    ){
+        OjtCertificationResponseDto response = ojtCertificationService.registUserOjtCertification(request,loginUser);
+
+        return ResponseDto.success(HttpStatus.CREATED, "사용자가 해당 OJT를 수료했습니다.", response);
     }
 }
