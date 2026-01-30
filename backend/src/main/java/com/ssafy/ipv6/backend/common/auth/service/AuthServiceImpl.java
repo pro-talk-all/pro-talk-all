@@ -138,12 +138,13 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId) {
-        if (loginUser.getRole() != UserRole.COMPANYADMIN) {
+
+        if (loginUser.getRole() != UserRole.COMPANYADMIN ||
+            loginUser.getCompanyId() == null ||
+            !companyId.equals(loginUser.getCompanyId())
+        ) {
             throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
         }
 
-        if (loginUser.getCompanyId() == null || !companyId.equals(loginUser.getCompanyId())) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
     }
 }
