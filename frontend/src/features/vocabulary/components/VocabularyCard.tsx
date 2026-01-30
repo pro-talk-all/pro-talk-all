@@ -18,10 +18,10 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
     >
       {/* 상단 정보 */}
       <div>
-        <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
+        <h3 className="text-[28px] font-bold text-gray-900 mb-2 line-clamp-2">
           {title}
         </h3>
-        <p className="text-xs text-gray-500 font-medium">
+        <p className="text-[12px] text-gray-500 font-medium">
           created by {creator}
         </p>
       </div>
@@ -45,9 +45,9 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="text-2xl font-bold text-gray-900">
-              {score ?? 0}점
-            </div>
+            {/*<div className="text-2xl font-bold text-gray-900">*/}
+            {/*  {score ?? 0}점*/}
+            {/*</div>*/}
             <div className="w-full flex items-center justify-center py-2.5 bg-[#1e40af] text-white text-sm font-semibold rounded-full ">
               학습 완료
             </div>

@@ -13,7 +13,7 @@ export const SimulationLoading = () => {
     }, [navigate]);
 
     return (
-        <div className="flex-1 h-full bg-white dark:bg-gray-900 rounded-2xl flex flex-col items-center justify-center relative shadow-sm border border-gray-100 dark:border-gray-800">
+        <div className="flex-1 h-full flex flex-col items-center justify-center relative shadow-sm border border-gray-100 dark:border-gray-800">
             <div className="flex flex-col items-center justify-center animate-fade-in-up">
                 <div className="relative w-24 h-24 mb-10">
                     <div className="absolute inset-0 border-[6px] border-blue-100 dark:border-blue-900/30 rounded-full"></div>
