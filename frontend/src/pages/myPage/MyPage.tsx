@@ -131,7 +131,7 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPage
 // 메인 컴포넌트
 // ============================================
 
-const MyPage: React.FC = () => {
+export const MyPage : React.FC = () =>{
     // 더미 데이터
     const userName = '홍길동';
 
