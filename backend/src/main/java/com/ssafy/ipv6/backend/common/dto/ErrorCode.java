@@ -14,6 +14,7 @@ public enum ErrorCode {
     MISSING_REQUIRED_FIELD(HttpStatus.BAD_REQUEST, "MISSING_REQUIRED_FIELD", "필수 필드 누락"),
     INVALID_VERIFICATION_CODE(HttpStatus.BAD_REQUEST, "INVALID_VERIFICATION_CODE", "인증번호가 일치하지 않습니다."),
     VERIFICATION_CODE_EXPIRED(HttpStatus.BAD_REQUEST, "VERIFICATION_CODE_EXPIRED", "인증번호가 만료되었습니다."),
+    AI_BAD_REQUEST(HttpStatus.BAD_REQUEST, "AI_BAD_REQUEST", "AI 요청 형식이 잘못되었거나 프롬프트가 비어있습니다."),
 
     // 401 Unauthorized
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "이메일 또는 비밀번호 불일치"),
@@ -22,10 +23,12 @@ public enum ErrorCode {
     INVALID_EMAIL(HttpStatus.UNAUTHORIZED, "INVALID_EMAIL", "인증되지 않은 이메일"),
     UNAUTHORIZED_USER(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED_USER", "인증 정보가 없거나 유효하지 않습니다."),
     PASSWORD_AUTH_REQUIRED(HttpStatus.UNAUTHORIZED, "PASSWORD_AUTH_REQUIRED", "비밀번호 인증이 필요합니다"),
+    AI_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "AI_UNAUTHORIZED", "AI 서비스 인증 키가 유효하지 않습니다."),
 
     // 403 Forbidden
     FORBIDDEN_ACCESS(HttpStatus.FORBIDDEN, "FORBIDDEN_ACCESS", "권한 없음 (본인 또는 관리자가 아님)"),
     ACCOUNT_NOT_APPROVED(HttpStatus.FORBIDDEN, "ACCOUNT_NOT_APPROVED", "승인되지 않은 계정"),
+    AI_FORBIDDEN(HttpStatus.FORBIDDEN, "AI_FORBIDDEN", "AI 서비스 접근 권한이 없거나 호출 할도를 초과했습니다."),
 
     // 404 Not Found
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "사용자를 찾을 수 없음"),
@@ -36,6 +39,7 @@ public enum ErrorCode {
     OJT_PROGRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "OJT_PROGRESS_NOT_FOUND", "OJT 진행 상황을 찾을 수 없음"),
     RANK_NOT_FOUND(HttpStatus.NOT_FOUND, "RANK_NOT_FOUND", "기업 직급 정보를 찾을 수 없음"),
     HISTORY_NOT_FOUND(HttpStatus.NOT_FOUND, "HISTORY_NOT_FOUND", "해당 시뮬레이션 수행 기록을 찾을 수 없음"),
+    AI_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_NOT_FOUND", "요청하신 AI 모델이나 엔드포인트를 찾을 수 없습니다."),
 
     // 409 Conflict
     USER_NOT_IN_COMPANY(HttpStatus.CONFLICT, "USER_NOT_IN_COMPANY", "해당 기업 소속 직원이 아닙니다"),
@@ -52,7 +56,12 @@ public enum ErrorCode {
 
     // 500 Internal Server Error
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "서버 내부 오류"),
-    DATABASE_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "DATABASE_ERROR", "데이터베이스 오류");
+    DATABASE_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "DATABASE_ERROR", "데이터베이스 오류"),
+    AI_INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "AI_INTERNAL_SERVER_ERROR", "AI 서버 내부 오류가 발생했습니다."),
+    AI_EMPTY_RESPONSE(HttpStatus.INTERNAL_SERVER_ERROR, "AI_EMPTY_RESPONSE", "AI로부터 응답 값을 받지 못했습니다."),
+
+    // 504 Gateway Timeout
+    AI_TIMEOUT_ERROR(HttpStatus.GATEWAY_TIMEOUT, "AI_TIMEOUT_ERROR", "AI 서버 응답 시간이 초과되었습니다.");
 
     private final HttpStatus httpStatus;
     private final String code;
