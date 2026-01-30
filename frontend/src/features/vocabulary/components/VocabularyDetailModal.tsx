@@ -1,0 +1,178 @@
+import type {Vocabulary} from "@features/vocabulary/types/vocabulary.types.ts";
+import {useNavigate} from "react-router-dom";
+import {useState} from "react";
+import {VocabularyEditModal} from "@features/vocabulary/components/VocabularyEditModal.tsx";
+
+// 모달 임시 //
+
+// 더미데이터 생성
+const DUMMY_WORDS = Array.from({ length: 20 }, (_,i) => ({
+  id: i,
+  word: `단어 샘플 ${i+1}`,
+  meaning: `단어의 뜻이 들어가는 자리입니다 ${i + 1}`,
+}));
+
+interface  VocabularyDetailModalProps {
+  vocab: Vocabulary;
+  onClose: () => void;
+}
+
+export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalProps) {
+  const navigate = useNavigate();
+  const [isEditOpen, setIsEditOpen] = useState(false);
+
+  //배경 클릭 시 모달 종료//
+  const handleBackdropClick = (e: React.MouseEvent) => {
+    if(e.target === e.currentTarget && !isEditOpen) {
+      onClose();
+    }
+  }
+
+  // 수정하기 모달로 이동
+  const handleOpenEdit = () => {
+    setIsEditOpen(true);
+  }
+
+  // 수정하기 모달 닫기
+  const handleCloseEdit = () => {
+    setIsEditOpen(false);
+  }
+
+  // 수정사항 저장 핸들러 -> 추후 백엔드와 통신
+  const handleSaveEdit = () => {
+    // TODO : 백엔드 통신 구현
+    // setIsEditOpen(false);
+  }
+
+
+  //테스트페이지 경로로 이동
+  const handleGoToTest = () => {
+    navigate(`/app/test`, { state: {vocabId: vocab.id}});
+    onClose();
+  }
+
+  //학습페이지 경로로 이동
+  const handleGoToLearning = () => {
+    navigate(`/app/learning`, { state: {vocabId: vocab.id} });
+    onClose();
+  }
+
+  return (
+    <>
+      // 투명도 배경 //
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+        onClick={handleBackdropClick}
+      >
+        {/* 모달 컨테이너: 최대 높이 화면의 85%, felx-col로 내부 영역 분리 */}
+        <div
+          className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200
+          flex flex-col max-h-[80vh]"
+        >
+
+          {/* 모달 헤더 (고정 영역) */}
+          <div className="p-6 pb-4 border-b border-gray-100 flex-none z-10">
+            <div className="flex justify-between items-start mb-2">
+              <div className="flex items-center gap-2">
+                {/* 단어장 이름 */}
+                <h2 className="text-2xl font-bold text-gray-900 line-clamp-1">
+                  {vocab.title}
+                </h2>
+
+                {/* 수정하기 버튼 */}
+                <button
+                  onClick={handleOpenEdit}
+                  className="p-1.5 text-gray-400 hover: text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                  title="단어장 수정"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              {/* 닫기 버튼 */}
+              <button
+                onClick={onClose}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            {/* 제작자 및 단어 수 정보 */}
+            <div className="flex items-center gap-3 text-sm">
+            <span className="text-gray-500">
+              Created by <span className="font-medium text-gray-700">{vocab.creator}</span>
+            </span>
+              <span className="bg-gray-100 text-gray-600 px-2.5 py-0.5 text-xs font-semibold">
+              {DUMMY_WORDS.length} 단어
+            </span>
+            </div>
+          </div>
+
+          {/* 모달 본문 - 단어 리스트 영역 (스크롤 가능) */}
+          <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
+            <div className="space-y-3">
+              {DUMMY_WORDS.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-blue-100 transition-colors"
+                >
+                  {/* 단어 */}
+                  <span className="font-bold text-gray-800 text-lg">{item.word}</span>
+                  {/* 뜻 */}
+                  <span className="text-gray-600 text-sm font-medium">{item.meaning}</span>
+                </div>
+              ))}
+            </div>
+
+          </div>
+
+          {/* 모달 푸터 */}
+          <div className="p-6 bg-gray-50 flex gap-3">
+            <button
+              onClick={handleGoToLearning}
+              className="flex-1 py-3 bg-white border border-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-100 transition-colors cursor-pointer"
+            >
+              학습하기
+            </button>
+            <button
+              onClick={handleGoToTest}
+              className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors cursor-pointer"
+            >
+              테스트하기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 수정 모달 조건부 렌더링 */}
+      {isEditOpen && (
+        <VocabularyEditModal
+          initialWords={DUMMY_WORDS}
+          onClose={handleCloseEdit}
+          onSave={handleSaveEdit}
+        />
+      )}
+
+    </>
+
+  );
+
+};
+
+
