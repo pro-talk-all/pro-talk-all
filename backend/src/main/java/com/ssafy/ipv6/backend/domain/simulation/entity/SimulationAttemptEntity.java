@@ -48,9 +48,9 @@ public class SimulationAttemptEntity {
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt; // 생성일
+    private LocalDateTime studiedAt; // 생성일
 
-    private Integer studiedAt; // 학습시간 (Timer 자료형 -> Integer 매핑)
+    private Integer studyDuration; // 학습시간 (Timer 자료형 -> Integer 매핑)
 
     @Column(columnDefinition = "JSON")
     private String aiTotalContent; // AI 총평 (JSON 타입)
