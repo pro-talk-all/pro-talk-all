@@ -2,6 +2,7 @@
 
 export interface Simulation {
     id: string;
+    type: 'mail' | 'chat' | 'call'; // 시뮬레이션 종료
     category: 'boss' | 'professor'; // 직장 상사 | 교수님
     title: string;
     description: string;
@@ -11,3 +12,4 @@ export interface Simulation {
 }
 
 export type SimulationCategory = 'all' | 'boss' | 'professor';
+export type SimulationType = 'mail' | 'chat' | 'call';
