@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Calendar } from "@/components/ui/calendar";
+import { YearlyCalendar } from "@/components/ui/yearly-calendar";
 import { DatePickerPopup } from "@/components/ui/date-picker-popup";
 import { TooltipInfo } from "@/components/ui/tooltip-info";
+import { WaveTemperature } from "@/components/ui/wave-temperature";
 import { ChevronDown, Calendar as CalendarIcon, Info } from 'lucide-react';
 
 // ============================================
@@ -220,7 +221,7 @@ const LearningRecordPage: React.FC = () => {
     ];
 
     return (
-        <div className="bg-background-light w-full h-full p-6 flex flex-col gap-4 overflow-hidden font-sans rounded-[10px]">
+        <div className="bg-background-light w-full h-full p-6 flex flex-col gap-4 overflow-y-auto font-sans rounded-[10px]">
             {/* 상단 섹션: 38% 높이 */}
             <section className="w-full h-[38%] min-h-[280px] flex gap-4">
 
@@ -240,9 +241,9 @@ const LearningRecordPage: React.FC = () => {
                     </div>
 
                     {/* 매너 온도 카드 */}
-                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 relative flex flex-col">
-                        <div className="p-5 z-10">
-                            <div className="flex items-center gap-1 mb-4 relative" ref={mannerTooltipRef}>
+                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 relative flex flex-col z-10">
+                        <div className="p-5 z-20">
+                            <div className="flex items-center gap-1 mb-4 relative z-30" ref={mannerTooltipRef}>
                                 <span className="text-sm text-gray-500 font-medium">현재 매너 온도</span>
                                 <button
                                     onClick={() => setIsMannerTooltipOpen(!isMannerTooltipOpen)}
@@ -262,34 +263,25 @@ const LearningRecordPage: React.FC = () => {
                                 {temperature}°C
                             </div>
                         </div>
-                        {/* 물결 배경 */}
-                        <div className="absolute bottom-0 w-full h-20 z-0">
-                            <svg className="absolute bottom-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1440 320">
-                                <path d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,250.7C960,235,1056,181,1152,165.3C1248,149,1344,171,1392,181.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" fill="#A5B4FC" fillOpacity="0.3" />
-                                <path d="M0,256L60,245.3C120,235,240,213,360,218.7C480,224,600,256,720,266.7C840,277,960,267,1080,234.7C1200,203,1320,149,1380,122.7L1440,96L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z" fill="#818CF8" fillOpacity="0.4" />
-                            </svg>
+                        {/* 물결 배경 - 애니메이션 파도 */}
+                        <div className="absolute inset-0 overflow-hidden rounded-[10px]">
+                            <WaveTemperature temperature={temperature} className="absolute inset-0" />
                         </div>
                     </div>
                 </div>
 
-                {/* 2. 우측: 캘린더 */}
-                <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-start overflow-hidden">
-                    <div className="w-full">
-                        <Calendar
-                            mode="single"
-                            selected={selectedDate}
-                            onSelect={setSelectedDate}
-                            className="w-full"
-                            modifiers={{
-                                studied: studiedDates,
-                            }}
-                        />
-                    </div>
+                {/* 2. 우측: GitHub 스타일 연간 캘린더 */}
+                <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-center overflow-hidden">
+                    <YearlyCalendar
+                        year={new Date().getFullYear()}
+                        studiedDates={studiedDates}
+                        className="w-full"
+                    />
                 </div>
             </section>
 
             {/* 하단 섹션: 나머지 높이 (약 60%) */}
-            <section className="flex-1 flex flex-col gap-3 min-h-0">
+            <section className="flex-1 flex flex-col gap-3 min-h-[480px]">
                 {/* 섹션 헤더 */}
                 <div className="flex justify-between items-center h-8 shrink-0">
                     <h2 className="text-lg font-bold text-gray-900">사용자 분석 기록</h2>

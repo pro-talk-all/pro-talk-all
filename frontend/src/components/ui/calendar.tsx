@@ -1,6 +1,8 @@
 /**
  * ============================================
  * Calendar.tsx - 커스텀 캘린더 컴포넌트
+ * (월단위표시)
+ * <<이전 버전입니다 사용x>>
  * ============================================
  * 
  * @description shadcn/ui 기반 커스텀 캘린더 컴포넌트
@@ -112,14 +114,14 @@ function Calendar({
       <div className="flex items-end mb-3 w-full">
 
         {/* 왼쪽: 년도/월 + 네비게이션 버튼 */}
-        <div className="flex flex-col items-center w-[120px] shrink-0">
+        <div className="flex flex-col items-center w-[90px] shrink-0">
           {/* 년도 표시 */}
-          <span className="text-gray-400 text-sm font-normal leading-tight">
+          <span className="text-gray-400 text-xs font-normal leading-tight">
             {currentMonth.getFullYear()}
           </span>
 
           {/* 월 네비게이션: < 1월 > */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             {/* 이전 달 버튼 */}
             <button
               type="button"
@@ -127,11 +129,11 @@ function Calendar({
               className="p-0.5 rounded hover:bg-gray-200 transition-colors"
               aria-label="이전 달"
             >
-              <ChevronLeft className="w-5 h-5 text-gray-400" />
+              <ChevronLeft className="w-4 h-4 text-gray-400" />
             </button>
 
             {/* 현재 월 표시 */}
-            <span className="text-gray-900 text-2xl font-bold leading-tight whitespace-nowrap">
+            <span className="text-gray-900 text-xl font-bold leading-tight whitespace-nowrap">
               {currentMonth.getMonth() + 1}월
             </span>
 
@@ -142,15 +144,15 @@ function Calendar({
               className="p-0.5 rounded hover:bg-gray-200 transition-colors"
               aria-label="다음 달"
             >
-              <ChevronRight className="w-5 h-5 text-gray-400" />
+              <ChevronRight className="w-4 h-4 text-gray-400" />
             </button>
           </div>
         </div>
 
         {/* 오른쪽: 요일 헤더 (날짜 그리드와 정렬되어야 함) */}
-        <div className="flex flex-1 ml-2">
+        <div className="flex flex-1 ml-1 justify-start gap-1">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-            <span key={day} className="flex-1 text-center text-gray-400 font-medium text-sm">
+            <span key={day} className="w-[35px] text-center text-gray-400 font-medium text-xs">
               {day}
             </span>
           ))}
@@ -164,10 +166,10 @@ function Calendar({
           ============================================ */}
       <div className="flex w-full">
         {/* 왼쪽 빈 공간 - 년도/월 영역과 동일한 너비 */}
-        <div className="w-[120px] shrink-0" />
+        <div className="w-[90px] shrink-0" />
 
         {/* 오른쪽: 달력 날짜 그리드 */}
-        <div className="flex-1 ml-2">
+        <div className="flex-1 ml-1">
           <DayPicker
             showOutsideDays={showOutsideDays}
             month={currentMonth}
@@ -189,10 +191,10 @@ function Calendar({
               weekdays: "hidden",
               weekday: "hidden",
               // 주(week) 행 스타일
-              week: "flex w-full",
+              week: "flex w-full justify-start gap-1",
               // 각 날짜 셀
-              day: "flex-1 p-1",
-              day_button: "w-full aspect-square",
+              day: "w-[35px] p-px flex justify-center items-center",
+              day_button: "",
               // 현재 달 외의 날짜
               outside: "opacity-0 pointer-events-none",
               ...classNames,  // 외부에서 전달된 classNames로 오버라이드 가능
@@ -270,8 +272,8 @@ function CalendarDayButton({
       variant="ghost"
       size="icon"
       className={cn(
-        // 기본 스타일 - 둥근 모서리, 정사각형, 트랜지션 효과
-        "h-full w-full p-0 text-transparent font-normal rounded-[12px] transition-all duration-200",
+        // 기본 스타일 - 둥근 모서리, 고정 크기, 트랜지션 효과
+        "w-[35px] h-[35px] p-0 text-transparent font-normal rounded-[8px] transition-all duration-200",
         // 기본 배경색 - 회색 둥근 사각형
         "bg-[#E8EAF0] hover:bg-gray-300 border-0",
         // 현재 달 외의 날짜는 숨김 (투명 + 클릭 불가)
