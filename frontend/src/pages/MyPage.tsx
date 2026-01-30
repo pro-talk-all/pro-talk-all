@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Calendar as CalendarIcon, Play, Edit2 } from 'lucide-react';
+import { DatePickerPopup } from '@/components/ui/date-picker-popup';
 
 // UI만 구현되어있음
 
@@ -143,7 +144,36 @@ const MyPage: React.FC = () => {
         { id: 5, date: '2026년 01월 27일', category: '직장 상사', title: '업무 보고 이메일 보내기', score: 92 },
     ];
 
-    const [currentPage, setCurrentPage] = React.useState(3);
+    const [currentPage, setCurrentPage] = useState(3);
+
+    // 날짜 선택 관련 상태
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date(2026, 0, 1));
+    const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+    const datePickerRef = useRef<HTMLDivElement>(null);
+
+    // 외부 클릭 시 팝업 닫기
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (datePickerRef.current && !datePickerRef.current.contains(e.target as Node)) {
+                setIsDatePickerOpen(false);
+            }
+        };
+        if (isDatePickerOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isDatePickerOpen]);
+
+    // 날짜 포맷팅 함수
+    const formatDate = (date: Date | undefined) => {
+        if (!date) return '날짜 선택';
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}.${month}.${day}`;
+    };
 
     return (
         <div className="bg-background-light w-full h-full p-6 flex flex-col gap-8 overflow-y-auto font-sans rounded-[10px]">
@@ -169,11 +199,27 @@ const MyPage: React.FC = () => {
                     <h3 className="text-lg font-bold text-gray-900">내 시뮬레이션 기록</h3>
                     <div className="flex items-center gap-2">
                         {/* 날짜 선택 버튼 */}
-                        <button className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm flex items-center gap-2 hover:border-gray-300 transition-colors">
-                            <CalendarIcon className="w-4 h-4 text-gray-400" />
-                            <span className="text-gray-700 font-medium">2026.01.01</span>
-                            <ChevronDown className="w-4 h-4 text-gray-400" />
-                        </button>
+                        <div ref={datePickerRef} className="relative">
+                            <button
+                                onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+                                className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm flex items-center gap-2 hover:border-gray-300 transition-colors"
+                            >
+                                <CalendarIcon className="w-4 h-4 text-gray-400" />
+                                <span className="text-gray-700 font-medium">{formatDate(selectedDate)}</span>
+                                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isDatePickerOpen ? 'rotate-180' : ''}`} />
+                            </button>
+                            {/* 날짜 선택 팝업 */}
+                            {isDatePickerOpen && (
+                                <DatePickerPopup
+                                    selected={selectedDate}
+                                    onSelect={(date) => {
+                                        setSelectedDate(date);
+                                        // TODO: 선택된 날짜의 시뮬레이션 기록 조회
+                                    }}
+                                    onClose={() => setIsDatePickerOpen(false)}
+                                />
+                            )}
+                        </div>
                         {/* 전체 버튼 */}
                         <button className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm font-medium hover:bg-gray-50 transition-colors">
                             전체
