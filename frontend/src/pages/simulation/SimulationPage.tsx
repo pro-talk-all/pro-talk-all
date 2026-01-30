@@ -64,7 +64,7 @@ export const SimulationPage = () => {
     };
 
     return (
-        <div className="bg-[#EFEFEF] p-5 rounded-2xl w-full border border-1 border-[#D9D9D9]">
+        <div>
             <SimulationList
                 simulations={mockSimulations}
                 onSelect={handleSelect}
