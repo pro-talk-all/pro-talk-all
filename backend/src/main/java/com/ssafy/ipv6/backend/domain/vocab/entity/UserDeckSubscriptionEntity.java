@@ -1,10 +1,10 @@
 package com.ssafy.ipv6.backend.domain.vocab.entity;
 
+import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
@@ -14,7 +14,7 @@ import java.util.UUID;
 @Table(name = "user_deck_subscriptions")
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class UserDeckSubscriptionEntity {
+public class UserDeckSubscriptionEntity extends BaseEntity {
 
     //정적 팩토리 메서드 패턴
     public static UserDeckSubscriptionEntity create(
@@ -38,11 +38,6 @@ public class UserDeckSubscriptionEntity {
 
     //활성화 여부(기본: true)
     private boolean isActive = true;
-
-    //생성일
-    @CreatedDate
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
 
     //마지막 동기화일
     private LocalDateTime lastSyncedAt;
