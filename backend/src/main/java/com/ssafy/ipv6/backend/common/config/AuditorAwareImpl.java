@@ -9,6 +9,14 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.util.Optional;
 import java.util.UUID;
 
+/*
+ * BaseEntity를 사용하기 위한 컴포넌트
+ *
+ * @CreateAt과 @LastModifiedAt은 Spring Data JPA가 자동으로 넣어주지만,
+ * @CreatedBy와 @LastModifiedBy는 누구인지 알려줘야 넣을 수 있음.
+ *
+ * HTTP 요청에서 userId를 가져와서 넣어주는 역할
+ */
 @Component
 public class AuditorAwareImpl implements AuditorAware<UUID> {
 

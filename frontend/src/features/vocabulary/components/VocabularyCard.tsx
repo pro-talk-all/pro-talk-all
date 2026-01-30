@@ -45,9 +45,9 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="text-2xl font-bold text-gray-900">
-              {score ?? 0}점
-            </div>
+            {/*<div className="text-2xl font-bold text-gray-900">*/}
+            {/*  {score ?? 0}점*/}
+            {/*</div>*/}
             <div className="w-full flex items-center justify-center py-2.5 bg-[#1e40af] text-white text-sm font-semibold rounded-full ">
               학습 완료
             </div>

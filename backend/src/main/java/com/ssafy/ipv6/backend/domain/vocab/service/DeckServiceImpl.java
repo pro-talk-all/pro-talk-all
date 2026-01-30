@@ -3,16 +3,17 @@ package com.ssafy.ipv6.backend.domain.vocab.service;
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
+import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
+import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckCreateRequestDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckCreateResponseDto;
-import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
-import com.ssafy.ipv6.backend.domain.vocab.entity.DeckWordMapEntity;
-import com.ssafy.ipv6.backend.domain.vocab.entity.WordEntity;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchListResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.entity.*;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
-import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
-import com.ssafy.ipv6.backend.domain.vocab.repository.DeckWordMapRepository;
-import com.ssafy.ipv6.backend.domain.vocab.repository.WordRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +30,16 @@ public class DeckServiceImpl implements DeckService {
     private final DeckRepository deckRepository;
     private final WordRepository wordRepository;
     private final DeckWordMapRepository deckWordMapRepository;
+    private final UserDeckSubscriptionRepository userDeckSubscriptionRepository;
+    private final UserRepository userRepository;
+    private final UserWordCardRepository userWordCardRepository;
 
+    /**
+     * 단어장 생성
+     * @param loginUser 사용자 정보
+     * @param request 단어장 생성 요청 정보
+     * @return 생성된 단어장 정보
+     */
     @Transactional
     public DeckCreateResponseDto createDeck(LoginUserDto loginUser, DeckCreateRequestDto request) {
         DeckType deckType;
@@ -61,17 +71,6 @@ public class DeckServiceImpl implements DeckService {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
 
-        //단어장 생성 및 저장
-        DeckEntity deck = DeckEntity.builder()
-                .deckTitle(request.getDeckTitle())
-                .deckType(deckType)
-                .deckReqStudyCount(request.getDeckReqStudyCount())
-                .ownerUserId(loginUser.getUserId())
-                .ownerCompanyId(ownerCompanyId)
-                .build();
-
-        DeckEntity savedDeck = deckRepository.save(deck);
-
         //wordId 검증
         List<Long> wordIds = request.getWordIds();
 
@@ -92,6 +91,21 @@ public class DeckServiceImpl implements DeckService {
             throw new CustomException(ErrorCode.WORD_NOT_FOUND); //실제 존재 여부
         }
 
+        //단어 총 개수 저장
+        int wordsCount = words.size();
+
+        //단어장 생성 및 저장
+        DeckEntity deck = DeckEntity.builder()
+            .deckTitle(request.getDeckTitle())
+            .deckType(deckType)
+            .deckReqStudyCount(request.getDeckReqStudyCount())
+            .wordsCount(wordsCount)
+            .ownerUserId(loginUser.getUserId())
+            .ownerCompanyId(ownerCompanyId)
+            .build();
+
+        DeckEntity savedDeck = deckRepository.save(deck);
+
         //단어와 단어장 연결
         List<DeckWordMapEntity> deckWordMaps = new ArrayList<>();
 
@@ -107,11 +121,72 @@ public class DeckServiceImpl implements DeckService {
 
         deckWordMapRepository.saveAll(deckWordMaps);
 
+        //응답 DTO 반환
         return new DeckCreateResponseDto(
             savedDeck.getDeckId(),
             savedDeck.getDeckTitle(),
             savedDeck.getDeckType().name(),
             deckWordMaps.size()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public DeckSearchListResponseDto searchMyDecks(LoginUserDto loginUser) {
+
+        List<DeckSearchResponseDto> decks;
+
+        //일반 사용자
+        if(loginUser.getCompanyId() == null) {
+            decks = deckRepository.findOfficialDecksForGeneralUser(
+                loginUser.getUserId(),
+                DeckType.OFFICIAL
+            );
+
+        } else {
+            //기업 사용자
+            decks = deckRepository.findAccessibleDecksForCompanyUser(
+                loginUser.getUserId(),
+                loginUser.getCompanyId()
+            );
+        }
+
+        return DeckSearchListResponseDto.from(decks);
+    }
+
+    @Transactional
+    public UUID subscribeDeck(UUID userId, MyDeckCreateRequestDto request) {
+
+        UUID deckId = request.getDeckId();
+
+        //단어장 존재 확인
+        DeckEntity deck = deckRepository.findById(deckId)
+            .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //이미 구독 중인지 확인
+        if(userDeckSubscriptionRepository.existsByUser_UserIdAndDeck_DeckId(userId, deckId)) {
+            throw new CustomException(ErrorCode.DUPLICATE_SUBSCRIBE);
+        }
+
+        //구독 관계 형성
+        UserEntity user = userRepository.getReferenceById(userId);
+        UserDeckSubscriptionEntity subscription = userDeckSubscriptionRepository.save(
+            UserDeckSubscriptionEntity.create(user, deck)
+        );
+
+        //덱에 포함된 단어 조회
+        List<DeckWordMapEntity> deckWordMaps = deckWordMapRepository.findAllByDeck_DeckId(deckId);
+
+        //사용자 단어 카드 생성
+        List<UserWordCardEntity> userWordCards = deckWordMaps.stream()
+            .map(m -> UserWordCardEntity.create(
+                subscription,
+                m.getWord(),
+                false //단어장에서 온 단어라는 표시
+            ))
+            .toList();
+
+        userWordCardRepository.saveAll(userWordCards);
+
+        return subscription.getSubscriptionId();
     }
 }

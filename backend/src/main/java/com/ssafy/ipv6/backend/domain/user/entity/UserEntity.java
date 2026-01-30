@@ -100,7 +100,7 @@ public class UserEntity extends BaseEntity {
             .build();
     }
 
-    public static UserEntity createCompanyAdmin(CreateCompanyAdminRequestDto request, String encodedPassword, CompanyEntity company) {
+    public static UserEntity fromCompanyAdmin(CreateCompanyAdminRequestDto request, String encodedPassword, CompanyEntity company) {
         return UserEntity.builder()
             .email(request.getEmail())
             .password(encodedPassword)

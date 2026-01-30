@@ -47,3 +47,8 @@ spring.mail:
         ssl:
           enable: true
           trust: smtp.naver.com
+
+gms:
+  api:
+    key: ${GMS_API_KEY}
+    url: ${GMS_API_URL}

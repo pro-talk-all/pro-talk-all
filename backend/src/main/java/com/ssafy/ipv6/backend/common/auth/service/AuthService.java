@@ -1,8 +1,11 @@
 package com.ssafy.ipv6.backend.common.auth.service;
 
+import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.auth.dto.Request.LoginRequestDto;
 import com.ssafy.ipv6.backend.common.auth.dto.Request.SignUpRequestDto;
 import com.ssafy.ipv6.backend.common.auth.dto.Response.LoginResponseDto;
+
+import java.util.UUID;
 
 public interface AuthService {
 
@@ -11,4 +14,6 @@ public interface AuthService {
 
     void signUp(SignUpRequestDto request);
     void logout(String refreshToken);
+    void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId);
+    void validateSelfOrAdmin(LoginUserDto loginUser, UUID userId);
 }
