@@ -27,4 +27,8 @@ public interface SimulationService {
     // 시뮬레이션 결과 상세 조회
     @Transactional(readOnly = true)
     SimulationResultDetailResponseDto getSimulationDetail(UUID simulAttemptId, UUID userId);
+
+    // 시뮬레이션 평가 점수 조회
+    @Transactional
+    SimulationScoreResponseDto getSimulationScores(UUID targetUserId, UUID currentUserId);
 }
