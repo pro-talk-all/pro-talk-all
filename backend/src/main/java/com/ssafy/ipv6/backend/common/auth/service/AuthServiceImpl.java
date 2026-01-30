@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.common.auth.service;
 
 import com.ssafy.ipv6.backend.common.Provider.JwtProvider;
+import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.auth.dto.Request.LoginRequestDto;
 import com.ssafy.ipv6.backend.common.auth.dto.Request.SignUpRequestDto;
 import com.ssafy.ipv6.backend.common.auth.dto.Response.LoginResponseDto;
@@ -13,11 +14,14 @@ import com.ssafy.ipv6.backend.domain.mail.service.MailService;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
+import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -125,6 +129,17 @@ public class AuthServiceImpl implements AuthService {
         if (refreshToken != null && jwtProvider.validateToken(refreshToken)) {
             String userId = jwtProvider.getUserId(refreshToken);
             refreshTokenService.deleteRefreshToken(userId);
+        }
+    }
+
+    @Override
+    public void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId) {
+        if (loginUser.getRole() != UserRole.COMPANYADMIN) {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+        }
+
+        if (loginUser.getCompanyId() == null || !companyId.equals(loginUser.getCompanyId())) {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
         }
     }
 }

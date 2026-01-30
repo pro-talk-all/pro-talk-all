@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.domain.rank.service;
 
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.common.auth.service.AuthService;
 import com.ssafy.ipv6.backend.domain.rank.dto.request.CompanyRegistRankRequestDto;
 import com.ssafy.ipv6.backend.domain.rank.dto.response.CompanyRankListResponseDto;
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
@@ -10,7 +11,6 @@ import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.rank.dto.RankDto;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
-import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,18 +28,13 @@ public class RankServiceImpl implements RankService {
 
     private final RankRepository rankRepository;
     private final CompanyRepository companyRepository;
+    private final AuthService authService;
 
     @Override
     @Transactional
     public void registRank(CompanyRegistRankRequestDto request, LoginUserDto loginUser, UUID companyId) {
 
-        if (loginUser.getRole() != UserRole.COMPANYADMIN) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
-
-        if (!companyId.equals(loginUser.getCompanyId())) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
+        authService.validateCompanyAdmin(loginUser, companyId);
 
         List<RankEntity> existingRanks = rankRepository.findByCompany_CompanyId(companyId);
         Set<String> existingNames = existingRanks.stream().map(RankEntity::getRankName).collect(Collectors.toSet());
@@ -67,7 +62,7 @@ public class RankServiceImpl implements RankService {
             .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
         List<RankEntity> rankEntities = request.getRanks().stream()
-            .map(rankDto -> RankEntity.create(companyEntity, rankDto.getRankName(), rankDto.getLevel()))
+            .map(rankDto -> RankEntity.from(companyEntity, rankDto.getRankName(), rankDto.getLevel()))
             .toList();
 
         rankRepository.saveAll(rankEntities);
@@ -76,13 +71,7 @@ public class RankServiceImpl implements RankService {
     @Override
     public CompanyRankListResponseDto getRanks(LoginUserDto loginUser, UUID companyId) {
 
-        if (loginUser.getRole() != UserRole.COMPANYADMIN) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
-
-        if (!companyId.equals(loginUser.getCompanyId())) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
+        authService.validateCompanyAdmin(loginUser, companyId);
 
         List<RankEntity> rankEntities = rankRepository.findByCompany_CompanyId(loginUser.getCompanyId());
 
