@@ -4,6 +4,8 @@ import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -12,20 +14,10 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "user_deck_subscriptions")
+@Getter
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserDeckSubscriptionEntity extends BaseEntity {
-
-    //정적 팩토리 메서드 패턴
-    public static UserDeckSubscriptionEntity create(
-        UserEntity user,
-        DeckEntity deck
-    ) {
-        UserDeckSubscriptionEntity sub = new UserDeckSubscriptionEntity();
-        sub.user = user;
-        sub.deck = deck;
-        return sub;
-    }
 
     //구독 PK
     @Id
@@ -56,5 +48,19 @@ public class UserDeckSubscriptionEntity extends BaseEntity {
         if(templateVersion == null) {
             templateVersion = 0;
         }
+    }
+
+    @Builder(access = AccessLevel.PRIVATE)
+    private UserDeckSubscriptionEntity(UserEntity user, DeckEntity deck) {
+        this.user = user;
+        this.deck = deck;
+    }
+
+    //static factory
+    public static UserDeckSubscriptionEntity create(UserEntity user, DeckEntity deck) {
+        return UserDeckSubscriptionEntity.builder()
+            .user(user)
+            .deck(deck)
+            .build();
     }
 }

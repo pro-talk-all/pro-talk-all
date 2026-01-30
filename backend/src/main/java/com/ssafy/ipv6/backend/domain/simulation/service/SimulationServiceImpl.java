@@ -1,5 +1,6 @@
 package com.ssafy.ipv6.backend.domain.simulation.service;
 
+import com.ssafy.ipv6.backend.domain.ai.service.AiService;
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
@@ -31,13 +32,14 @@ public class SimulationServiceImpl implements SimulationService {
     private final ScenarioRepository scenarioRepository;
     private final SimulationRepository simulationRepository;
     private final UserRepository userRepository;
+    private final AiService aiService;
 
     // 조건에 맞는 시나리오 조회
     @Override
     @Transactional(readOnly = true)
     public List<ScenarioResponseDto> getScenarios(UUID userId, ScenarioRequestDto dto) {
         // 유저 검증 및 엔티티 조회
-        validateAndGetUser(userId);
+        UserEntity user = validateAndGetUser(userId);
 
         // 해당 유저의 최고 점수를 포함한 시나리오 정보 조회
         List<ScenarioRepository.ScenarioProjection> result = scenarioRepository.searchScenarios(userId, dto);

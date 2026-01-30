@@ -44,7 +44,8 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
 
         // UUID 타입이면 userId 반환
         if (parameterType.equals(UUID.class)) {
-            return userId;
+//            return userId;
+            return UUID.fromString(userId);
         }
 
         // String 타입이면 email 반환

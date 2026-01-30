@@ -6,8 +6,10 @@ import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.CompanyOjtProgres
 import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.UserOjtProgressResponseDto;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface UserOjtProgressService {
 
     CompanyOjtProgressListResponseDto getCompanyOjtProgressList(LoginUserDto loginUser);
+    UserOjtProgressResponseDto getUserOjtProgress(LoginUserDto loginUser, UUID userId);
 }
