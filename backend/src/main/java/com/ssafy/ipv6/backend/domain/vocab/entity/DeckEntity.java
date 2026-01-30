@@ -10,7 +10,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -37,7 +36,7 @@ public class DeckEntity extends BaseEntity {
     private DeckType deckType; //OFFICIAL, SHARED, PRIVATE
 
     //단어장 버전
-    private Short deckVersion;
+    private Integer deckVersion;
 
     //필수 학습 개수
     private Integer deckReqStudyCount;
@@ -62,7 +61,7 @@ public class DeckEntity extends BaseEntity {
     }
 
     @Builder
-    public DeckEntity(String deckTitle, DeckType deckType, Integer deckReqStudyCount, Integer wordsCount, UUID ownerUserId, UUID ownerCompanyId) {
+    private DeckEntity(String deckTitle, DeckType deckType, Integer deckReqStudyCount, Integer wordsCount, UUID ownerUserId, UUID ownerCompanyId) {
         this.deckTitle = deckTitle;
         this.deckType = deckType;
         this.deckReqStudyCount = deckReqStudyCount;
@@ -70,5 +69,4 @@ public class DeckEntity extends BaseEntity {
         this.ownerUserId = ownerUserId;
         this.ownerCompanyId = ownerCompanyId;
     }
-
 }

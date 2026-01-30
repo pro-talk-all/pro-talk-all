@@ -15,4 +15,5 @@ public interface AuthService {
     void signUp(SignUpRequestDto request);
     void logout(String refreshToken);
     void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId);
+    void validateSelfOrAdmin(LoginUserDto loginUser, UUID userId);
 }
