@@ -4,7 +4,7 @@ pipeline {
     environment {
         // === 1. 배포 및 인프라 설정 ===
         COMPOSE_PROJECT_NAME   = 'protalk'
-        
+
         // Credentials binding (환경변수로 주입)
         MYSQL_ROOT_PASSWORD    = credentials('mysql-root-password')
         MYSQL_DATABASE         = credentials('mysql-database-name')
@@ -40,7 +40,7 @@ pipeline {
                     echo "MYSQL_PASSWORD=$MYSQL_PASSWORD" >> .env
                     echo "DB_USERNAME=$DB_USERNAME" >> .env
                     echo "DB_PASSWORD=$DB_PASSWORD" >> .env
-                    
+
                     # JWT
                     echo "JWT_ACCESS_EXPIRATION=$JWT_ACCESS_EXPIRATION" >> .env
                     echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >> .env
@@ -55,11 +55,11 @@ pipeline {
                         echo "File exists. Copying..."
                         mkdir -p ./backend/src/main/resources
                         cp "$JWT_SECRET" ./backend/src/main/resources/jwt_secret.pem
-                        
+
                         echo "Reading content..."
                         # .env에 JWT_SECRET 환경변수 추가 (메타문자 문제 방지 위해 작은 따옴표 사용 시도)
                         SECRET_CONTENT=$(cat "$JWT_SECRET" | tr -d '\r' | tr -d '\n')
-                        
+
                         if [ -z "$SECRET_CONTENT" ]; then
                             echo "ERROR: Secret content is empty!"
                         else
@@ -85,16 +85,16 @@ pipeline {
                 sh '''
                     # 1. 기존 컨테이너 및 네트워크 정리
                     echo "🧹 Cleaning up old containers..."
-                    
+
                     if docker compose version > /dev/null 2>&1; then
                         docker compose down || true
                     else
                         docker-compose down || true
                     fi
-                    
+
                     docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
 
-                    
+
                     # 2. 새로 빌드하고 실행
                     echo "🔥 Starting new containers..."
                     SERVICES="db redis backend frontend nginx certbot"

@@ -10,7 +10,7 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ScenarioResponseDto { // 시나리오 조회 시 사용하는 응답 DTO
+public class ScenarioResponseDto { // 시나리오 목록 조회 시 사용하는 응답 DTO
     private UUID scenarioId;
     private String title;
     private String description;

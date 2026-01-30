@@ -4,6 +4,7 @@ import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -29,6 +30,21 @@ public class RankEntity extends BaseEntity {
 
     @Column(nullable = false)
     private int level;
+
+    @Builder(access = AccessLevel.PRIVATE)
+    private RankEntity(CompanyEntity company, String rankName, int level) {
+        this.company = company;
+        this.rankName = rankName;
+        this.level = level;
+    }
+
+    public static RankEntity from(CompanyEntity companyEntity, String rankName, int level) {
+        return RankEntity.builder()
+            .rankName(rankName)
+            .level(level)
+            .company(companyEntity)
+            .build();
+    }
 
     public static RankEntity create(CompanyEntity company, String rankName, int level) {
         RankEntity rank = new RankEntity();

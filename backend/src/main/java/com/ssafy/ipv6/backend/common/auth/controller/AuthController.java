@@ -51,7 +51,7 @@ public class AuthController {
                 jwtProvider.getRefreshExpiration()
         );
 
-        TokenResponseDto tokenResponse = new TokenResponseDto(result.getAccessToken());
+        TokenResponseDto tokenResponse = new TokenResponseDto(result.getAccessToken(), result.getRole());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(ResponseDto.<TokenResponseDto>builder()
@@ -83,7 +83,7 @@ public class AuthController {
                     jwtProvider.getRefreshExpiration()
             );
 
-            TokenResponseDto tokenResponse = new TokenResponseDto(result.getAccessToken());
+            TokenResponseDto tokenResponse = new TokenResponseDto(result.getAccessToken(), result.getRole());
             return ResponseEntity.ok()
                     .header(HttpHeaders.SET_COOKIE, cookie.toString())
                     .body(ResponseDto.<TokenResponseDto>builder()

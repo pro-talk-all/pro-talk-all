@@ -1,6 +1,5 @@
 package com.ssafy.ipv6.backend.domain.company.dto.response;
 
-import com.ssafy.ipv6.backend.domain.user.dto.response.UserInfoResponseDto;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -15,12 +14,12 @@ import java.util.stream.Collectors;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class EmployeeListResponseDto {
 
-    List<UserInfoResponseDto> employees;
+    List<EmployeeSummaryDto> employees;
 
     public static EmployeeListResponseDto from(List<UserEntity> userEntities) {
         return EmployeeListResponseDto.builder()
             .employees(userEntities.stream()
-                .map(UserInfoResponseDto::from)
+                .map(EmployeeSummaryDto::from)
                 .collect(Collectors.toList()))
             .build();
     }

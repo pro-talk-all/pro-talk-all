@@ -1,10 +1,12 @@
 package com.ssafy.ipv6.backend.domain.company.service;
 
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.common.auth.service.AuthService;
 import com.ssafy.ipv6.backend.domain.company.dto.request.AddEmployeeRequestDto;
 import com.ssafy.ipv6.backend.domain.company.dto.request.CompanyRegistRequestDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyDetailResponseDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyListResponseDto;
+import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeDetailResponseDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeListResponseDto;
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
@@ -13,7 +15,6 @@ import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
-import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,7 @@ public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final RankRepository rankRepository;
     private final UserRepository userRepository;
+    private final AuthService authService;
 
     @Override
     @Transactional
@@ -41,7 +43,7 @@ public class CompanyServiceImpl implements CompanyService {
             throw new CustomException(ErrorCode.DUPLICATE_COMPANY_NAME);
         }
 
-        CompanyEntity companyEntity = CompanyEntity.create(request);
+        CompanyEntity companyEntity = CompanyEntity.from(request);
 
         companyRepository.save(companyEntity);
     }
@@ -72,7 +74,7 @@ public class CompanyServiceImpl implements CompanyService {
 
         UUID companyId = loginUser.getCompanyId();
 
-        validateCompanyAdmin(loginUser, companyId);
+        authService.validateCompanyAdmin(loginUser, companyId);
 
         List<UserEntity> userEntities = userRepository.findAllByCompany_CompanyId(companyId);
 
@@ -80,10 +82,26 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
+    public EmployeeDetailResponseDto getEmployeeDetail(LoginUserDto loginUser, UUID userId) {
+        // 1. 직원 조회
+        UserEntity employee = userRepository.findByUserId(userId)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 2. 권한 검증 (요청자와 대상자가 같은 회사 소속인지 확인)
+        if (employee.getCompany() == null || !employee.getCompany().getCompanyId().equals(loginUser.getCompanyId())) {
+            throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
+        }
+        authService.validateCompanyAdmin(loginUser, employee.getCompany().getCompanyId());
+
+        // 3. DTO로 변환하여 반환
+        return EmployeeDetailResponseDto.from(employee);
+    }
+
+    @Override
     @Transactional
     public void addEmployee(LoginUserDto loginUser, UUID companyId, AddEmployeeRequestDto request) {
 
-        validateCompanyAdmin(loginUser, companyId);
+        authService.validateCompanyAdmin(loginUser, companyId);
 
         UserEntity user = userRepository.findByEmail(request.getEmail())
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
@@ -103,7 +121,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     public void removeEmployee(LoginUserDto loginUser, UUID companyId, UUID userId) {
 
-        validateCompanyAdmin(loginUser, companyId);
+        authService.validateCompanyAdmin(loginUser, companyId);
 
         UserEntity user = userRepository.findByUserId(userId)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
@@ -115,15 +133,5 @@ public class CompanyServiceImpl implements CompanyService {
         user.removeFromCompany();
 
         userRepository.save(user);
-    }
-
-    private void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId) {
-        if (loginUser.getRole() != UserRole.COMPANYADMIN) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
-
-        if (loginUser.getCompanyId() == null || !companyId.equals(loginUser.getCompanyId())) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
     }
 }

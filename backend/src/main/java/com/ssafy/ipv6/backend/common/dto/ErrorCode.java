@@ -35,6 +35,7 @@ public enum ErrorCode {
     SCENARIO_NOT_FOUND(HttpStatus.NOT_FOUND, "SCENARIO_NOT_FOUND", "시나리오를 찾을 수 없음"),
     OJT_PROGRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "OJT_PROGRESS_NOT_FOUND", "OJT 진행 상황을 찾을 수 없음"),
     RANK_NOT_FOUND(HttpStatus.NOT_FOUND, "RANK_NOT_FOUND", "기업 직급 정보를 찾을 수 없음"),
+    HISTORY_NOT_FOUND(HttpStatus.NOT_FOUND, "HISTORY_NOT_FOUND", "해당 시뮬레이션 수행 기록을 찾을 수 없음"),
 
     // 409 Conflict
     USER_NOT_IN_COMPANY(HttpStatus.CONFLICT, "USER_NOT_IN_COMPANY", "해당 기업 소속 직원이 아닙니다"),
@@ -44,6 +45,7 @@ public enum ErrorCode {
     DUPLICATE_RANK_NAME(HttpStatus.CONFLICT, "DUPLICATE_RANK_NAME", "동일한 이름의 직급이 이미 존재"),
     DUPLICATE_WORD_IN_DECK(HttpStatus.CONFLICT, "DUPLICATE_WORD_IN_DECK", "단어장에 이미 존재하는 단어"),
     DUPLICATE_COMPANY_NAME(HttpStatus.CONFLICT, "DUPLICATE_COMPANY_NAME", "이미 존재하는 기업 이름"),
+    DUPLICATE_OJT_POLICY_VERSION(HttpStatus.CONFLICT, "DUPLICATE_OJT_POLICY_VERSION", "이미 존재하는 정책 버전"),
     CARD_ALREADY_EXISTS(HttpStatus.CONFLICT, "CARD_ALREADY_EXISTS", "이미 학습 카드가 존재하는 단어"),
     EVALUATION_IN_PROGRESS(HttpStatus.CONFLICT, "EVALUATION_IN_PROGRESS", "평가가 진행 중"),
     CERTIFICATE_ALREADY_ISSUED(HttpStatus.CONFLICT, "CERTIFICATE_ALREADY_ISSUED", "이미 인증서가 발급됨"),
