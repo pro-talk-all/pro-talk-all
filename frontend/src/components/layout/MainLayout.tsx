@@ -24,7 +24,7 @@ export const MainLayout = ({
     const currentPage = location.pathname.split('/').pop() || 'simulation';
 
     const handleNavigate = (page: string) => {
-      navigate(`/app/${page}`);
+        navigate(`/app/${page}`);
     }
 
     return (
@@ -45,9 +45,9 @@ export const MainLayout = ({
                 </div>
 
                 {/* 메인 콘텐츠 */}
-                <main className="flex-1 overflow-y-auto bg-[#F9F9F9] p-2.5 pt-5 pr-5 pb-5 w-full">
-                    <div className="mx-auto h-full bg-[#efefef] rounded-2xl border border-1 border-[#D9D9D9] ">
-                      {/* Outlet 사용해서 하위 Route를 렌더링 */}
+                <main className="flex-1 overflow-y-auto bg-[#F9F9F9] p-2.5 pt-5 pr-5 w-full">
+                    <div className="mx-auto">
+                        {/* Outlet 사용해서 하위 Route를 렌더링 */}
                         <Outlet />
                     </div>
                 </main>
