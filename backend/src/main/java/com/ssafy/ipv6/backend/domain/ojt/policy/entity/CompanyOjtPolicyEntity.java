@@ -21,7 +21,7 @@ public class CompanyOjtPolicyEntity extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "policy_id")
+    @Column(columnDefinition = "BINARY(16)")
     private UUID policyId;
 
     @Column(nullable = false)
