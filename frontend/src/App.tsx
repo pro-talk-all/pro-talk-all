@@ -6,6 +6,9 @@ import FindId from './pages/FindId.tsx'
 import FindPassword from './pages/FindPassword.tsx'
 import { MainLayout } from '@components/layout';
 import { SimulationPage } from '@pages/SimulationPage';
+import { MailSimulation } from '@pages/MailSimulation';
+import { SimulationLoading } from '@pages/SimulationLoading';
+import { SimulationResult } from '@pages/SimulationResult';
 import { Chatting } from "@pages/Chatting";
 import LearningRecordPage from "@pages/LearningRecord";
 import MyPage from "@pages/MyPage";
@@ -14,6 +17,7 @@ import { VocabularyListPage } from "@pages/vocabulary/VocabularyListPage.tsx"
 import { VocabularyLearningPage } from "@pages/vocabulary/VocabularyLearningPage.tsx"
 import { VocabularyTestPage } from "@pages/vocabulary/VocabularyTestPage.tsx"
 import {VocabularyTestResultPage} from "@pages/vocabulary/VocabularyTestResultPage.tsx";
+
 
 function App() {
   return (
@@ -41,7 +45,6 @@ function App() {
       >
         <Route index element={<Navigate to="simulation" />} />
         <Route path="simulation" element={<SimulationPage />} />
-
         <Route path="vocabulary" element={<MyVocabularyPage />} />
         <Route path="all-vocabularies" element={<VocabularyListPage />} />
         <Route path="learning" element={<VocabularyLearningPage />} />
@@ -50,6 +53,9 @@ function App() {
         <Route path="history" element={<LearningRecordPage />} />
         <Route path="mypage" element={<MyPage />} />
         <Route path="chat" element={<Chatting />} />
+        <Route path="simulation/mail" element={<MailSimulation />} />
+        <Route path="simulation/loading" element={<SimulationLoading />} />
+        <Route path="simulation/result" element={<SimulationResult />} />
 
       </Route>
     </Routes>

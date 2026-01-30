@@ -1,4 +1,5 @@
 // 시뮬레이션 카드 컴포넌트
+import { Mail, MessageCircle, Phone } from 'lucide-react';
 import type { Simulation } from '../types/simulation.types';
 
 interface SimulationCardProps {
@@ -35,7 +36,12 @@ export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => 
 
             <div className="flex items-center justify-between relative z-10">
                 <div className="flex-1 pr-4"> {/* 텍스트 영역에 오른쪽 패딩 추가하여 겹침 방지 */}
-                    <div className="flex items-center gap-3 mb-3">
+                    <div className="flex items-center gap-2 mb-3">
+                        {/* 타입 아이콘 */}
+                        {simulation.type === 'mail' && <Mail className={`w-4 h-4 ${isBlueVariant ? 'text-white' : 'text-gray-500'}`} />}
+                        {simulation.type === 'chat' && <MessageCircle className={`w-4 h-4 ${isBlueVariant ? 'text-white' : 'text-gray-500'}`} />}
+                        {simulation.type === 'call' && <Phone className={`w-4 h-4 ${isBlueVariant ? 'text-white' : 'text-gray-500'}`} />}
+
                         {/* 카테고리 뱃지 */}
                         <span className={`px-3 py-1 rounded-lg text-xs font-bold tracking-wide ${categoryBg}`}>
                             {categoryLabel}

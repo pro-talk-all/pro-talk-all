@@ -20,3 +20,7 @@ jenkins_home/
 # OS System Files
 .DS_Store
 Thumbs.db
+
+.agent/
+.agents/
+.gemini/
