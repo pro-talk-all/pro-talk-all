@@ -172,7 +172,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({ score, size = 52 })
 // ============================================
 
 const LearningRecordPage: React.FC = () => {
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+    const [_selectedDate, _setSelectedDate] = useState<Date | undefined>(new Date());
     const [analysisDate, setAnalysisDate] = useState<Date | undefined>(new Date());
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
     const datePickerRef = useRef<HTMLDivElement>(null);
