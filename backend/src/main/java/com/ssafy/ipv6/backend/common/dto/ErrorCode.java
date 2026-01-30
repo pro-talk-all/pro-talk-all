@@ -36,10 +36,12 @@ public enum ErrorCode {
     DECK_NOT_FOUND(HttpStatus.NOT_FOUND, "DECK_NOT_FOUND", "단어장을 찾을 수 없음"),
     WORD_NOT_FOUND(HttpStatus.NOT_FOUND, "WORD_NOT_FOUND", "단어를 찾을 수 없음"),
     SCENARIO_NOT_FOUND(HttpStatus.NOT_FOUND, "SCENARIO_NOT_FOUND", "시나리오를 찾을 수 없음"),
+    COMPANY_POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "COMPANY_POLICY_NOT_FOUND", "해당 버전의 기업 OJT 정책을 찾을 수 없음"),
     OJT_PROGRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "OJT_PROGRESS_NOT_FOUND", "OJT 진행 상황을 찾을 수 없음"),
     RANK_NOT_FOUND(HttpStatus.NOT_FOUND, "RANK_NOT_FOUND", "기업 직급 정보를 찾을 수 없음"),
     HISTORY_NOT_FOUND(HttpStatus.NOT_FOUND, "HISTORY_NOT_FOUND", "해당 시뮬레이션 수행 기록을 찾을 수 없음"),
     AI_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_NOT_FOUND", "요청하신 AI 모델이나 엔드포인트를 찾을 수 없습니다."),
+    CERTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "CERTIFICATION_NOT_FOUND", "해당 사용자의 OJT 인증서를 찾을 수 없습니다."),
 
     // 409 Conflict
     USER_NOT_IN_COMPANY(HttpStatus.CONFLICT, "USER_NOT_IN_COMPANY", "해당 기업 소속 직원이 아닙니다"),

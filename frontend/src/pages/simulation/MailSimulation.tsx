@@ -4,15 +4,14 @@ import { useNavigate } from 'react-router-dom';
 export const MailSimulation = () => {
     const navigate = useNavigate();
 
+    const handleGoToLoading = () => {
+      navigate('/app/simulation/loading');
+    };
+
     return (
-        <div className="flex-1 h-full bg-white dark:bg-gray-900 relative overflow-y-auto">
-            <div className="absolute top-0 right-0 p-6 z-10">
-                <button className="bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-4 py-1.5 rounded-full text-sm font-medium shadow-sm hover:shadow text-gray-700 dark:text-gray-200 transition">
-                    일반 회원
-                </button>
-            </div>
-            <div className="max-w-4xl mx-auto py-8 px-6 pb-24">
-                <div className="mb-6">
+        <div className="w-full">
+            <div >
+                <div className="mb-5">
                     <button
                         onClick={() => navigate(-1)}
                         className="flex items-center gap-1 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm font-medium bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 transition-colors"
@@ -76,7 +75,7 @@ export const MailSimulation = () => {
                 </div>
                 <div className="flex justify-end mt-6 pb-6">
                     <button
-                        onClick={() => navigate('/app/simulation/loading')}
+                        onClick={handleGoToLoading}
                         className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-8 py-2 rounded-lg font-bold shadow-sm transition-colors border border-gray-300 dark:border-gray-600"
                     >
                         보내기

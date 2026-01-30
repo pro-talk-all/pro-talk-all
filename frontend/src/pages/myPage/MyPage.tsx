@@ -25,7 +25,7 @@ interface CircularScoreProps {
     size?: number;
 }
 
-const CircularScore: React.FC<CircularScoreProps> = ({ score, size = 48 }) => {
+export default function CircularScore({ score, size = 48 }: CircularScoreProps) {
     const strokeWidth = 3;
     const radius = (size - strokeWidth) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -244,5 +244,3 @@ const MyPage: React.FC = () => {
         </div>
     );
 };
-
-export default MyPage;

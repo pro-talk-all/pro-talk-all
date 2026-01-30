@@ -3,7 +3,7 @@ import { KeyRound, Mail, ArrowLeft } from 'lucide-react';
 
 // UI만 구현되어 있음
 
-const FindPassword: React.FC = () => {
+export default function FindPassword() {
     return (
         <div className="bg-background-light font-sans flex items-center justify-center min-h-screen py-10">
             {/* Central Card */}
@@ -65,5 +65,3 @@ const FindPassword: React.FC = () => {
         </div>
     );
 };
-
-export default FindPassword;

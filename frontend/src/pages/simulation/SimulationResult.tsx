@@ -5,8 +5,8 @@ export const SimulationResult = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 p-8 relative">
-            <div className="mb-6">
+        <div >
+            <div className="mb-5">
                 <button
                     onClick={() => navigate('/app/simulation')}
                     className="flex items-center gap-1 px-4 py-2 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors shadow-sm bg-white dark:bg-gray-800"

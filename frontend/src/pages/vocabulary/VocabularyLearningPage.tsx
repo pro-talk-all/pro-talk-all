@@ -41,7 +41,7 @@ export function VocabularyLearningPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col p-8 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col p-8 relative overflow-hidden">
       {/* 페이지 타이틀 */}
       <div className="flex items-center gap-4 mb-8">
         <button
@@ -75,7 +75,7 @@ export function VocabularyLearningPage() {
         <VocabularyLearningCard
           wordData={words[currentIndex]}
           isFinished={isFinished}
-          onGoToTest={() => navigate(`/app/test`, { state: { vocabId: location.state?.vocabId } })}
+          onGoToTest={() => navigate(`/app/vocabulary/test`, { state: { vocabId: location.state?.vocabId } })}
         />
 
         {/* 다음 버튼 */}

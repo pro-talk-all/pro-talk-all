@@ -51,7 +51,7 @@ export function VocabularyListPage() {
   }, [searchTerm]);
 
   return (
-    <div className="w-full h-full p-5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="w-full">
       <div className="flex justify-between items-start mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 mb-10">전체 단어장</h1>
