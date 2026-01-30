@@ -197,7 +197,7 @@ function DatePickerPopup({
                      * 요일 이름 포맷터
                      * 월요일부터 시작하도록 요일 순서 조정
                      */
-                    formatWeekdayName: (date) => {
+                    formatWeekdayName: (date: Date) => {
                         const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
                         // date.getDay()는 0=일요일이므로 월요일 시작으로 변환
                         return weekdays[date.getDay() === 0 ? 6 : date.getDay() - 1]
