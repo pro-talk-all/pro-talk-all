@@ -40,7 +40,7 @@ public class AdminServiceImpl implements AdminService {
 
         String encodedPassword = passwordEncoder.encode(request.getPassword());
 
-        UserEntity companyAdmin = UserEntity.createCompanyAdmin(request, encodedPassword, company);
+        UserEntity companyAdmin = UserEntity.fromCompanyAdmin(request, encodedPassword, company);
 
         userRepository.save(companyAdmin);
     }

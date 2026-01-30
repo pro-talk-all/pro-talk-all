@@ -27,7 +27,7 @@ public class SimulationResponseDto { // 시뮬레이션 결과를 담을 DTO (�
             .simulAttemptId(entity.getSimulAttemptId())
             .userSubject(entity.getUserSubject())
             .recipient(entity.getUser().getName())
-            .createdAt(entity.getCreatedAt())
+            .createdAt(entity.getStudiedAt())
             .content(entity.getAiTotalContent()) // TODO : 파싱한 값에 맞게 수정 필요
             .aiFeedback(entity.getAiTotalContent()) // 동일
             .score(entity.getScore())

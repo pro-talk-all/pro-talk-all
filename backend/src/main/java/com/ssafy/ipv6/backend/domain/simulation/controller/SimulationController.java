@@ -6,6 +6,8 @@ import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultDetailResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.service.SimulationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -57,4 +59,35 @@ public class SimulationController {
         return ResponseDto.success(HttpStatus.CREATED, "시뮬레이션을 성공적으로 완료했습니다.", result);
     }
 
+
+    /**
+     * 특정 회원의 시뮬레이션 수행 결과를 리스트로 조회 (관리자는 모든 유저의 기록 조회 가능)
+     * @param userId userId 를 가진 회원의 시뮬레이션 기록을 조회
+     * @param loginUserId 현재 로그인된 사용자 ID
+     * @return 해당 유저의 시뮬레이션 기록 목록 응답
+     */
+    @Operation(summary = "사용자 시뮬레이션 결과 조회", description = "특정 회원의 시뮬레이션 결과를 조회합니다.")
+    @GetMapping("/attempts/result/{userId}")
+    public ResponseEntity<ResponseDto<List<SimulationResultResponseDto>>>
+                            getSimulationHistory(@PathVariable("userId") UUID userId,
+                                                 @LoginUser UUID loginUserId){
+        List<SimulationResultResponseDto> result = simulationService.getSimulationHistoryByUserId(userId, loginUserId);
+        return ResponseDto.success(HttpStatus.OK, "해당 사용자의 시뮬레이션 결과를 성공적으로 조회했습니다.", result);
+    }
+
+
+    /**
+     * 특정 시뮬레이션의 세부 결과를 조회
+     * @param simulAttemptId 시뮬레이션 ID
+     * @param userId 현재 로그인된 사용자 ID
+     * @return 시뮬레이션 결과 세부 정보 반환
+     */
+    @Operation(summary = "시뮬레이션 기록 상세 조회", description = "특정 시뮬레이션 상세 기록을 조회합니다.")
+    @GetMapping("/attempts/{simulAttemptId}/result")
+    public ResponseEntity<ResponseDto<SimulationResultDetailResponseDto>>
+                            getSimulationHistoryBySimulAttemptId(@PathVariable("simulAttemptId") UUID simulAttemptId,
+                                                                 @LoginUser UUID userId){
+        SimulationResultDetailResponseDto result = simulationService.getSimulationDetail(simulAttemptId, userId);
+        return ResponseDto.success(HttpStatus.OK, "해당 시뮬레이션 결과를 성공적으로 조회했습니다.", result);
+    }
 }

@@ -3,6 +3,7 @@ package com.ssafy.ipv6.backend.domain.company.controller;
 import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.domain.company.dto.request.AddEmployeeRequestDto;
+import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeDetailResponseDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeListResponseDto;
 import com.ssafy.ipv6.backend.domain.rank.dto.request.CompanyRegistRankRequestDto;
 import com.ssafy.ipv6.backend.domain.company.dto.request.CompanyRegistRequestDto;
@@ -61,6 +62,13 @@ public class CompanyController {
         EmployeeListResponseDto employees = companyService.getEmployees(loginUser);
 
         return ResponseDto.success(HttpStatus.OK, "기업 직원들의 정보 조회에 성공했습니다.", employees);
+    }
+
+    @Operation(summary = "기업 직원 상세 조회", description = "직원 ID를 사용해 해당 직원의 상세 정보를 조회합니다.")
+    @GetMapping("/{companyId}/employees/{userId}")
+    public ResponseEntity<ResponseDto<EmployeeDetailResponseDto>> getEmployeeDetail(@LoginUser LoginUserDto loginUser, @PathVariable UUID userId) {
+        EmployeeDetailResponseDto employee = companyService.getEmployeeDetail(loginUser, userId);
+        return ResponseDto.success(HttpStatus.OK, "직원 상세 정보 조회에 성공했습니다.", employee);
     }
 
     @Operation(summary = "기업 직급 등록", description = "기업 ID를 사용해 해당 기업의 직급 정보를 등록합니다.(기업 관리자만 호출 가능)")

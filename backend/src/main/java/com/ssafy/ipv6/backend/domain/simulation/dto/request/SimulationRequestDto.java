@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,4 +39,6 @@ public class SimulationRequestDto {
     @NotBlank(message = "본문 내용은 필수입니다.")
     @Size(min = 10, message = "작성 내용은 최소 10자 이상이어야 합니다.")
     private String inputContent;
+
+    private LocalDateTime studiedAt;
 }
