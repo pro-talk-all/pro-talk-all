@@ -88,7 +88,7 @@ export function VocabularyListPage() {
 
       {/* 리스트 그리드 */}
       {filteredData.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 pb-10">
+        <div className="grid gap-x-6 gap-y-12 justify-start [grid-template-columns:repeat(auto-fit,240px)] pb-10">
           {filteredData.map((vocab) => (
             <VocabularyListCard
               key={vocab.id}

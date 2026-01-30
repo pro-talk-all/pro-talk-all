@@ -14,7 +14,7 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
   return (
     <article
       onClick={() => onClick(id)}
-      className="flex flex-col justify-between w-full h-[340px] p-6 bg-white rounded-xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border border-gray-100 cursor-pointer group"
+      className="flex flex-col justify-between w-[240px] h-[340px] p-6 bg-white rounded-xl shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 border border-gray-100 cursor-pointer group"
     >
       {/* 상단 정보 */}
       <div>
