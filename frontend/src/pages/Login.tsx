@@ -9,23 +9,15 @@ import axios from 'axios';
 
 /**
  * 로그인 API 응답 타입
- * - success: API 호출 성공 여부
+ * - code: 응답 코드 (예: "SUCCESS")
+ * - message: 응답 메시지
  * - data: 성공 시 반환되는 데이터 (토큰 정보 포함)
- * - error: 실패 시 반환되는 에러 정보
  */
 interface LoginResponse {
-    success: boolean;
+    code: string;
+    message: string;
     data: {
-        code: string;          // 응답 코드 (예: "SUCCESS")
-        message: string;       // 응답 메시지 (예: "로그인에 성공했습니다.")
-        access_token: string;  // JWT 액세스 토큰
-        token_type: string;    // 토큰 타입 (예: "Bearer")
-        expires_in: number;    // 토큰 만료 시간 (초 단위)
-    } | null;
-    error: {
-        code: string;          // 에러 코드 (예: "Unauthorized")
-        message: string;       // 에러 메시지
-        status: number;        // HTTP 상태 코드
+        accessToken: string;  // JWT 액세스 토큰
     } | null;
 }
 
@@ -33,7 +25,7 @@ interface LoginResponse {
 // Login 컴포넌트
 // ============================================
 
-const Login: React.FC = () => {
+export default function Login() {
     // -----------------------------------------
     // React Router Hooks
     // -----------------------------------------
@@ -102,7 +94,7 @@ const Login: React.FC = () => {
             // ----- API 호출 -----
             // axios.post<LoginResponse>: 응답 타입을 LoginResponse로 지정
             const response = await axios.post<LoginResponse>(
-                '/api/auth/login',      // API 엔드포인트
+                '/api/v1/auth/login',   // API 엔드포인트
                 { email, password },    // 요청 Body (이메일, 비밀번호)
                 {
                     headers: {
@@ -112,10 +104,10 @@ const Login: React.FC = () => {
             );
 
             // ----- 로그인 성공 처리 -----
-            if (response.data.success && response.data.data) {
+            if (response.data.code === 'SUCCESS' && response.data.data) {
                 // 1. 액세스 토큰을 localStorage에 저장
                 // 이후 API 호출 시 Authorization 헤더에 사용
-                localStorage.setItem('accessToken', response.data.data.access_token);
+                localStorage.setItem('accessToken', response.data.data.accessToken);
 
                 // 2. 페이지 이동
                 // location.state.from: 로그인 전에 접근하려던 페이지
@@ -146,7 +138,7 @@ const Login: React.FC = () => {
                     setError('승인되지 않은 계정입니다. 관리자에게 문의해 주세요.');
                 } else {
                     // 기타 에러: 서버에서 반환한 메시지 사용
-                    setError(errorData?.error?.message || '로그인 중 오류가 발생했습니다.');
+                    setError(errorData?.message || '로그인 중 오류가 발생했습니다.');
                 }
             } else {
                 // 네트워크 오류 등 서버 연결 실패
@@ -263,5 +255,3 @@ const Login: React.FC = () => {
         </div>
     );
 };
-
-export default Login;
