@@ -12,6 +12,7 @@ import { MyVocabularyPage } from "@pages/vocabulary/MyVocabularyPage.tsx";
 import { VocabularyListPage } from "@pages/vocabulary/VocabularyListPage.tsx"
 import { VocabularyLearningPage } from "@pages/vocabulary/VocabularyLearningPage.tsx"
 import { VocabularyTestPage } from "@pages/vocabulary/VocabularyTestPage.tsx"
+import {VocabularyTestResultPage} from "@pages/vocabulary/VocabularyTestResultPage.tsx";
 function App() {
   return (
     <>
@@ -40,6 +41,7 @@ function App() {
         <Route path="all-vocabularies" element={<VocabularyListPage />} />
         <Route path="learning" element={<VocabularyLearningPage />} />
         <Route path="test" element={<VocabularyTestPage />} />
+        <Route path="test-result" element={<VocabularyTestResultPage />}/>
         <Route path="history" element={<LearningRecordPage />} />
         <Route path="mypage" element={<MyPage />} />
       </Route>
