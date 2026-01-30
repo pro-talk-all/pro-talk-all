@@ -1,0 +1,105 @@
+package com.ssafy.ipv6.backend.domain.company.controller;
+
+import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
+import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.domain.company.dto.request.AddEmployeeRequestDto;
+import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeListResponseDto;
+import com.ssafy.ipv6.backend.domain.rank.dto.request.CompanyRegistRankRequestDto;
+import com.ssafy.ipv6.backend.domain.company.dto.request.CompanyRegistRequestDto;
+import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyDetailResponseDto;
+import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyListResponseDto;
+import com.ssafy.ipv6.backend.domain.rank.dto.response.CompanyRankListResponseDto;
+import com.ssafy.ipv6.backend.domain.company.service.CompanyService;
+import com.ssafy.ipv6.backend.common.dto.ResponseDto;
+import com.ssafy.ipv6.backend.domain.rank.service.RankService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@Tag(name = "Company", description = "기업 API")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/v1/companies")
+public class CompanyController {
+
+    private final CompanyService companyService;
+    private final RankService rankService;
+
+    @Operation(summary = "기업 정보 등록", description = "기업 이름, 컬처핏, 기업인증 코드를 이용해 기업 정보를 등록합니다.")
+    @PostMapping("/")
+    public ResponseEntity<ResponseDto<Void>> registCompany(@Valid @RequestBody CompanyRegistRequestDto request) {
+
+        companyService.registCompany(request);
+
+        return ResponseDto.success(HttpStatus.CREATED, "기업 정보 등록이 성공적으로 처리되었습니다.", null);
+    }
+
+    @Operation(summary = "기업 전체 조회", description = "모든 기업의 정보를 조회합니다.")
+    @GetMapping("/")
+    public ResponseEntity<ResponseDto<CompanyListResponseDto>> getCompanies() {
+        CompanyListResponseDto companies = companyService.getCompanies();
+        return ResponseDto.success(HttpStatus.OK, "전체 기업 조회에 성공했습니다.", companies);
+    }
+
+    @Operation(summary = "기업 상세 조회", description = "기업 ID를 사용해 해당 기업의 정보를 조회합니다.")
+    @GetMapping("/{companyId}")
+    public ResponseEntity<ResponseDto<CompanyDetailResponseDto>> getCompanyDetail(@PathVariable UUID companyId) {
+        CompanyDetailResponseDto companyDetail = companyService.getCompanyDetail(companyId);
+
+        return ResponseDto.success(HttpStatus.OK, companyDetail.getCompanyName() + "에 대한 정보 조회에 성공했습니다.", companyDetail);
+    }
+
+    @Operation(summary = "기업 직원 전체 조회", description = "기업 ID를 사용해 해당 기업의 모든 직원정보를 조회합니다.")
+    @GetMapping("/{companyId}/employees")
+    public ResponseEntity<ResponseDto<EmployeeListResponseDto>> getEmployees(@LoginUser LoginUserDto loginUser) {
+        EmployeeListResponseDto employees = companyService.getEmployees(loginUser);
+
+        return ResponseDto.success(HttpStatus.OK, "기업 직원들의 정보 조회에 성공했습니다.", employees);
+    }
+
+    @Operation(summary = "기업 직급 등록", description = "기업 ID를 사용해 해당 기업의 직급 정보를 등록합니다.(기업 관리자만 호출 가능)")
+    @PostMapping("/{companyId}")
+    public ResponseEntity<ResponseDto<Void>> registRank(@RequestBody CompanyRegistRankRequestDto request, @LoginUser LoginUserDto loginUser, @PathVariable UUID companyId) {
+        rankService.registRank(request, loginUser, companyId);
+
+        return ResponseDto.success(HttpStatus.CREATED, "기업 직급 정보 등록이 성공적으로 처리되었습니다.", null);
+    }
+
+    @Operation(summary = "기업 직급 조회", description = "기업 ID를 사용해 해당 기업의 직급 정보를 조회합니다.(기업 관리자만 호출 가능)")
+    @GetMapping("/{companyId}/ranks")
+    public ResponseEntity<ResponseDto<CompanyRankListResponseDto>> getRanks(@LoginUser LoginUserDto loginUser, @PathVariable UUID companyId) {
+        CompanyRankListResponseDto ranks = rankService.getRanks(loginUser, companyId);
+
+        return ResponseDto.success(HttpStatus.OK, "기업 직급 정보 조회가 성공적으로 처리되었습니다.", ranks);
+    }
+
+    @Operation(summary = "직원 추가", description = "기업 관리자가 직원을 추가합니다.")
+    @PostMapping("/{companyId}/employees")
+    public ResponseEntity<ResponseDto<Void>> addEmployee(
+        @LoginUser LoginUserDto loginUser,
+        @PathVariable UUID companyId,
+        @Valid @RequestBody AddEmployeeRequestDto request
+    ) {
+        companyService.addEmployee(loginUser, companyId, request);
+
+        return ResponseDto.success(HttpStatus.CREATED, "직원 추가가 성공적으로 처리되었습니다.", null);
+    }
+
+    @Operation(summary = "직원 제거", description = "기업 관리자가 직원을 제거합니다. (퇴사 처리)")
+    @DeleteMapping("/{companyId}/employees/{userId}")
+    public ResponseEntity<ResponseDto<Void>> removeEmployee(
+        @LoginUser LoginUserDto loginUser,
+        @PathVariable UUID companyId,
+        @PathVariable UUID userId
+    ) {
+        companyService.removeEmployee(loginUser, companyId, userId);
+
+        return ResponseDto.success(HttpStatus.OK, "직원 제거가 성공적으로 처리되었습니다.", null);
+    }
+}
