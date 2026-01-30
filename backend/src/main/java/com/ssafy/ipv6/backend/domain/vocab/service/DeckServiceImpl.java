@@ -1,0 +1,117 @@
+package com.ssafy.ipv6.backend.domain.vocab.service;
+
+import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.common.dto.ErrorCode;
+import com.ssafy.ipv6.backend.common.exception.CustomException;
+import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
+import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckCreateRequestDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckCreateResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.DeckWordMapEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.WordEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
+import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.DeckWordMapRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.WordRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class DeckServiceImpl implements DeckService {
+
+    private final DeckRepository deckRepository;
+    private final WordRepository wordRepository;
+    private final DeckWordMapRepository deckWordMapRepository;
+
+    @Transactional
+    public DeckCreateResponseDto createDeck(LoginUserDto loginUser, DeckCreateRequestDto request) {
+        DeckType deckType;
+        UUID ownerCompanyId = null;
+        UserRole userRole = loginUser.getRole();
+
+
+        if (userRole == UserRole.SERVICEADMIN) { //서비스 관리자일 경우
+            deckType = DeckType.OFFICIAL;
+
+        } else if (userRole == UserRole.COMPANYADMIN) { //기업 관리자일 경우
+            deckType = DeckType.SHARED;
+
+            if (request.getDeckReqStudyCount() == null) { //필수 학습 개수 누락 시
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+
+            ownerCompanyId = loginUser.getCompanyId();
+            if (ownerCompanyId == null) { //기업 정보가 없을 경우
+                throw new CustomException(ErrorCode.COMPANY_NOT_FOUND);
+            }
+
+        } else { //개인 사용자일 경우
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+        }
+
+        /* 개인 사용자 보호용 */
+        if(userRole != UserRole.COMPANYADMIN && request.getDeckReqStudyCount() != null) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        //단어장 생성 및 저장
+        DeckEntity deck = DeckEntity.builder()
+                .deckTitle(request.getDeckTitle())
+                .deckType(deckType)
+                .deckReqStudyCount(request.getDeckReqStudyCount())
+                .ownerUserId(loginUser.getUserId())
+                .ownerCompanyId(ownerCompanyId)
+                .build();
+
+        DeckEntity savedDeck = deckRepository.save(deck);
+
+        //wordId 검증
+        List<Long> wordIds = request.getWordIds();
+
+        if(wordIds == null || wordIds.isEmpty()) { //비어있는지
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        if(wordIds.size() > 50) {
+            throw  new CustomException(ErrorCode.INVALID_INPUT); //최대 개수 제한(50개)
+        }
+
+        if(wordIds.size() != new HashSet<>(wordIds).size()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT); //중복 ID 방지
+        }
+
+        List<WordEntity> words = wordRepository.findAllById(wordIds);
+        if(words.size() != wordIds.size()) {
+            throw new CustomException(ErrorCode.WORD_NOT_FOUND); //실제 존재 여부
+        }
+
+        //단어와 단어장 연결
+        List<DeckWordMapEntity> deckWordMaps = new ArrayList<>();
+
+        for(Long wordId : request.getWordIds()) {
+            WordEntity word = wordRepository.getReferenceById(wordId);
+
+            deckWordMaps.add(DeckWordMapEntity.builder()
+                    .deck(savedDeck)
+                    .word(word)
+                    .build()
+            );
+        }
+
+        deckWordMapRepository.saveAll(deckWordMaps);
+
+        return new DeckCreateResponseDto(
+            savedDeck.getDeckId(),
+            savedDeck.getDeckTitle(),
+            savedDeck.getDeckType().name(),
+            deckWordMaps.size()
+        );
+    }
+}
