@@ -61,7 +61,7 @@ public class AuthServiceImpl implements AuthService {
         // 5. 로그인 성공 로그 저장
         loginLogService.saveLoginLog(user.getUserId(), LoginResult.SUCCESS, ipAddress, userAgent);
 
-        return new LoginResponseDto(accessToken, refreshToken);
+        return new LoginResponseDto(accessToken, refreshToken, user.getRole());
     }
 
     @Override
@@ -110,14 +110,18 @@ public class AuthServiceImpl implements AuthService {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
 
-        // 3. 새로운 토큰 발급
+        // 3. 사용자 조회
+        UserEntity user = userRepository.findByUserId(UUID.fromString(userId))
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 4. 새로운 토큰 발급
         String newAccessToken = jwtProvider.createAccessToken(userId);
         String newRefreshToken = jwtProvider.createRefreshToken(userId);
 
-        // 4. Redis에 새로운 Refresh Token 저장
+        // 5. Redis에 새로운 Refresh Token 저장
         refreshTokenService.saveRefreshToken(userId, newRefreshToken);
 
-        return new LoginResponseDto(newAccessToken, newRefreshToken);
+        return new LoginResponseDto(newAccessToken, newRefreshToken, user.getRole());
     }
 
     @Override
