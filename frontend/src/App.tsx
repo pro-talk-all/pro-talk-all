@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 
 import Login from './pages/Login.tsx'
 import SignUp from './pages/SingnUp.tsx'
@@ -22,18 +22,18 @@ import { VocabularyLayout } from "@pages/layout/user/VocabularyLayout.tsx"
 import { Chatting } from "@pages/Chatting";
 
 import { LearningRecordLayout } from "@pages/layout/user/LearningRecordLayout.tsx";
-import LearningRecordPage from "@pages/learningRecord/LearningRecordPage";
+import  LearningRecordPage  from "@pages/learningRecord/LearningRecordPage";
 
 import { MyPageLayout } from "@pages/layout/user/MyPageLayout.tsx";
-import MyPage from "@pages/myPage/MyPage";
+import MyPage from "@pages/myPage/MyPage.tsx";
 
 import { CompanyDashBoardLayout } from "@pages/layout/companyAdmin/CompanyDashBoardLayout.tsx";
 import { DashBoard } from "@pages/companyAdmin/DashBoard.tsx";
 import { CompanyEmployeeManagementLayout } from "@pages/layout/companyAdmin/CompanyEmployeeManagementLayout.tsx";
 import { EmployeeManagement } from "@/pages/companyAdmin/EmployeeManagement.tsx";
-import { CompanyVocabularyLayout } from "@/pages/layout/companyAdmin/CompanyVocabularyLayout.tsx";
+//import { CompanyVocabularyLayout } from "@/pages/layout/companyAdmin/CompanyVocabularyLayout.tsx";
 import { CompanyVocabulary } from "@/pages/companyAdmin/CompanyVocabulary.tsx";
-import { CompanySettingLayout } from "@/pages/layout/companyAdmin/CompanySettingLayout.tsx";
+//import { CompanySettingLayout } from "@/pages/layout/companyAdmin/CompanySettingLayout.tsx";
 import { CompanySetting } from "@pages/companyAdmin/CompanySetting.tsx";
 
 import HomePage from '@pages/HomePage.tsx';
@@ -82,12 +82,12 @@ function App() {
 
         {/* 학습기록 라우트 */}
         <Route path="history" element={<LearningRecordLayout />}>
-          <Route index element={<LearningRecordPage />} />
+          <Route index element={<LearningRecordPage data={[50]} labels={['힘']}/>} />
         </Route>
 
         {/* 마이페이지 라우트 */}
         <Route path="mypage" element={<MyPageLayout />} >
-          <Route index element={<MyPage />} />
+          <Route index element={<MyPage score={50} />} />
         </Route>
 
         <Route path="chat" element={<Chatting />} />

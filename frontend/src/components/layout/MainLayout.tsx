@@ -1,6 +1,5 @@
 // 메인 레이아웃 컴포넌트
 import { SidebarUser } from './SidebarUser';
-import { SidebarCompanyAdmin } from './SidebarCompanyAdmin'
 import { Header } from './Header';
 
 import { Outlet, useNavigate, useLocation } from "react-router-dom";

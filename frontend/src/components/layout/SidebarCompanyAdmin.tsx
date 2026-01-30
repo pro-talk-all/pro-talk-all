@@ -55,8 +55,9 @@ const getIcon = (iconName: string, isActive: boolean, isBlueBg: boolean = false)
   }
 };
 
-export const SidebarCompanyAdmin = ({ userName, temperature = 36.5, currentPage, onNavigate, onLogout }: SidebarProps) => {
+export const SidebarCompanyAdmin = ({ userName, currentPage, onNavigate, onLogout }: SidebarProps) => {
   return (
+    //delete sidebar company temp for testing
     <aside className="w-64 min-w-64 h-full bg-[#efefef] flex flex-col p-4 rounded-2xl border border-1 border-[#D9D9D9]">
       <div className="bg-transparent pl-2 pt-4 pb-8">
         <h2 className="text-[24px] font-nexon font-bold text-[#111111] leading-tight mb-1">{userName}님,</h2>
