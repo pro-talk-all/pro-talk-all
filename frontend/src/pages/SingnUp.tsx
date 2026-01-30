@@ -1,0 +1,524 @@
+import React, { useState } from 'react';
+import { User, Building2, AlertCircle, CheckCircle } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+
+// ============================================
+// TypeScript 타입 정의
+// ============================================
+
+/**
+ * 회원가입 API 응답 타입
+ * - success: API 호출 성공 여부
+ * - data: 성공 시 반환되는 데이터
+ * - error: 실패 시 반환되는 에러 정보
+ */
+interface SignUpResponse {
+    success: boolean;
+    data: {
+        code: string;      // 응답 코드 (예: "CREATED")
+        message: string;   // 응답 메시지 (예: "회원가입이 완료되었습니다.")
+        status: number;    // HTTP 상태 코드
+    } | null;
+    error: {
+        code: string;      // 에러 코드 (예: "DUPLICATE_EMAIL")
+        message: string;   // 에러 메시지
+        status: number;    // HTTP 상태 코드
+    } | null;
+}
+
+// ============================================
+// SignUp 컴포넌트
+// ============================================
+
+const SignUp: React.FC = () => {
+    // -----------------------------------------
+    // React Router Hooks
+    // -----------------------------------------
+    // useNavigate: 프로그래밍 방식으로 페이지 이동할 때 사용
+    const navigate = useNavigate();
+
+    // -----------------------------------------
+    // 폼 입력값 상태 (Form State)
+    // -----------------------------------------
+    // 회원 유형: 'individual'(일반회원) 또는 'corporate'(기업회원)
+    const [memberType, setMemberType] = useState<'individual' | 'corporate'>('individual');
+    // 이름 입력값
+    const [name, setName] = useState('');
+    // 전화번호 입력값
+    const [phoneNumber, setPhoneNumber] = useState('');
+    // 이메일 입력값
+    const [email, setEmail] = useState('');
+    // 비밀번호 입력값
+    const [password, setPassword] = useState('');
+    // 비밀번호 확인 입력값
+    const [passwordConfirm, setPasswordConfirm] = useState('');
+    // 생년월일 입력값 (YYYY-MM-DD 형식)
+    const [birth, setBirth] = useState('');
+    // 기업명 입력값 (기업회원 전용)
+    const [companyName, setCompanyName] = useState('');
+    // 직급 입력값 (기업회원 전용, 선택사항)
+    const [rankName, setRankName] = useState('');
+
+    // -----------------------------------------
+    // UI 상태 (UI State)
+    // -----------------------------------------
+    // 에러 메시지 (null이면 에러 없음)
+    const [error, setError] = useState<string | null>(null);
+    // 로딩 중 여부 (API 호출 중일 때 true)
+    const [isLoading, setIsLoading] = useState(false);
+    // 전화번호 인증 완료 여부
+    const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+
+    // -----------------------------------------
+    // 유효성 검사 정규식 패턴
+    // -----------------------------------------
+    // 이메일 형식: example@domain.com
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    // 비밀번호 복잡도: 최소 8자, 영문 대소문자, 숫자, 특수문자 각 1개 이상
+    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
+
+    // -----------------------------------------
+    // 전화번호 인증 핸들러
+    // -----------------------------------------
+    /**
+     * 인증하기 버튼 클릭 시 실행
+     * - 전화번호 형식 검증 후 인증 처리
+     * - TODO: 실제 SMS 인증 API 호출 구현 필요
+     */
+    const handlePhoneVerify = async () => {
+        // 전화번호에서 하이픈(-) 제거
+        const cleanPhone = phoneNumber.replace(/-/g, '');
+
+        // 숫자만 10~11자리인지 검증
+        if (!/^\d{10,11}$/.test(cleanPhone)) {
+            setError('올바른 전화번호를 입력해 주세요.');
+            return;
+        }
+
+        // TODO: 실제 인증 API 호출
+        // const response = await axios.post('/api/auth/verify-phone', { phone: cleanPhone });
+
+        // 인증 성공 처리 (현재는 즉시 성공으로 처리)
+        setIsPhoneVerified(true);
+        setError(null);
+    };
+
+    // -----------------------------------------
+    // 폼 제출 핸들러
+    // -----------------------------------------
+    /**
+     * 회원가입 버튼 클릭 시 실행
+     * 1. 폼 유효성 검사
+     * 2. API 호출
+     * 3. 성공/실패 처리
+     */
+    const handleSubmit = async (e: React.FormEvent) => {
+        // 폼 제출 시 페이지 새로고침 방지
+        e.preventDefault();
+
+        // 이전 에러 메시지 초기화
+        setError(null);
+
+        // ----- 유효성 검사 시작 -----
+
+        // 이름 필수 체크
+        if (!name.trim()) {
+            setError('이름을 입력해 주세요.');
+            return;
+        }
+
+        // 전화번호 필수 체크
+        if (!phoneNumber.trim()) {
+            setError('전화번호를 입력해 주세요.');
+            return;
+        }
+
+        // 전화번호 인증 여부 체크
+        if (!isPhoneVerified) {
+            setError('전화번호 인증을 완료해 주세요.');
+            return;
+        }
+
+        // 이메일 필수 체크
+        if (!email.trim()) {
+            setError('이메일을 입력해 주세요.');
+            return;
+        }
+
+        // 이메일 형식 체크
+        if (!emailPattern.test(email)) {
+            setError('올바른 이메일 형식을 입력해 주세요.');
+            return;
+        }
+
+        // 비밀번호 필수 체크
+        if (!password.trim()) {
+            setError('비밀번호를 입력해 주세요.');
+            return;
+        }
+
+        // 비밀번호 복잡도 체크
+        if (!passwordPattern.test(password)) {
+            setError('비밀번호는 8자 이상, 영문 대/소문자, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.');
+            return;
+        }
+
+        // 비밀번호 일치 체크
+        if (password !== passwordConfirm) {
+            setError('비밀번호가 일치하지 않습니다.');
+            return;
+        }
+
+        // 생년월일 필수 체크
+        if (!birth.trim()) {
+            setError('생년월일을 입력해 주세요.');
+            return;
+        }
+
+        // 기업회원일 경우 기업명 필수 체크
+        if (memberType === 'corporate' && !companyName.trim()) {
+            setError('기업명을 입력해 주세요.');
+            return;
+        }
+
+        // ----- 유효성 검사 끝 -----
+
+        // 로딩 상태 시작 (버튼 비활성화)
+        setIsLoading(true);
+
+        try {
+            // API 요청 Body 구성
+            const requestBody: Record<string, string> = {
+                name,                                    // 이름
+                email,                                   // 이메일
+                password,                                // 비밀번호
+                phoneNumber: phoneNumber.replace(/-/g, ''), // 전화번호 (하이픈 제거)
+                birth: birth.replace(/-/g, ''),          // 생년월일 (하이픈 제거)
+            };
+
+            // 기업회원인 경우 추가 정보 포함
+            if (memberType === 'corporate') {
+                if (companyName) requestBody.company_name = companyName;
+                if (rankName) requestBody.rank_name = rankName;
+            }
+
+            // 회원가입 API 호출
+            const response = await axios.post<SignUpResponse>(
+                '/api/auth/signup',
+                requestBody,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
+
+            // 회원가입 성공 처리
+            if (response.data.success) {
+                // 성공 알림 표시
+                alert('회원가입이 완료되었습니다. 로그인 페이지로 이동합니다.');
+                // 로그인 페이지로 이동
+                navigate('/login');
+            }
+        } catch (err) {
+            // ----- 에러 처리 -----
+            if (axios.isAxiosError(err) && err.response) {
+                const status = err.response.status;
+                const errorData = err.response.data as SignUpResponse;
+
+                // HTTP 상태 코드별 에러 메시지
+                if (status === 400) {
+                    // Bad Request: 필수값 누락 또는 형식 오류
+                    setError('필수 입력값이 누락되었거나 형식이 올바르지 않습니다.');
+                } else if (status === 404) {
+                    // Not Found: 존재하지 않는 기업 또는 직급
+                    setError('존재하지 않는 기업 또는 직급입니다.');
+                } else if (status === 409) {
+                    // Conflict: 이미 존재하는 이메일
+                    setError('이미 가입된 이메일입니다.');
+                } else {
+                    // 기타 에러: 서버에서 반환한 메시지 사용
+                    setError(errorData?.error?.message || '회원가입 중 오류가 발생했습니다.');
+                }
+            } else {
+                // 네트워크 오류 등 서버 연결 실패
+                setError('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+            }
+        } finally {
+            // 로딩 상태 종료 (성공/실패 관계없이 항상 실행)
+            setIsLoading(false);
+        }
+    };
+
+    // -----------------------------------------
+    // 컴포넌트 렌더링
+    // -----------------------------------------
+    return (
+        <div className="bg-background-light font-sans flex items-center justify-center min-h-screen p-4">
+            <main className="bg-card-light w-full max-w-[480px] p-8 md:p-10 rounded-xl shadow-custom border border-gray-100">
+                {/* 페이지 타이틀 */}
+                <h1 className="text-3xl font-bold text-text-light mb-8 tracking-tight text-left">
+                    회원가입
+                </h1>
+
+                <form className="space-y-6" onSubmit={handleSubmit}>
+                    {/* ===== 에러 메시지 표시 영역 ===== */}
+                    {error && (
+                        <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
+                            <AlertCircle className="h-5 w-5 flex-shrink-0" />
+                            <span>{error}</span>
+                        </div>
+                    )}
+
+                    {/* ===== 회원 유형 선택 ===== */}
+                    <div className="space-y-2">
+                        <label className="block text-base font-medium text-gray-800 text-left">회원 유형</label>
+                        <div className="grid grid-cols-2 gap-4">
+                            {/* 일반회원 라디오 버튼 */}
+                            <div className="relative cursor-pointer">
+                                <input
+                                    type="radio"
+                                    id="type_individual"
+                                    name="member_type"
+                                    className="peer sr-only"  // 화면에서 숨기고 label로 스타일링
+                                    checked={memberType === 'individual'}
+                                    onChange={() => setMemberType('individual')}
+                                />
+                                <label
+                                    htmlFor="type_individual"
+                                    className={`flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all ${memberType === 'individual'
+                                        ? 'border-primary bg-primary shadow-md'   // 선택됨
+                                        : 'border-gray-300 bg-white hover:bg-gray-50'  // 선택 안됨
+                                        }`}
+                                >
+                                    <div className={`p-1.5 rounded ${memberType === 'individual' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                                        <User className="h-5 w-5" />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span className={`text-sm font-bold ${memberType === 'individual' ? 'text-white' : 'text-gray-900'}`}>
+                                            일반회원
+                                        </span>
+                                        <span className={`text-xs ${memberType === 'individual' ? 'text-blue-100' : 'text-gray-500'}`}>
+                                            개인 사용자
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            {/* 기업회원 라디오 버튼 */}
+                            <div className="relative cursor-pointer">
+                                <input
+                                    type="radio"
+                                    id="type_corporate"
+                                    name="member_type"
+                                    className="peer sr-only"
+                                    checked={memberType === 'corporate'}
+                                    onChange={() => setMemberType('corporate')}
+                                />
+                                <label
+                                    htmlFor="type_corporate"
+                                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all ${memberType === 'corporate'
+                                        ? 'border-primary bg-primary shadow-md'
+                                        : 'border-gray-300 bg-white hover:bg-gray-50'
+                                        }`}
+                                >
+                                    <div className={`p-1.5 rounded ${memberType === 'corporate' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                                        <Building2 className="h-5 w-5" />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <span className={`text-sm font-bold ${memberType === 'corporate' ? 'text-white' : 'text-gray-900'}`}>
+                                            기업회원
+                                        </span>
+                                        <span className={`text-xs ${memberType === 'corporate' ? 'text-blue-100' : 'text-gray-500'}`}>
+                                            단체 교육
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* ===== 이름 입력 필드 ===== */}
+                    <div className="space-y-2">
+                        <label className="block text-base font-medium text-gray-800 text-left" htmlFor="name">
+                            이름
+                        </label>
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}  // 입력값 상태 업데이트
+                            placeholder="홍길동"
+                            className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                        />
+                    </div>
+
+                    {/* ===== 생년월일 입력 필드 ===== */}
+                    <div className="space-y-2">
+                        <label className="block text-base font-medium text-gray-800 text-left" htmlFor="birth">
+                            생년월일
+                        </label>
+                        <input
+                            id="birth"
+                            name="birth"
+                            type="date"  // 날짜 선택기 사용
+                            value={birth}
+                            onChange={(e) => setBirth(e.target.value)}
+                            className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                        />
+                    </div>
+
+                    {/* ===== 전화번호 입력 필드 (인증 버튼 포함) ===== */}
+                    <div className="space-y-2">
+                        <label className="block text-base font-medium text-gray-800 text-left" htmlFor="phone">
+                            전화번호
+                        </label>
+                        <div className="relative">
+                            <input
+                                id="phone"
+                                name="phone"
+                                type="tel"
+                                value={phoneNumber}
+                                onChange={(e) => {
+                                    setPhoneNumber(e.target.value);
+                                    // 전화번호가 변경되면 인증 상태 초기화
+                                    setIsPhoneVerified(false);
+                                }}
+                                placeholder="010-0000-0000"
+                                className="w-full pl-4 pr-24 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                            />
+                            {/* 인증하기 / 인증완료 버튼 */}
+                            <button
+                                type="button"  // form 제출 방지
+                                onClick={handlePhoneVerify}
+                                disabled={isPhoneVerified}  // 인증 완료 시 비활성화
+                                className={`absolute right-2 top-1/2 -translate-y-1/2 text-sm font-medium px-4 py-2 rounded-md transition-colors ${isPhoneVerified
+                                    ? 'bg-green-100 text-green-600 cursor-default'  // 인증 완료 스타일
+                                    : 'bg-gray-200 hover:bg-gray-300 text-gray-700'  // 인증 전 스타일
+                                    }`}
+                            >
+                                {isPhoneVerified ? (
+                                    <span className="flex items-center gap-1">
+                                        <CheckCircle className="h-4 w-4" />
+                                        인증완료
+                                    </span>
+                                ) : '인증하기'}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* ===== 이메일 입력 필드 ===== */}
+                    <div className="space-y-2">
+                        <label className="block text-base font-medium text-gray-800 text-left" htmlFor="email">
+                            이메일
+                        </label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="example@email.com"
+                            className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                        />
+                    </div>
+
+                    {/* ===== 비밀번호 입력 필드 ===== */}
+                    <div className="space-y-2">
+                        <label className="block text-base font-medium text-gray-800 text-left" htmlFor="password">
+                            비밀번호
+                        </label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="········"
+                            className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none tracking-widest"
+                        />
+                        {/* 비밀번호 규칙 안내 */}
+                        <p className="text-xs text-gray-500">8자 이상, 영문 대/소문자, 숫자, 특수문자 포함</p>
+                    </div>
+
+                    {/* ===== 비밀번호 확인 입력 필드 ===== */}
+                    <div className="space-y-2">
+                        <label className="block text-base font-medium text-gray-800 text-left" htmlFor="password_confirm">
+                            비밀번호 확인
+                        </label>
+                        <input
+                            id="password_confirm"
+                            name="password_confirm"
+                            type="password"
+                            value={passwordConfirm}
+                            onChange={(e) => setPasswordConfirm(e.target.value)}
+                            placeholder="········"
+                            className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none tracking-widest"
+                        />
+                    </div>
+
+                    {/* ===== 기업회원 전용 필드 (조건부 렌더링) ===== */}
+                    {memberType === 'corporate' && (
+                        <>
+                            {/* 기업명 입력 필드 */}
+                            <div className="space-y-2">
+                                <label className="block text-base font-medium text-gray-800 text-left" htmlFor="company_name">
+                                    기업명
+                                </label>
+                                <input
+                                    id="company_name"
+                                    name="company_name"
+                                    type="text"
+                                    value={companyName}
+                                    onChange={(e) => setCompanyName(e.target.value)}
+                                    placeholder="기업명을 입력해 주세요"
+                                    className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                                />
+                            </div>
+
+                            {/* 직급 입력 필드 (선택사항) */}
+                            <div className="space-y-2">
+                                <label className="block text-base font-medium text-gray-800 text-left" htmlFor="rank_name">
+                                    직급 (선택)
+                                </label>
+                                <input
+                                    id="rank_name"
+                                    name="rank_name"
+                                    type="text"
+                                    value={rankName}
+                                    onChange={(e) => setRankName(e.target.value)}
+                                    placeholder="직급을 입력해 주세요"
+                                    className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                                />
+                            </div>
+                        </>
+                    )}
+
+                    {/* ===== 회원가입 버튼 ===== */}
+                    <div className="pt-4">
+                        <button
+                            type="submit"
+                            disabled={isLoading}  // 로딩 중 비활성화
+                            className="w-full bg-primary hover:bg-blue-600 text-white font-bold text-lg py-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {/* 로딩 상태에 따라 텍스트 변경 */}
+                            {isLoading ? '가입 처리 중...' : '회원가입'}
+                        </button>
+                    </div>
+
+                    {/* ===== 로그인 페이지 링크 ===== */}
+                    <div className="text-center pt-2">
+                        <span className="text-sm text-gray-500">이미 계정이 있으신가요? </span>
+                        <Link to="/login" className="text-sm text-primary hover:underline font-medium">
+                            로그인
+                        </Link>
+                    </div>
+                </form>
+            </main>
+        </div>
+    );
+};
+
+export default SignUp;

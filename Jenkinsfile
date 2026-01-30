@@ -33,9 +33,6 @@ pipeline {
 
         stage('Create Env File') {
             steps {
-                // [수정 포인트 1] 보안 경고 해결
-                // 쌍따옴표(") 대신 홑따옴표(')를 사용하고, ${VAR} 대신 $VAR를 사용하여
-                // 젠킨스가 아닌 리눅스 쉘이 변수를 처리하게 함 (비밀번호 노출 방지)
                 sh '''
                     echo "MYSQL_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD" > .env
                     echo "MYSQL_DATABASE=$MYSQL_DATABASE" >> .env
@@ -53,8 +50,25 @@ pipeline {
                     echo "MAIL_PASSWORD=$MAIL_PASSWORD" >> .env
 
                     # JWT Secret Key
-                    mkdir -p ./backend/src/main/resources
-                    cp $JWT_SECRET ./backend/src/main/resources/jwt_secret.pem
+                    echo "Checking JWT_SECRET file at: $JWT_SECRET"
+                    if [ -f "$JWT_SECRET" ]; then
+                        echo "File exists. Copying..."
+                        mkdir -p ./backend/src/main/resources
+                        cp "$JWT_SECRET" ./backend/src/main/resources/jwt_secret.pem
+                        
+                        echo "Reading content..."
+                        # .env에 JWT_SECRET 환경변수 추가 (메타문자 문제 방지 위해 작은 따옴표 사용 시도)
+                        SECRET_CONTENT=$(cat "$JWT_SECRET" | tr -d '\r' | tr -d '\n')
+                        
+                        if [ -z "$SECRET_CONTENT" ]; then
+                            echo "ERROR: Secret content is empty!"
+                        else
+                            echo "JWT_SECRET=${SECRET_CONTENT}" >> .env
+                            echo "Added JWT_SECRET to .env (Length: ${#SECRET_CONTENT})"
+                        fi
+                    else
+                        echo "ERROR: JWT_SECRET file not found at $JWT_SECRET"
+                    fi
                 '''
             }
         }
@@ -62,8 +76,6 @@ pipeline {
         // === Master 배포 ===
         stage('Build & Deploy') {
             when {
-                // [수정 포인트 2] 브랜치 조건 변경
-                // 로컬 브랜치 이름이 없어도 원격 브랜치 변수(origin/master)를 확인하도록 변경
                 expression {
                     return env.GIT_BRANCH == 'origin/master' || env.GIT_BRANCH == 'refs/remotes/origin/master'
                 }
@@ -71,13 +83,26 @@ pipeline {
             steps {
                 echo "🚀 Master Branch Detected: Starting Deploy..."
                 sh '''
-                    # 기존 컨테이너 제거
-                    docker rm -f protalk_backend protalk_frontend || true
+                    # 1. 기존 컨테이너 및 네트워크 정리
+                    echo "🧹 Cleaning up old containers..."
+                    
+                    if docker compose version > /dev/null 2>&1; then
+                        docker compose down || true
+                    else
+                        docker-compose down || true
+                    fi
+                    
+                    docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
+
+                    
+                    # 2. 새로 빌드하고 실행
+                    echo "🔥 Starting new containers..."
+                    SERVICES="db redis backend frontend nginx certbot"
 
                     if docker compose version > /dev/null 2>&1; then
-                        docker compose up -d --build --no-deps backend frontend
+                        docker compose up -d --build $SERVICES
                     else
-                        docker-compose up -d --build --no-deps backend frontend
+                        docker-compose up -d --build $SERVICES
                     fi
                 '''
             }
