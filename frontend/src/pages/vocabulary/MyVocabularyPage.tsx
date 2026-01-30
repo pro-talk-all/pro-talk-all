@@ -131,11 +131,11 @@ export function MyVocabularyPage() {
   };
 
   const handleGoToAllVocab = () => {
-    navigate('/app/all-vocabularies');
+    navigate('/app/vocabulary/all');
   };
 
   return (
-    <div className="w-full h-full p-5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
+    <div className="w-full">
       <div className="flex justify-between items-end mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 mb-10">나의 단어장</h1>
