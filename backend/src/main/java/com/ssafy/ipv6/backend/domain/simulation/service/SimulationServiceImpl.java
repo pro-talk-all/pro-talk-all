@@ -4,13 +4,10 @@ import com.ssafy.ipv6.backend.domain.ai.service.AiService;
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioResponseDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResponseDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
 import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultDetailResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.SimulationAttemptEntity;
 import com.ssafy.ipv6.backend.domain.simulation.repository.ScenarioRepository;
@@ -21,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -53,6 +51,44 @@ public class SimulationServiceImpl implements SimulationService {
         return result.stream()
                 .map(ScenarioResponseDto::fromEntity)
                 .collect(Collectors.toList());
+    }
+
+    // 특정 시나리오 상세 조회 -> 시뮬레이션 시도 화면에 함께 제공
+    @Override
+    public ScenarioDetailResponseDto getScenarioDetail(UUID scenarioId, UUID userId) {
+        // JWT 에서 가져온 userId가 정상적으로 넘어왔는지 확인
+        if (userId == null) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED_USER); // 401
+        }
+        // userId 유효성 검사
+        userRepository.findById(userId)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
+
+        // scenarioId 유효성 검사
+        ScenarioEntity scenario = scenarioRepository.findById(scenarioId)
+            .orElseThrow(()-> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
+
+        // AI 호출로 시나리오 필수 요건 생성
+        // TODO : AI 를 이용한 요구사항 생성
+        //String aiResponse = aiService.getRequirementsWithAi();
+
+        // 더미 데이터 (임시)
+        String aiResponse = "받는 사람: 김싸피 부장\n" +
+            "참조: 박싸피 부장\n" +
+            "첨부파일: 프로젝트 제안서";
+
+        // \n 를 기준으로 String -> List
+        List<String> requirements = Arrays.stream(aiResponse.split("\n"))
+            .filter(s -> !s.isBlank())
+            .collect(Collectors.toList());
+
+        // dto 에 시나리오 정보와 요구사항을 담아 반환
+        return ScenarioDetailResponseDto.builder()
+            .scenarioId(scenarioId)
+            .title(scenario.getTitle())
+            .description(scenario.getDescription())
+            .requirements(requirements)
+            .build();
     }
 
     // 입력값을 받아 AI 총평을 포함하여 DB에 등록
