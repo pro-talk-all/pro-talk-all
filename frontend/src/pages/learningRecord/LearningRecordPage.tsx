@@ -24,7 +24,7 @@ interface PentagonChartProps {
     labels: string[];
 }
 
-const PentagonChart: React.FC<PentagonChartProps> = ({ data, labels }) => {
+export default function PentagonChart({ data, labels }: PentagonChartProps) {
     const centerX = 150;
     const centerY = 150;
     const maxRadius = 100;
@@ -351,5 +351,3 @@ const LearningRecordPage: React.FC = () => {
         </div>
     );
 };
-
-export default LearningRecordPage;

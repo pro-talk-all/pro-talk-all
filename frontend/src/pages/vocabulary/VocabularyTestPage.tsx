@@ -45,7 +45,7 @@ export function VocabularyTestPage() {
   };
 
   const handleGoToResult = () => {
-    navigate("/app/test-result", {
+    navigate("/app/vocabulary/test-result", {
       state: {
         questions: questions,
         userAnswers: userAnswers,
