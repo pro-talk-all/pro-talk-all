@@ -8,6 +8,7 @@ public class CookieUtil {
 
     private static final String REFRESH_TOKEN_COOKIE_NAME = "refreshToken";
 
+    // 로그인 시 refreshToken을 cookie에 저장함
     // sameSite 옵션을 사용하기 위해 ResponseCookie를 사용함.
     public static ResponseCookie createRefreshTokenCookie(String refreshToken, long maxAgeMillis) {
         return ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, refreshToken)
@@ -19,6 +20,7 @@ public class CookieUtil {
                 .build();
     }
 
+    // 로그아웃 시 cookie의 refreshToken 삭제
     public static ResponseCookie deleteRefreshTokenCookie() {
         return ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
                 .httpOnly(true)
@@ -29,6 +31,8 @@ public class CookieUtil {
                 .build();
     }
 
+    // Cookie에서 refreshToken 가져오기
+    // Cookie에 refreshToken으로 시작하는 이름이 없으면 null 반환
     public static String getRefreshTokenFromCookie(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {

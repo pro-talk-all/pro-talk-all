@@ -24,7 +24,7 @@ public abstract class BaseEntity {
 
     @CreatedDate
     @Column(name = "created_date", updatable = false)
-    private LocalDateTime createdDate;
+    private LocalDateTime createdAt;
 
     @LastModifiedBy
     @Column(columnDefinition = "BINARY(16)")
@@ -32,5 +32,5 @@ public abstract class BaseEntity {
 
     @LastModifiedDate
     @Column(name = "last_modified_date", columnDefinition = "TIMESTAMP")
-    private LocalDateTime lastModifiedDate;
+    private LocalDateTime lastModifiedAt;
 }
