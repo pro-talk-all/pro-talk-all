@@ -81,6 +81,8 @@ services:
       REDIS_HOST: redis
       JWT_SECRET: ${JWT_SECRET}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
+      GMS_API_KEY: ${GMS_API_KEY}
+      GMS_API_URL: ${GMS_API_URL}
     depends_on:
       - db
       - redis
