@@ -17,7 +17,7 @@ import { VocabularyListPage } from "@pages/vocabulary/VocabularyListPage.tsx"
 import { VocabularyLearningPage } from "@pages/vocabulary/VocabularyLearningPage.tsx"
 import { VocabularyTestPage } from "@pages/vocabulary/VocabularyTestPage.tsx"
 import {VocabularyTestResultPage} from "@pages/vocabulary/VocabularyTestResultPage.tsx";
-
+import HomePage from '@pages/HomePage.tsx';
 
 function App() {
   return (
@@ -26,7 +26,7 @@ function App() {
 
       {/* 로그인 영역 */}
 
-      <Route path="/" element={<Login />} />
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/find-id" element={<FindId />} />

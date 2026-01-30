@@ -68,9 +68,10 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public void signUp(SignUpRequestDto request) {
         // 1. 이메일 인증 완료 여부 확인
-        if (!mailService.isVerified(request.getEmail())) {
-            throw new CustomException(ErrorCode.INVALID_EMAIL);
-        }
+        // 테스트목적으로 주석처리
+        // if (!mailService.isVerified(request.getEmail())) {
+        //     throw new CustomException(ErrorCode.INVALID_EMAIL);
+        // }
 
         // 2. 이메일 중복 확인
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {

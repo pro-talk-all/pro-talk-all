@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { User, Building2, AlertCircle, CheckCircle } from 'lucide-react';
+import { User, Building2, AlertCircle } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
+import './SignUp.css';
 
 // ============================================
 // TypeScript 타입 정의
@@ -9,29 +10,22 @@ import axios from 'axios';
 
 /**
  * 회원가입 API 응답 타입
- * - success: API 호출 성공 여부
- * - data: 성공 시 반환되는 데이터
- * - error: 실패 시 반환되는 에러 정보
+ * 백엔드 ResponseDto 형식에 맞춤
+ * - code: 응답 코드 (성공: "SUCCESS", 에러: 에러코드)
+ * - message: 응답 메시지
+ * - data: 반환 데이터 (회원가입은 null)
  */
 interface SignUpResponse {
-    success: boolean;
-    data: {
-        code: string;      // 응답 코드 (예: "CREATED")
-        message: string;   // 응답 메시지 (예: "회원가입이 완료되었습니다.")
-        status: number;    // HTTP 상태 코드
-    } | null;
-    error: {
-        code: string;      // 에러 코드 (예: "DUPLICATE_EMAIL")
-        message: string;   // 에러 메시지
-        status: number;    // HTTP 상태 코드
-    } | null;
+    code: string;      // 응답 코드 (예: "SUCCESS", "DUPLICATE_EMAIL")
+    message: string;   // 응답 메시지
+    data: unknown;     // 회원가입 시 null
 }
 
 // ============================================
 // SignUp 컴포넌트
 // ============================================
 
-const SignUp: React.FC = () => {
+export default function SignUp() {
     // -----------------------------------------
     // React Router Hooks
     // -----------------------------------------
@@ -61,47 +55,112 @@ const SignUp: React.FC = () => {
     const [rankName, setRankName] = useState('');
 
     // -----------------------------------------
+    // 이메일 인증 상태 (Email Verification State)
+    // -----------------------------------------
+    // 인증번호 입력값
+    const [verificationCode, setVerificationCode] = useState('');
+    // 인증번호 발송 완료 여부
+    const [isEmailSent, setIsEmailSent] = useState(false);
+    // 이메일 인증 완료 여부
+    const [isEmailVerified, setIsEmailVerified] = useState(false);
+    // 인증번호 발송 중 여부
+    const [isSendingCode, setIsSendingCode] = useState(false);
+    // 인증번호 확인 중 여부
+    const [isVerifyingCode, setIsVerifyingCode] = useState(false);
+
+    // -----------------------------------------
     // UI 상태 (UI State)
     // -----------------------------------------
     // 에러 메시지 (null이면 에러 없음)
     const [error, setError] = useState<string | null>(null);
+    // 성공 메시지 (null이면 메시지 없음)
+    const [success, setSuccess] = useState<string | null>(null);
     // 로딩 중 여부 (API 호출 중일 때 true)
     const [isLoading, setIsLoading] = useState(false);
-    // 전화번호 인증 완료 여부
-    const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 
     // -----------------------------------------
     // 유효성 검사 정규식 패턴
     // -----------------------------------------
     // 이메일 형식: example@domain.com
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    // 비밀번호 복잡도: 최소 8자, 영문 대소문자, 숫자, 특수문자 각 1개 이상
-    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/;
 
     // -----------------------------------------
-    // 전화번호 인증 핸들러
+    // 이메일 인증번호 발송 핸들러 (테스트용 Mock)
     // -----------------------------------------
-    /**
-     * 인증하기 버튼 클릭 시 실행
-     * - 전화번호 형식 검증 후 인증 처리
-     * - TODO: 실제 SMS 인증 API 호출 구현 필요
-     */
-    const handlePhoneVerify = async () => {
-        // 전화번호에서 하이픈(-) 제거
-        const cleanPhone = phoneNumber.replace(/-/g, '');
+    const handleSendVerificationCode = async () => {
+        setError(null);
+        setSuccess(null);
 
-        // 숫자만 10~11자리인지 검증
-        if (!/^\d{10,11}$/.test(cleanPhone)) {
-            setError('올바른 전화번호를 입력해 주세요.');
+        if (!email.trim()) {
+            setError('이메일을 입력해 주세요.');
             return;
         }
 
-        // TODO: 실제 인증 API 호출
-        // const response = await axios.post('/api/auth/verify-phone', { phone: cleanPhone });
+        if (!emailPattern.test(email)) {
+            setError('올바른 이메일 형식을 입력해 주세요.');
+            return;
+        }
 
-        // 인증 성공 처리 (현재는 즉시 성공으로 처리)
-        setIsPhoneVerified(true);
+        setIsSendingCode(true);
+
+        // TODO: 실제 API 연동 시 아래 주석 해제
+        // try {
+        //     await axios.post('/api/v1/mail/send', { email });
+        //     setIsEmailSent(true);
+        //     setSuccess('인증번호가 발송되었습니다. 이메일을 확인해 주세요.');
+        // } catch (err) {
+        //     if (axios.isAxiosError(err) && err.response) {
+        //         setError(err.response.data?.message || '인증번호 발송에 실패했습니다.');
+        //     } else {
+        //         setError('서버에 연결할 수 없습니다.');
+        //     }
+        // } finally {
+        //     setIsSendingCode(false);
+        // }
+
+        // 테스트용 Mock 처리
+        setTimeout(() => {
+            setIsEmailSent(true);
+            setSuccess('(테스트) 인증번호가 발송되었습니다. 아무 숫자나 입력하세요.');
+            setIsSendingCode(false);
+        }, 500);
+    };
+
+    // -----------------------------------------
+    // 이메일 인증번호 확인 핸들러 (테스트용 Mock)
+    // -----------------------------------------
+    const handleVerifyCode = async () => {
         setError(null);
+        setSuccess(null);
+
+        if (!verificationCode.trim()) {
+            setError('인증번호를 입력해 주세요.');
+            return;
+        }
+
+        setIsVerifyingCode(true);
+
+        // TODO: 실제 API 연동 시 아래 주석 해제
+        // try {
+        //     await axios.post('/api/v1/mail/verify', { email, verificationCode });
+        //     setIsEmailVerified(true);
+        //     setSuccess('이메일 인증이 완료되었습니다.');
+        // } catch (err) {
+        //     if (axios.isAxiosError(err) && err.response) {
+        //         setError(err.response.data?.message || '인증번호가 일치하지 않습니다.');
+        //     } else {
+        //         setError('서버에 연결할 수 없습니다.');
+        //     }
+        // } finally {
+        //     setIsVerifyingCode(false);
+        // }
+
+        // 테스트용 Mock 처리
+        setTimeout(() => {
+            setIsEmailVerified(true);
+            setSuccess('(테스트) 이메일 인증이 완료되었습니다.');
+            setIsVerifyingCode(false);
+        }, 500);
     };
 
     // -----------------------------------------
@@ -134,12 +193,6 @@ const SignUp: React.FC = () => {
             return;
         }
 
-        // 전화번호 인증 여부 체크
-        if (!isPhoneVerified) {
-            setError('전화번호 인증을 완료해 주세요.');
-            return;
-        }
-
         // 이메일 필수 체크
         if (!email.trim()) {
             setError('이메일을 입력해 주세요.');
@@ -158,9 +211,25 @@ const SignUp: React.FC = () => {
             return;
         }
 
-        // 비밀번호 복잡도 체크
-        if (!passwordPattern.test(password)) {
-            setError('비밀번호는 8자 이상, 영문 대/소문자, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.');
+        // 비밀번호 복잡도 체크 (개별 검증 방식)
+        if (password.length < 8) {
+            setError('비밀번호는 8자 이상이어야 합니다.');
+            return;
+        }
+        if (!/[a-z]/.test(password)) {
+            setError('비밀번호에 영문 소문자를 포함해야 합니다.');
+            return;
+        }
+        if (!/[A-Z]/.test(password)) {
+            setError('비밀번호에 영문 대문자를 포함해야 합니다.');
+            return;
+        }
+        if (!/[0-9]/.test(password)) {
+            setError('비밀번호에 숫자를 포함해야 합니다.');
+            return;
+        }
+        if (!/[^a-zA-Z0-9]/.test(password)) {
+            setError('비밀번호에 특수문자를 포함해야 합니다.');
             return;
         }
 
@@ -199,13 +268,13 @@ const SignUp: React.FC = () => {
 
             // 기업회원인 경우 추가 정보 포함
             if (memberType === 'corporate') {
-                if (companyName) requestBody.company_name = companyName;
-                if (rankName) requestBody.rank_name = rankName;
+                if (companyName) requestBody.companyName = companyName;
+                if (rankName) requestBody.rankName = rankName;
             }
 
             // 회원가입 API 호출
             const response = await axios.post<SignUpResponse>(
-                '/api/auth/signup',
+                '/api/v1/auth/signup',
                 requestBody,
                 {
                     headers: {
@@ -214,8 +283,8 @@ const SignUp: React.FC = () => {
                 }
             );
 
-            // 회원가입 성공 처리
-            if (response.data.success) {
+            // 회원가입 성공 처리 (code가 "SUCCESS"이면 성공)
+            if (response.data.code === 'SUCCESS') {
                 // 성공 알림 표시
                 alert('회원가입이 완료되었습니다. 로그인 페이지로 이동합니다.');
                 // 로그인 페이지로 이동
@@ -230,16 +299,16 @@ const SignUp: React.FC = () => {
                 // HTTP 상태 코드별 에러 메시지
                 if (status === 400) {
                     // Bad Request: 필수값 누락 또는 형식 오류
-                    setError('필수 입력값이 누락되었거나 형식이 올바르지 않습니다.');
+                    setError(errorData?.message || '필수 입력값이 누락되었거나 형식이 올바르지 않습니다.');
                 } else if (status === 404) {
                     // Not Found: 존재하지 않는 기업 또는 직급
-                    setError('존재하지 않는 기업 또는 직급입니다.');
+                    setError(errorData?.message || '존재하지 않는 기업 또는 직급입니다.');
                 } else if (status === 409) {
                     // Conflict: 이미 존재하는 이메일
-                    setError('이미 가입된 이메일입니다.');
+                    setError(errorData?.message || '이미 가입된 이메일입니다.');
                 } else {
                     // 기타 에러: 서버에서 반환한 메시지 사용
-                    setError(errorData?.error?.message || '회원가입 중 오류가 발생했습니다.');
+                    setError(errorData?.message || '회원가입 중 오류가 발생했습니다.');
                 }
             } else {
                 // 네트워크 오류 등 서버 연결 실패
@@ -255,14 +324,14 @@ const SignUp: React.FC = () => {
     // 컴포넌트 렌더링
     // -----------------------------------------
     return (
-        <div className="bg-background-light font-sans flex items-center justify-center min-h-screen p-4">
-            <main className="bg-card-light w-full max-w-[480px] p-8 md:p-10 rounded-xl shadow-custom border border-gray-100">
+        <div className="signup-page-wrapper bg-background-light font-sans">
+            <main className="signup-card bg-card-light w-full max-w-[480px] rounded-xl shadow-custom border border-gray-100">
                 {/* 페이지 타이틀 */}
-                <h1 className="text-3xl font-bold text-text-light mb-8 tracking-tight text-left">
+                <h1 className="signup-title text-3xl font-bold text-text-light tracking-tight text-left">
                     회원가입
                 </h1>
 
-                <form className="space-y-6" onSubmit={handleSubmit}>
+                <form className="signup-form" onSubmit={handleSubmit}>
                     {/* ===== 에러 메시지 표시 영역 ===== */}
                     {error && (
                         <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm">
@@ -370,60 +439,89 @@ const SignUp: React.FC = () => {
                         />
                     </div>
 
-                    {/* ===== 전화번호 입력 필드 (인증 버튼 포함) ===== */}
+                    {/* ===== 전화번호 입력 필드 ===== */}
                     <div className="space-y-2">
                         <label className="block text-base font-medium text-gray-800 text-left" htmlFor="phone">
                             전화번호
                         </label>
-                        <div className="relative">
-                            <input
-                                id="phone"
-                                name="phone"
-                                type="tel"
-                                value={phoneNumber}
-                                onChange={(e) => {
-                                    setPhoneNumber(e.target.value);
-                                    // 전화번호가 변경되면 인증 상태 초기화
-                                    setIsPhoneVerified(false);
-                                }}
-                                placeholder="010-0000-0000"
-                                className="w-full pl-4 pr-24 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
-                            />
-                            {/* 인증하기 / 인증완료 버튼 */}
-                            <button
-                                type="button"  // form 제출 방지
-                                onClick={handlePhoneVerify}
-                                disabled={isPhoneVerified}  // 인증 완료 시 비활성화
-                                className={`absolute right-2 top-1/2 -translate-y-1/2 text-sm font-medium px-4 py-2 rounded-md transition-colors ${isPhoneVerified
-                                    ? 'bg-green-100 text-green-600 cursor-default'  // 인증 완료 스타일
-                                    : 'bg-gray-200 hover:bg-gray-300 text-gray-700'  // 인증 전 스타일
-                                    }`}
-                            >
-                                {isPhoneVerified ? (
-                                    <span className="flex items-center gap-1">
-                                        <CheckCircle className="h-4 w-4" />
-                                        인증완료
-                                    </span>
-                                ) : '인증하기'}
-                            </button>
-                        </div>
+                        <input
+                            id="phone"
+                            name="phone"
+                            type="tel"
+                            value={phoneNumber}
+                            onChange={(e) => setPhoneNumber(e.target.value)}
+                            placeholder="010-0000-0000"
+                            className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                        />
                     </div>
 
-                    {/* ===== 이메일 입력 필드 ===== */}
+                    {/* ===== 이메일 입력 필드 (인증 버튼 포함) ===== */}
                     <div className="space-y-2">
                         <label className="block text-base font-medium text-gray-800 text-left" htmlFor="email">
                             이메일
                         </label>
-                        <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="example@email.com"
-                            className="w-full px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
-                        />
+                        <div className="flex gap-2">
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                value={email}
+                                onChange={(e) => {
+                                    setEmail(e.target.value);
+                                    // 이메일 변경 시 인증 상태 초기화
+                                    setIsEmailSent(false);
+                                    setIsEmailVerified(false);
+                                    setVerificationCode('');
+                                }}
+                                placeholder="example@email.com"
+                                disabled={isEmailVerified}
+                                className="flex-1 px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none disabled:bg-gray-100"
+                            />
+                            <button
+                                type="button"
+                                onClick={handleSendVerificationCode}
+                                disabled={isSendingCode || isEmailVerified}
+                                className="px-4 py-3.5 bg-primary text-white font-medium rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                            >
+                                {isSendingCode ? '발송 중...' : isEmailVerified ? '인증완료' : '인증요청'}
+                            </button>
+                        </div>
                     </div>
+
+                    {/* ===== 인증번호 입력 필드 (이메일 발송 후 표시) ===== */}
+                    {isEmailSent && !isEmailVerified && (
+                        <div className="space-y-2">
+                            <label className="block text-base font-medium text-gray-800 text-left" htmlFor="verification_code">
+                                인증번호
+                            </label>
+                            <div className="flex gap-2">
+                                <input
+                                    id="verification_code"
+                                    name="verification_code"
+                                    type="text"
+                                    value={verificationCode}
+                                    onChange={(e) => setVerificationCode(e.target.value)}
+                                    placeholder="인증번호 6자리"
+                                    className="flex-1 px-4 py-3.5 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleVerifyCode}
+                                    disabled={isVerifyingCode}
+                                    className="px-4 py-3.5 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                                >
+                                    {isVerifyingCode ? '확인 중...' : '확인'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ===== 성공 메시지 표시 ===== */}
+                    {success && (
+                        <div className="flex items-center gap-2 p-3 rounded-lg bg-green-50 border border-green-200 text-green-600 text-sm">
+                            <span>{success}</span>
+                        </div>
+                    )}
 
                     {/* ===== 비밀번호 입력 필드 ===== */}
                     <div className="space-y-2">
@@ -520,5 +618,3 @@ const SignUp: React.FC = () => {
         </div>
     );
 };
-
-export default SignUp;
