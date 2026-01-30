@@ -53,6 +53,7 @@ public enum ErrorCode {
     CARD_ALREADY_EXISTS(HttpStatus.CONFLICT, "CARD_ALREADY_EXISTS", "이미 학습 카드가 존재하는 단어"),
     EVALUATION_IN_PROGRESS(HttpStatus.CONFLICT, "EVALUATION_IN_PROGRESS", "평가가 진행 중"),
     CERTIFICATE_ALREADY_ISSUED(HttpStatus.CONFLICT, "CERTIFICATE_ALREADY_ISSUED", "이미 인증서가 발급됨"),
+    DUPLICATE_SUBSCRIBE(HttpStatus.CONFLICT, "DUPLICATE_SUBSCRIBE", "이미 구독한 단어장입니다."),
 
     // 500 Internal Server Error
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "서버 내부 오류"),
