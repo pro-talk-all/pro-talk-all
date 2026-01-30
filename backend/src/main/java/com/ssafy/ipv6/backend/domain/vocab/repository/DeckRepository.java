@@ -23,13 +23,14 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
             ELSE c.companyName
         END,
         d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0), d.wordsCount,
-        COALESCE(MAX(t.isPassed), false)
+        COALESCE(MAX(t.isPassed), false),
+        d.createdDate
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
         LEFT JOIN CompanyEntity c ON d.ownerCompanyId = c.companyId
     WHERE d.deckType = 'OFFICIAL' OR (d.deckType = 'SHARED' AND d.ownerCompanyId = :companyId)
-    GROUP BY d.deckId, d.deckTitle, d.deckType,d.deckReqStudyCount, d.wordsCount, c.companyName
+    GROUP BY d.deckId, d.deckTitle, d.deckType,d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdDate
            """)
     List<DeckSearchResponseDto> findAccessibleDecksForCompanyUser(
         @Param("userId") UUID userId,
@@ -41,12 +42,12 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
         d.deckId, d.deckTitle, d.deckType,
         'ProTalkAll', null,
-        COALESCE(MAX(t.correctCount), 0), d.wordsCount, COALESCE(MAX(t.isPassed), false)
+        COALESCE(MAX(t.correctCount), 0), d.wordsCount, COALESCE(MAX(t.isPassed), false), d.createdDate
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
     WHERE d.deckType = :deckType
-    GROUP BY d.deckId, d.deckTitle, d.deckType, d.wordsCount
+    GROUP BY d.deckId, d.deckTitle, d.deckType, d.wordsCount, d.createdDate
            """)
     List<DeckSearchResponseDto> findOfficialDecksForGeneralUser(
         @Param("userId") UUID userId,
