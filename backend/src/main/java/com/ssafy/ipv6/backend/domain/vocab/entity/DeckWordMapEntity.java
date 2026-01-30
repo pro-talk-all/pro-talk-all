@@ -29,7 +29,7 @@ public class DeckWordMapEntity extends BaseEntity {
     private WordEntity word;
 
     @Builder
-    public DeckWordMapEntity(DeckEntity deck, WordEntity word) {
+    private DeckWordMapEntity(DeckEntity deck, WordEntity word) {
         this.deck = deck;
         this.word = word;
     }

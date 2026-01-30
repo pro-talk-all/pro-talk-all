@@ -32,4 +32,15 @@ public class UserOjtProgressServiceImpl implements UserOjtProgressService{
 
         return CompanyOjtProgressListResponseDto.from(userOjtProgressEntities);
     }
+
+    @Override
+    public UserOjtProgressResponseDto getUserOjtProgress(LoginUserDto loginUser, UUID userId) {
+
+        authService.validateSelfOrAdmin(loginUser, userId);
+
+        UserOjtProgressEntity progressEntity = userOjtProgressRespository.findByUserId(userId)
+            .orElseThrow(() -> new CustomException(ErrorCode.OJT_PROGRESS_NOT_FOUND));
+
+        return UserOjtProgressResponseDto.from(progressEntity);
+    }
 }
