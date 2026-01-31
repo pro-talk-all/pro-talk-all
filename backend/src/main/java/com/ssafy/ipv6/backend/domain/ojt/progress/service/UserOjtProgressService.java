@@ -10,6 +10,6 @@ import java.util.UUID;
 public interface UserOjtProgressService {
 
     CompanyOjtProgressListResponseDto getCompanyOjtProgressList(LoginUserDto loginUser);
-    UserOjtProgressListResponseDto getUserOjtProgressList(LoginUserDto loginUser);
+    UserOjtProgressListResponseDto getUserOjtProgressList(LoginUserDto loginUser, UUID userId);
     OjtProgressResponseDto getUserOjtProgress(LoginUserDto loginUser, UUID userId);
 }

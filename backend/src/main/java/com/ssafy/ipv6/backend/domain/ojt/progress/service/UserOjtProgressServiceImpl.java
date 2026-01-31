@@ -36,9 +36,9 @@ public class UserOjtProgressServiceImpl implements UserOjtProgressService{
     }
 
     @Override
-    public UserOjtProgressListResponseDto getUserOjtProgressList(LoginUserDto loginUser) {
+    public UserOjtProgressListResponseDto getUserOjtProgressList(LoginUserDto loginUser, UUID userId) {
 
-        authService.validateSelfOrAdmin(loginUser,  loginUser.getCompanyId());
+        authService.validateSelfOrAdmin(loginUser, userId);
 
         List<UserOjtProgressEntity> userOjtProgressEntities =
             userOjtProgressRespository.findAllByUserId(loginUser.getUserId())

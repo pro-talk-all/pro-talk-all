@@ -70,9 +70,10 @@ public class OjtController {
     @Operation(summary = "기업 임직원 OJT 진행상황 조회", description = "기업 관리자는 회사 임직원의 OJT 진행 상태를 조회할 수 있습니다.")
     @GetMapping("/progress/{userId}")
     public ResponseEntity<ResponseDto<UserOjtProgressListResponseDto>> getCompanyOjtProgress(
-        @LoginUser LoginUserDto loginUser
+        @LoginUser LoginUserDto loginUser,
+        @PathVariable("userId") UUID userId
     ){
-        UserOjtProgressListResponseDto response = userOjtProgressService.getUserOjtProgressList(loginUser);
+        UserOjtProgressListResponseDto response = userOjtProgressService.getUserOjtProgressList(loginUser, userId);
 
         return ResponseDto.success(HttpStatus.OK, "해당 사용자의 OJT 진행상황 조회에 성공했습니다.", response);
     }
