@@ -14,8 +14,11 @@ public interface DeckService {
     DeckCreateResponseDto createDeck(LoginUserDto loginUser, DeckCreateRequestDto request);
 
     //사용자에 해당하는 단어장 목록 조회
-    DeckSearchListResponseDto searchMyDecks(LoginUserDto loginUser);
+    DeckSearchListResponseDto searchAccessibleDecks(LoginUserDto loginUser);
 
     //사용자 단어장에 단어장 추가
     UUID subscribeDeck(UUID userId, MyDeckCreateRequestDto request);
+
+    //사용자가 구독한 단어장 목록 조회
+    DeckSearchListResponseDto searchSubscribedDecks(UUID userId);
 }
