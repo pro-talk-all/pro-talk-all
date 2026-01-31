@@ -26,6 +26,7 @@ public class LearningStatisticsResponseDto {
             .scoreAccuracy(learningStatisticsEntity.getScoreAccuracy())
             .scoreEtiquette(learningStatisticsEntity.getScoreEtiquette())
             .scoreExpression(learningStatisticsEntity.getScoreExpression())
+            .scoreClarity(learningStatisticsEntity.getScoreClarity())
             .totalVocabCount(learningStatisticsEntity.getTotalVocabCount())
             .totalSimulCount(learningStatisticsEntity.getTotalSimulCount())
             .build();
