@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Getter
@@ -15,12 +14,12 @@ import java.util.stream.Collectors;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class CompanyOjtProgressListResponseDto {
 
-    List<UserOjtProgressResponseDto> progressList;
+    List<OjtProgressResponseDto> progressList;
 
     public static CompanyOjtProgressListResponseDto from(List<UserOjtProgressEntity> userOjtProgressEntities) {
         return CompanyOjtProgressListResponseDto.builder()
             .progressList(userOjtProgressEntities.stream()
-                .map(UserOjtProgressResponseDto::from)
+                .map(OjtProgressResponseDto::from)
                 .collect(Collectors.toList()))
             .build();
     }

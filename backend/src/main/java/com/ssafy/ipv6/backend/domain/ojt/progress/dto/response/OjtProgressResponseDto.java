@@ -15,7 +15,7 @@ import java.util.UUID;
 @Getter
 @Builder
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
-public class UserOjtProgressResponseDto {
+public class OjtProgressResponseDto {
 
     private UUID progressId;
     private Integer passDeckCount;
@@ -26,8 +26,8 @@ public class UserOjtProgressResponseDto {
     private UUID userId;
     private UUID policyId;
 
-    public static UserOjtProgressResponseDto from(UserOjtProgressEntity userOjtProgressEntity) {
-        return UserOjtProgressResponseDto.builder()
+    public static OjtProgressResponseDto from(UserOjtProgressEntity userOjtProgressEntity) {
+        return OjtProgressResponseDto.builder()
             .progressId(userOjtProgressEntity.getProgressId())
             .passDeckCount(userOjtProgressEntity.getPassDeckCount())
             .simulCount(userOjtProgressEntity.getSimulCount())
