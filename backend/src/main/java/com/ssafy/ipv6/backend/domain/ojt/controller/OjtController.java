@@ -11,7 +11,8 @@ import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegi
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.response.CompanyOjtPolicyListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.service.CompanyOjtPolicyService;
 import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.CompanyOjtProgressListResponseDto;
-import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.UserOjtProgressResponseDto;
+import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.OjtProgressResponseDto;
+import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.UserOjtProgressListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.progress.service.UserOjtProgressService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -60,11 +61,10 @@ public class OjtController {
     }
 
     @GetMapping("/progress/{userId}")
-    public ResponseEntity<ResponseDto<UserOjtProgressResponseDto>> getCompanyOjtProgress(
-        @LoginUser LoginUserDto loginUser,
-        @PathVariable("userId") UUID userId
+    public ResponseEntity<ResponseDto<UserOjtProgressListResponseDto>> getCompanyOjtProgress(
+        @LoginUser LoginUserDto loginUser
     ){
-        UserOjtProgressResponseDto response = userOjtProgressService.getUserOjtProgress(loginUser,userId);
+        UserOjtProgressListResponseDto response = userOjtProgressService.getUserOjtProgressList(loginUser);
 
         return ResponseDto.success(HttpStatus.OK, "해당 사용자의 OJT 진행상황 조회에 성공했습니다.", response);
     }
@@ -88,4 +88,6 @@ public class OjtController {
 
         return ResponseDto.success(HttpStatus.CREATED, "사용자가 해당 OJT를 수료했습니다.", response);
     }
+
+
 }
