@@ -9,6 +9,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import java.util.UUID;
 
 @Entity
+@Table(name = "learning_statistics")
 @Getter
 @NoArgsConstructor
 public class LearningStatisticsEntity {

@@ -13,9 +13,12 @@ import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.mail.service.MailService;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
+import com.ssafy.ipv6.backend.domain.statistic.entity.LearningStatisticsEntity;
+import com.ssafy.ipv6.backend.domain.statistic.repository.LearningStatisticsRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
+import com.ssafy.ipv6.backend.domain.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,6 +39,7 @@ public class AuthServiceImpl implements AuthService {
     private final CompanyRepository companyRepository;
     private final LoginLogService loginLogService;
     private final RankRepository rankRepository;
+    private final LearningStatisticsRepository learningStatisticsRepository;
 
     @Override
     public LoginResponseDto login(LoginRequestDto request, String ipAddress, String userAgent) {
@@ -98,7 +102,13 @@ public class AuthServiceImpl implements AuthService {
             user = UserEntity.fromGeneralUser(request, encodedPassword);
         }
 
-        userRepository.save(user);
+        UserEntity userEntity = userRepository.save(user);
+
+        LearningStatisticsEntity newStatistics = LearningStatisticsEntity.builder()
+            .userId(userEntity.getUserId())
+            .build();
+
+        learningStatisticsRepository.save(newStatistics);
     }
 
     @Override
