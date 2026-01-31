@@ -14,6 +14,9 @@ import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.SimulationAttemptEntity;
 import com.ssafy.ipv6.backend.domain.simulation.repository.ScenarioRepository;
 import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationScoreRepository;
+import com.ssafy.ipv6.backend.domain.statistic.entity.LearningStatisticsEntity;
+import com.ssafy.ipv6.backend.domain.statistic.repository.LearningStatisticsRepository;
+import com.ssafy.ipv6.backend.domain.statistic.service.LearningStatisticsService;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
@@ -35,6 +38,7 @@ public class SimulationServiceImpl implements SimulationService {
     private final UserRepository userRepository;
     private final SimulationScoreRepository simulationScoreRepository;
     private final AiService aiService;
+    private final LearningStatisticsService learningStatisticsService;
 
     // 조건에 맞는 시나리오 조회
     @Override
@@ -114,6 +118,15 @@ public class SimulationServiceImpl implements SimulationService {
         //int score = aiFeedback.getScore();
 
         // TODO : AI 총평 속 점수 EvaluationScoreEntity 에 담아 해당 DB에 저장
+        // TODO : AI 총평 속 점수 각각의 평균 점수 LearningStatisticsEntity에 담아 해당 DB에 저장(규봉: 이미 해놔서 주석만 해제하고 변수만 넣어주면 됨)
+//        learningStatisticsService.applySimulationResult(userId,
+//            SimulationScoresResponseDto.builder()
+//                .scoreComprehension(comprehension)
+//                .scoreAccuracy(accuracy)
+//                .scoreEtiquette(etiquette)
+//                .scoreExpression(expression)
+//                .scoreClarity(clarity)
+//                .build());
 
         // 구현 전이라 임시로
         String aiTotalContent = "{\"message\": \"임시 AI 총평입니다.\"}";
