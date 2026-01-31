@@ -132,9 +132,13 @@ public class DeckServiceImpl implements DeckService {
         );
     }
 
+    /**
+     * 사용자가 접근 가능한 단어장 리스트 조회
+     * @param loginUser  사용자 정보
+     * @return 접근 가능한 단어장 리스트
+     */
     @Transactional(readOnly = true)
-    public DeckSearchListResponseDto searchMyDecks(LoginUserDto loginUser) {
-
+    public DeckSearchListResponseDto searchAccessibleDecks(LoginUserDto loginUser) {
         List<DeckSearchResponseDto> decks;
 
         //일반 사용자
@@ -154,6 +158,12 @@ public class DeckServiceImpl implements DeckService {
         return DeckSearchListResponseDto.from(decks);
     }
 
+    /**
+     * 단어장 구독
+     * @param userId 사용자 정보
+     * @param request 구독할 단어장 UUID를 담은 request
+     * @return 구독한 단어장 UUID
+     */
     @Transactional
     public UUID subscribeDeck(UUID userId, MyDeckCreateRequestDto request) {
 
@@ -196,5 +206,10 @@ public class DeckServiceImpl implements DeckService {
         userWordCardRepository.saveAll(userWordCards);
 
         return subscription.getSubscriptionId();
+    }
+
+    public DeckSearchListResponseDto searchSubscribedDecks(UUID userId) {
+        List<DeckSearchResponseDto> decks = deckRepository.findSubscribedDecks(userId);
+        return DeckSearchListResponseDto.from(decks);
     }
 }

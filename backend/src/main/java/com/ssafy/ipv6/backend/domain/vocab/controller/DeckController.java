@@ -39,11 +39,12 @@ public class DeckController {
     @Operation(summary = "학습 가능 단어장 목록 조회", description = "사용자에 해당되는 학습 단어장 목록을 조회합니다.")
     @GetMapping("/decks")
     public ResponseEntity<ResponseDto<DeckSearchListResponseDto>> searchAllDecks(@LoginUser LoginUserDto loginUser) {
-        DeckSearchListResponseDto decks = deckService.searchMyDecks(loginUser);
+        DeckSearchListResponseDto decks = deckService.searchAccessibleDecks(loginUser);
 
         return ResponseDto.success(HttpStatus.OK, "학습 가능 단어장 목록 조회에 성공했습니다.", decks);
     }
 
+    @Operation(summary = "단어장 구독", description = "단어장을 구독하여 내 단어장 목록에 추가합니다.")
     @PostMapping("/my/decks")
     public ResponseEntity<ResponseDto<UUID>> createMyDeck(
         @Valid @RequestBody MyDeckCreateRequestDto request,
@@ -51,5 +52,14 @@ public class DeckController {
         ) {
         UUID deckId = deckService.subscribeDeck(userId, request);
         return ResponseDto.success(HttpStatus.OK, "내 단어장 추가에 성공했습니다.", deckId);
+    }
+
+    @Operation(summary = "단어장 구독 목록 조회", description = "구독한 단어장 목록을 조회할 수 있습니다.")
+    @GetMapping("/my/decks")
+    public ResponseEntity<ResponseDto<DeckSearchListResponseDto>> searchMyDecks(
+        @LoginUser UUID userId
+    ) {
+        DeckSearchListResponseDto decks = deckService.searchSubscribedDecks(userId);
+        return ResponseDto.success(HttpStatus.OK, "내 단어장 목록 조회에 성공했습니다.", decks);
     }
 }
