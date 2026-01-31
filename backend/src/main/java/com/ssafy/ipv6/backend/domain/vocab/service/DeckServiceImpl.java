@@ -43,12 +43,14 @@ public class DeckServiceImpl implements DeckService {
     @Transactional
     public DeckCreateResponseDto createDeck(LoginUserDto loginUser, DeckCreateRequestDto request) {
         DeckType deckType;
+        UUID ownerUserId = null;
         UUID ownerCompanyId = null;
         UserRole userRole = loginUser.getRole();
-
+        Integer deckReqStudyCount = request.getDeckReqStudyCount();
 
         if (userRole == UserRole.SERVICEADMIN) { //서비스 관리자일 경우
             deckType = DeckType.OFFICIAL;
+            deckReqStudyCount = null;
 
         } else if (userRole == UserRole.COMPANYADMIN) { //기업 관리자일 경우
             deckType = DeckType.SHARED;
@@ -62,13 +64,13 @@ public class DeckServiceImpl implements DeckService {
                 throw new CustomException(ErrorCode.COMPANY_NOT_FOUND);
             }
 
-        } else { //개인 사용자일 경우
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
+        } else if(userRole == UserRole.USER){ //개인 사용자일 경우
+            deckType = DeckType.PRIVATE;
+            ownerUserId = loginUser.getUserId();
+            deckReqStudyCount = null;
 
-        /* 개인 사용자 보호용 */
-        if(userRole != UserRole.COMPANYADMIN && request.getDeckReqStudyCount() != null) {
-            throw new CustomException(ErrorCode.INVALID_INPUT);
+        } else {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
         }
 
         //wordId 검증
@@ -98,9 +100,9 @@ public class DeckServiceImpl implements DeckService {
         DeckEntity deck = DeckEntity.builder()
             .deckTitle(request.getDeckTitle())
             .deckType(deckType)
-            .deckReqStudyCount(request.getDeckReqStudyCount())
+            .deckReqStudyCount(deckReqStudyCount)
             .wordsCount(wordsCount)
-            .ownerUserId(loginUser.getUserId())
+            .ownerUserId(ownerUserId)
             .ownerCompanyId(ownerCompanyId)
             .build();
 
@@ -137,9 +139,8 @@ public class DeckServiceImpl implements DeckService {
 
         //일반 사용자
         if(loginUser.getCompanyId() == null) {
-            decks = deckRepository.findOfficialDecksForGeneralUser(
-                loginUser.getUserId(),
-                DeckType.OFFICIAL
+            decks = deckRepository.findAccessibleDecksForGeneralUser(
+                loginUser.getUserId()
             );
 
         } else {
@@ -161,6 +162,13 @@ public class DeckServiceImpl implements DeckService {
         //단어장 존재 확인
         DeckEntity deck = deckRepository.findById(deckId)
             .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //PRIVATE 단어장인지 확인
+        if(deck.getDeckType() == DeckType.PRIVATE) {
+            if(deck.getOwnerUserId() == null || !deck.getOwnerUserId().equals(userId)) {
+                throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+            }
+        }
 
         //이미 구독 중인지 확인
         if(userDeckSubscriptionRepository.existsByUser_UserIdAndDeck_DeckId(userId, deckId)) {
