@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.domain.simulation.entity;
 
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
+import com.ssafy.ipv6.backend.domain.simulation.entity.enums.DeadlineType;
 import com.ssafy.ipv6.backend.domain.simulation.entity.enums.DifficultyLevel;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -25,7 +26,7 @@ public class ScenarioRequirementEntity extends BaseEntity {
     private boolean requireDeadline; // 기한필수여부
 
     @Enumerated(EnumType.STRING)
-    private String deadlineType; // 기한평가유형 (DATE, DATETIME, RELATIVE 날짜까지, 시간까지, 몇시간~며칠 이내까지)
+    private DeadlineType deadlineType; // 기한평가유형 (DATE, DATETIME, RELATIVE 날짜까지, 시간까지, 몇시간~며칠 이내까지)
 
     @Column(length = 255)
     private String deadlineDescription; // 기한설명
