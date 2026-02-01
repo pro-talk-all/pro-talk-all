@@ -41,6 +41,7 @@ public enum ErrorCode {
     RANK_NOT_FOUND(HttpStatus.NOT_FOUND, "RANK_NOT_FOUND", "기업 직급 정보를 찾을 수 없음"),
     HISTORY_NOT_FOUND(HttpStatus.NOT_FOUND, "HISTORY_NOT_FOUND", "해당 시뮬레이션 수행 기록을 찾을 수 없음"),
     AI_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_NOT_FOUND", "요청하신 AI 모델이나 엔드포인트를 찾을 수 없습니다."),
+    ATTEMPT_NOT_FOUND(HttpStatus.NOT_FOUND, "ATTEMPT_NOT_FOUND", "시도 기록을 찾을 수 없음"),
     CERTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "CERTIFICATION_NOT_FOUND", "해당 사용자의 OJT 인증서를 찾을 수 없습니다."),
     STATISTICS_NOT_FOUND(HttpStatus.NOT_FOUND, "STATISTICS_NOT_FOUND", "해당 사용자의 학습 통계를 찾을 수 없음."),
 

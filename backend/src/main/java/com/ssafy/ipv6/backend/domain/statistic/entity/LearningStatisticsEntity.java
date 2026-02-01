@@ -62,6 +62,10 @@ public class LearningStatisticsEntity {
 
     }
 
+    public void incrementSimulCount() {
+        this.totalSimulCount++;
+    }
+
     public void incrementVocabCount() {
         this.totalVocabCount++;
     }
