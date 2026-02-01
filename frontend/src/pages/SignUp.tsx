@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Building2, AlertCircle } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from "@/shared/api/axiosInstance";
+import axios from 'axios';
 import './SignUp.css';
 
 // ============================================
@@ -285,7 +286,7 @@ export default function SignUp() {
                 // 로그인 페이지로 이동
                 navigate('/login');
             }
-        } catch (err) {
+        } catch (err: any) {
             // ----- 에러 처리 -----
             if (axios.isAxiosError(err) && err.response) {
                 const status = err.response.status;
