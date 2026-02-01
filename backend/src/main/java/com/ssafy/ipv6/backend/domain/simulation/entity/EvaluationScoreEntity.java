@@ -1,14 +1,12 @@
 package com.ssafy.ipv6.backend.domain.simulation.entity;
 
+import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import jakarta.persistence.Entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.GenericGenerator;
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -18,7 +16,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EntityListeners(AuditingEntityListener.class)
-public class EvaluationScoreEntity {
+public class EvaluationScoreEntity extends BaseEntity {
 
     @Id
     @Column(columnDefinition = "BINARY(16)")
@@ -26,23 +24,19 @@ public class EvaluationScoreEntity {
     private UUID evaluationId; // 평가코드
 
     @Column(nullable = false)
-    private Integer comprehension; // 이해력
+    private Integer scoreComprehension = 0; // 이해력
 
     @Column(nullable = false)
-    private Integer accuracy; // 정확도
+    private Integer scoreAccuracy = 0; // 정확도S
 
     @Column(nullable = false)
-    private Integer publicManner; // 공적 매너
+    private Integer scoreEtiquette = 0; // 공적 매너
 
     @Column(nullable = false)
-    private Integer expression; // 표현력
+    private Integer scoreExpression = 0; // 표현력
 
     @Column(nullable = false)
-    private Integer clarity; // 명확도
-
-    @CreatedDate
-    @Column(updatable = false)
-    private LocalDateTime createdAt; // 생성일
+    private Integer scoreClarity = 0; // 명확도
 
     // 시뮬레이션 시도 엔티티와의 연관 관계 (N:1)
     @OneToOne(fetch = FetchType.LAZY)

@@ -14,10 +14,10 @@ import java.util.UUID;
 @Builder
 public class EvaluationScoreDto { // 평가 점수를 담을 DTO
     private UUID evaluationId;
-    private Integer comprehension;
-    private Integer accuracy;
-    private Integer publicManner;
-    private Integer expression;
-    private Integer clarity;
+    private Integer scoreComprehension;
+    private Integer scoreAccuracy;
+    private Integer scoreEtiquette;
+    private Integer scoreExpression;
+    private Integer scoreClarity;
     private LocalDateTime createdAt;
 }

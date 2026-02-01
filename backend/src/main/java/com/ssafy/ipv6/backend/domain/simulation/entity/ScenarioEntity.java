@@ -1,16 +1,14 @@
 package com.ssafy.ipv6.backend.domain.simulation.entity;
 
+import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.enums.ScenarioCategory;
 import com.ssafy.ipv6.backend.domain.simulation.entity.enums.ScenarioChannel;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,7 +17,7 @@ import java.util.UUID;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EntityListeners(AuditingEntityListener.class)
-public class ScenarioEntity {
+public class ScenarioEntity extends BaseEntity {
 
     @Id
     @Column(columnDefinition = "BINARY(16)")
@@ -39,19 +37,6 @@ public class ScenarioEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ScenarioChannel channel;  //  ENUM (MAIL / MESSENGER)
-
-    @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(nullable = false, columnDefinition = "BINARY(16)")
-    private UUID createdBy;
-
-    @LastModifiedDate
-    private LocalDateTime updatedAt;
-
-    @Column(columnDefinition = "BINARY(16)")
-    private UUID updatedBy;
 
     @OneToMany(mappedBy = "scenario", fetch = FetchType.LAZY)
     private List<ScenarioRequirementEntity> requirements;

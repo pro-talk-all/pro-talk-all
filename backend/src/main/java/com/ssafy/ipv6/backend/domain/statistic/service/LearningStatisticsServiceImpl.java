@@ -43,12 +43,18 @@ public class LearningStatisticsServiceImpl implements LearningStatisticsService{
         LearningStatisticsEntity statistics = learningStatisticsRepository.findByUserId(userId)
             .orElseGet(() -> {
                 LearningStatisticsEntity newStatistics = LearningStatisticsEntity.builder()
+                    .scoreComprehension(0)
+                    .scoreClarity(0)
+                    .scoreEtiquette(0)
+                    .scoreExpression(0)
+                    .scoreAccuracy(0)
+                    .totalSimulCount(0)
+                    .totalVocabCount(0)
                     .userId(userId)
                     .build();
 
                 return learningStatisticsRepository.save(newStatistics);
             });
-
 
         statistics.updateScores(
             response.getScoreComprehension(),
@@ -57,6 +63,7 @@ public class LearningStatisticsServiceImpl implements LearningStatisticsService{
             response.getScoreExpression(),
             response.getScoreClarity()
         );
+        statistics.incrementSimulCount();
     }
 
     /*

@@ -52,3 +52,5 @@ gms:
   api:
     key: ${GMS_API_KEY}
     url: ${GMS_API_URL}
+    feedback:
+      url: ${GMS_API_URL_FEEDBACK}

@@ -21,15 +21,15 @@ public interface ScenarioRepository extends JpaRepository<ScenarioEntity, UUID> 
     }
 
     // 조건에 맞는 시나리오 조회 (조건이 없을 수도 있음)
-    @Query("SELECT s AS scenario, MAX(a.score) AS score " +
-        "FROM ScenarioEntity s " +
-        "LEFT JOIN s.requirements r " +
-        "LEFT JOIN SimulationAttemptEntity a ON a.scenario.scenarioId = s.scenarioId AND a.user.userId = :userId " +
-        "WHERE (:#{#dto.category} IS NULL OR s.category = :#{#dto.category}) " +
-        "AND (:#{#dto.channel} IS NULL OR s.channel = :#{#dto.channel}) " +
-        "AND (:#{#dto.difficultyLevel} IS NULL OR r.difficultyLevel = :#{#dto.difficultyLevel}) " +
-        "GROUP BY s.scenarioId ")
+    @Query("SELECT s AS scenario, " +
+            "(SELECT MAX(a.score) FROM SimulationAttemptEntity a " +
+            " WHERE a.scenario = s AND a.user.userId = :userId) AS score " +
+            "FROM ScenarioEntity s " +
+            "WHERE (:#{#dto.category} IS NULL OR s.category = :#{#dto.category}) " +
+            "AND (:#{#dto.channel} IS NULL OR s.channel = :#{#dto.channel}) " +
+            "AND (:#{#dto.difficultyLevel} IS NULL OR EXISTS (" +
+            "    SELECT 1 FROM ScenarioRequirementEntity r " +
+            "    WHERE r.scenario = s AND r.difficultyLevel = :#{#dto.difficultyLevel}))")
     List<ScenarioProjection> searchScenarios(@Param("userId") UUID userId, @Param("dto") ScenarioRequestDto dto);
-
 
 }
