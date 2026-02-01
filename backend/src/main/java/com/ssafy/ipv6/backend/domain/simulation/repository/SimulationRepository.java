@@ -13,5 +13,5 @@ public interface SimulationRepository extends JpaRepository<SimulationAttemptEnt
     // userId 의 시뮬레이션 결과 조회 최신순 정렬
     // SimulationRepository.java
     @EntityGraph(attributePaths = {"scenario"}) // scenario를 Join하여 한 번에 조회
-    List<SimulationAttemptEntity> findByUser_UserIdOrderByStudiedAtDesc(UUID userId);
+    List<SimulationAttemptEntity> findByUser_UserIdOrderByCreatedAtDesc(UUID userId);
 }
