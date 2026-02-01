@@ -43,6 +43,7 @@ public enum ErrorCode {
     AI_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_NOT_FOUND", "요청하신 AI 모델이나 엔드포인트를 찾을 수 없습니다."),
     CERTIFICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "CERTIFICATION_NOT_FOUND", "해당 사용자의 OJT 인증서를 찾을 수 없습니다."),
     STATISTICS_NOT_FOUND(HttpStatus.NOT_FOUND, "STATISTICS_NOT_FOUND", "해당 사용자의 학습 통계를 찾을 수 없음."),
+    SUBSCRIPTION_NOT_FOUND(HttpStatus.NOT_FOUND, "SUBSCRIPTION_NOT_FOUND", "해당 사용자가 구독한 단어장을 찾을 수 없습니다."),
 
     // 409 Conflict
     USER_NOT_IN_COMPANY(HttpStatus.CONFLICT, "USER_NOT_IN_COMPANY", "해당 기업 소속 직원이 아닙니다"),
