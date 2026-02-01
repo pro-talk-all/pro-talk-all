@@ -21,4 +21,6 @@ public interface DeckService {
 
     //사용자가 구독한 단어장 목록 조회
     DeckSearchListResponseDto searchSubscribedDecks(UUID userId);
+
+    void unsubscribeDeck(UUID userId, UUID deckId);
 }

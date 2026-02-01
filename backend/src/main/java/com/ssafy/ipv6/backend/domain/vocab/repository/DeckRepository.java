@@ -76,6 +76,7 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
         LEFT JOIN CompanyEntity c ON d.ownerCompanyId = c.companyId
     WHERE uds.user.userId = :userId
+        AND uds.isActive = true
     GROUP BY d.deckId, d.deckTitle, d.deckType, d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt
     """)
     List<DeckSearchResponseDto> findSubscribedDecks(

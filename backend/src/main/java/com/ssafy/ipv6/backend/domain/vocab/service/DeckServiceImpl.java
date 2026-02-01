@@ -18,10 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -115,9 +112,9 @@ public class DeckServiceImpl implements DeckService {
             WordEntity word = wordRepository.getReferenceById(wordId);
 
             deckWordMaps.add(DeckWordMapEntity.builder()
-                    .deck(savedDeck)
-                    .word(word)
-                    .build()
+                .deck(savedDeck)
+                .word(word)
+                .build()
             );
         }
 
@@ -181,11 +178,23 @@ public class DeckServiceImpl implements DeckService {
         }
 
         //이미 구독 중인지 확인
-        if(userDeckSubscriptionRepository.existsByUser_UserIdAndDeck_DeckId(userId, deckId)) {
-            throw new CustomException(ErrorCode.DUPLICATE_SUBSCRIBE);
+        Optional<UserDeckSubscriptionEntity> optional =
+            userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(userId, deckId);
+
+        //이미 존재하는 경우
+        if(optional.isPresent()) {
+            UserDeckSubscriptionEntity subscription = optional.get();
+
+            if(subscription.isActive()) {
+                throw new CustomException(ErrorCode.DUPLICATE_SUBSCRIBE);
+            }
+
+            //재구독일 경우
+            subscription.activate();
+            return subscription.getSubscriptionId();
         }
 
-        //구독 관계 형성
+        //신규 구독 관계 형성
         UserEntity user = userRepository.getReferenceById(userId);
         UserDeckSubscriptionEntity subscription = userDeckSubscriptionRepository.save(
             UserDeckSubscriptionEntity.create(user, deck)
@@ -208,8 +217,53 @@ public class DeckServiceImpl implements DeckService {
         return subscription.getSubscriptionId();
     }
 
+    /**
+     * 구독한 단어장 목록 조회
+     * @param userId 사용자 정보
+     * @return 구독한 단어장 목록
+     */
+    @Transactional(readOnly = true)
     public DeckSearchListResponseDto searchSubscribedDecks(UUID userId) {
         List<DeckSearchResponseDto> decks = deckRepository.findSubscribedDecks(userId);
         return DeckSearchListResponseDto.from(decks);
+    }
+
+    @Transactional
+    public void unsubscribeDeck(UUID userId, UUID deckId) {
+        //단어장 존재 확인
+        DeckEntity deck = deckRepository.findById(deckId)
+            .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //구독 관계 확인
+        UserDeckSubscriptionEntity subscription =
+            userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(userId, deckId)
+                .orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
+
+        //PRIVATE 단어장인 경우 -> Hard Delete
+        if(deck.getDeckType() == DeckType.PRIVATE) {
+
+            //소유자 검증
+            if(!userId.equals(deck.getOwnerUserId())) {
+                throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+            }
+
+            //사용자 단어 카드 삭제
+            userWordCardRepository.deleteAllByUserDeckSubscription(subscription);
+
+            //구독 삭제
+            userDeckSubscriptionRepository.delete(subscription);
+
+            //단어맵 삭제
+            deckWordMapRepository.deleteAllByDeck_DeckId(deckId);
+
+            //단어장 삭제
+            deckRepository.delete(deck);
+
+            return;
+
+        }
+
+        //OFFICIAL / SHARED 단어장인 경우 -> Soft Delete
+        subscription.deactivate();
     }
 }

@@ -62,4 +62,10 @@ public class DeckController {
         DeckSearchListResponseDto decks = deckService.searchSubscribedDecks(userId);
         return ResponseDto.success(HttpStatus.OK, "내 단어장 목록 조회에 성공했습니다.", decks);
     }
+
+    @DeleteMapping("/my/decks/{deckId}")
+    public ResponseEntity<ResponseDto<Void>> unsubscribeDeck(@LoginUser UUID userId, @PathVariable UUID deckId) {
+        deckService.unsubscribeDeck(userId, deckId);
+        return ResponseDto.success(HttpStatus.OK, "단어장 구독 취소에 성공했습니다.", null);
+    }
 }
