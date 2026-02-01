@@ -227,4 +227,43 @@ public class DeckServiceImpl implements DeckService {
         List<DeckSearchResponseDto> decks = deckRepository.findSubscribedDecks(userId);
         return DeckSearchListResponseDto.from(decks);
     }
+
+    @Transactional
+    public void unsubscribeDeck(UUID userId, UUID deckId) {
+        //단어장 존재 확인
+        DeckEntity deck = deckRepository.findById(deckId)
+            .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //구독 관계 확인
+        UserDeckSubscriptionEntity subscription =
+            userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(userId, deckId)
+                .orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
+
+        //PRIVATE 단어장인 경우 -> Hard Delete
+        if(deck.getDeckType() == DeckType.PRIVATE) {
+
+            //소유자 검증
+            if(!userId.equals(deck.getOwnerUserId())) {
+                throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+            }
+
+            //사용자 단어 카드 삭제
+            userWordCardRepository.deleteAllByUserDeckSubscription(subscription);
+
+            //구독 삭제
+            userDeckSubscriptionRepository.delete(subscription);
+
+            //단어맵 삭제
+            deckWordMapRepository.deleteAllByDeck_DeckId(deckId);
+
+            //단어장 삭제
+            deckRepository.delete(deck);
+
+            return;
+
+        }
+
+        //OFFICIAL / SHARED 단어장인 경우 -> Soft Delete
+        subscription.deactivate();
+    }
 }
