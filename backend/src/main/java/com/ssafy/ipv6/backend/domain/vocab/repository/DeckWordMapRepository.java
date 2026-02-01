@@ -10,4 +10,7 @@ public interface DeckWordMapRepository extends JpaRepository<DeckWordMapEntity, 
 
     //나의 단어장에 추가 시 원본 단어장의 단어들 조회 & 복사용
     List<DeckWordMapEntity> findAllByDeck_DeckId(UUID deckId);
+
+    //PRIVATE 단어장 구독취소로 인한 삭제
+    void deleteAllByDeck_DeckId(UUID deckId);
 }

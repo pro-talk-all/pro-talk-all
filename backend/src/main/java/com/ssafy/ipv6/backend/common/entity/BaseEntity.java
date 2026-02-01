@@ -23,7 +23,7 @@ public abstract class BaseEntity {
     private UUID createdBy;
 
     @CreatedDate
-    @Column(name = "created_date", updatable = false)
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedBy
@@ -31,6 +31,6 @@ public abstract class BaseEntity {
     private UUID lastModifiedBy;
 
     @LastModifiedDate
-    @Column(name = "last_modified_date", columnDefinition = "TIMESTAMP")
+    @Column(name = "last_modified_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime lastModifiedAt;
 }

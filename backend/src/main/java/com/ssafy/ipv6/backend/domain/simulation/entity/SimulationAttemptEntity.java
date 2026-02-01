@@ -2,6 +2,7 @@
 package com.ssafy.ipv6.backend.domain.simulation.entity;
 
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-@Builder
+@Builder(toBuilder = true)
 public class SimulationAttemptEntity {
 
     @Id
@@ -26,7 +27,7 @@ public class SimulationAttemptEntity {
     private UUID simulAttemptId;
 
     @Column(columnDefinition = "TEXT")
-    private String simulQuestion; // AI를 통해 물어본 질문
+    private String simulQuestion; // AI를 통해 나온 질문
 
     @Column(length = 255)
     private String userSubject; // 제목(메일전용)
@@ -47,15 +48,17 @@ public class SimulationAttemptEntity {
     private String inputContent; // 본문 내용
 
     @CreatedDate
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime studiedAt; // 생성일
+    @Column(updatable = false)
+    private LocalDateTime createdAt; // 학습일, 생성일
 
     private Integer studyDuration; // 학습시간 (Timer 자료형 -> Integer 매핑)
 
-    @Column(columnDefinition = "JSON")
-    private String aiTotalContent; // AI 총평 (JSON 타입)
+    @Builder.Default
+    @Column(columnDefinition = "TEXT")
+    private String aiTotalContent = ""; // AI 총평 , 피드백 전체
 
-    private Integer score; // 점수 (TINYINT -> Integer)
+    @Builder.Default
+    private Integer score = 0; // 점수 (TINYINT -> Integer)
 
     // ------ 외래키 설정
     @ManyToOne
@@ -69,6 +72,28 @@ public class SimulationAttemptEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "company_id")
     private CompanyEntity company;
+
+    public static SimulationAttemptEntity of(SimulationRequestDto dto, UserEntity user, ScenarioEntity scenario) {
+        return SimulationAttemptEntity.builder()
+            .simulQuestion(dto.getSimulQuestion())
+            .userSubject(dto.getUserSubject())
+            .userCc(dto.getUserCc() != null ? String.join(", ", dto.getUserCc()) : null) // List -> String
+            .userBcc(dto.getUserBcc() != null ? String.join(", ", dto.getUserBcc()) : null)
+            .recipientRole(dto.getRecipientRole())
+            .attachmentTitle(dto.getAttachmentTitle())
+            .inputContent(dto.getInputContent())
+            .user(user)
+            .scenario(scenario)
+            .studyDuration(dto.getStudyDuration())
+            .scenario(scenario)
+            .company(user.getCompany())
+            .build();
+    }
+
+    public void updateAiFeedback(Integer score, String aiTotalContent) {
+        this.score = score;
+        this.aiTotalContent = aiTotalContent;
+    }
 }
 
 

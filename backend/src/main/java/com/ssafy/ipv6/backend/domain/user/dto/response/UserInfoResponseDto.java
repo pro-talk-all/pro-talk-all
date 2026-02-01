@@ -19,16 +19,18 @@ public class UserInfoResponseDto {
     private float mannerTemp;
     private CompanyDto company;
     private RankDto rank;
+    private String role;
 
     public static UserInfoResponseDto from(UserEntity user) {
         return UserInfoResponseDto.builder()
-            .userId(user.getUserId())
-            .name(user.getName())
-            .phoneNumber(user.getPhoneNumber())
-            .birth(user.getBirth())
-            .mannerTemp(user.getMannerTemp())
-            .company(CompanyDto.from(user.getCompany()))
-            .rank(RankDto.from(user.getRank()))
-            .build();
+                .userId(user.getUserId())
+                .name(user.getName())
+                .phoneNumber(user.getPhoneNumber())
+                .birth(user.getBirth())
+                .mannerTemp(user.getMannerTemp())
+                .company(CompanyDto.from(user.getCompany()))
+                .rank(RankDto.from(user.getRank()))
+                .role(user.getRole().name())
+                .build();
     }
 }

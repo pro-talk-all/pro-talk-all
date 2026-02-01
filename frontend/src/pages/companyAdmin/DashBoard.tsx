@@ -1,8 +1,140 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { EmployeeDetailModal } from './EmployeeDetailModal';
+import { StatCard } from './dashboard/StatCard';
+import { EmployeeRow } from './dashboard/EmployeeRow';
+import { useDashboard } from './dashboard/useDashboard';
 
-export function DashBoard (){
+export function DashBoard() {
+  const {
+    employees,
+    paginatedEmployees,
+    totalPages,
+    currentPage,
+    setCurrentPage,
+    isLoading,
+    error,
+    isModalOpen,
+    setIsModalOpen,
+    selectedEmployee,
+    handleEmployeeClick
+  } = useDashboard();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-red-600">{error}</div>
+      </div>
+    );
+  }
 
   return (
-    <h1>대시보드</h1>
-  );
+    <>
+      <div className="w-full max-w-7xl mx-auto p-6 md:p-8">
+        {/* 페이지 헤더 */}
+        <header className="mb-8">
+          <h1 className="text-xl font-bold text-text-light">대시보드</h1>
+        </header>
 
+        {/* 통계 카드 그리드 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+          <StatCard title="기업 통합 매너온도" value="0.0" unit="℃" />
+          <StatCard title="통합 수료율" value="0" unit="%" />
+          <StatCard title="총 시도 횟수" value="0" />
+          <StatCard title="참여율" value="0" unit="%" />
+        </div>
+
+        {/* 직원 대시보드 테이블 */}
+        <section>
+          <div className="mb-6">
+            <h2 className="text-lg font-bold text-text-light">
+              대시보드 ({employees.length}명)
+            </h2>
+          </div>
+
+          {/* 테이블 헤더 (데스크탑만) */}
+          <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <div className="col-span-2">사원번호</div>
+            <div className="col-span-2">이름</div>
+            <div className="col-span-3">학습진도</div>
+            <div className="col-span-1 text-center">이해력</div>
+            <div className="col-span-1 text-center">정확도</div>
+            <div className="col-span-1 text-center">공적 매너</div>
+            <div className="col-span-1 text-center">표현력</div>
+            <div className="col-span-1 text-center">명확도</div>
+          </div>
+
+          {/* 직원 목록 */}
+          <div className="space-y-3">
+            {paginatedEmployees.length > 0 ? (
+              paginatedEmployees.map((employee) => (
+                <EmployeeRow
+                  key={employee.id}
+                  employee={employee}
+                  onClick={() => handleEmployeeClick(employee)}
+                />
+              ))
+            ) : (
+              <div className="text-center text-gray-500 py-8">
+                등록된 직원이 없습니다.
+              </div>
+            )}
+          </div>
+
+          {/* 페이지네이션 */}
+          {totalPages > 1 && (
+            <div className="mt-8 flex justify-center items-center space-x-2 text-sm text-gray-500">
+              {/* 이전 페이지 버튼 */}
+              <button
+                className="p-1 hover:bg-gray-200 rounded-full transition-colors disabled:opacity-50"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              {/* 페이지 번호들 */}
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <span
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`cursor-pointer text-xs px-2 py-1 rounded transition-colors ${page === currentPage
+                    ? 'font-bold text-text-light bg-gray-100'
+                    : 'hover:bg-gray-100'
+                    }`}
+                >
+                  {page}
+                </span>
+              ))}
+
+              {/* 다음 페이지 버튼 */}
+              <button
+                className="p-1 hover:bg-gray-200 rounded-full transition-colors disabled:opacity-50"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* 직원 상세 모달 */}
+      {selectedEmployee && (
+        <EmployeeDetailModal
+          employee={selectedEmployee}
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+        />
+      )}
+    </>
+  );
 }

@@ -18,10 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -43,12 +40,14 @@ public class DeckServiceImpl implements DeckService {
     @Transactional
     public DeckCreateResponseDto createDeck(LoginUserDto loginUser, DeckCreateRequestDto request) {
         DeckType deckType;
+        UUID ownerUserId = null;
         UUID ownerCompanyId = null;
         UserRole userRole = loginUser.getRole();
-
+        Integer deckReqStudyCount = request.getDeckReqStudyCount();
 
         if (userRole == UserRole.SERVICEADMIN) { //서비스 관리자일 경우
             deckType = DeckType.OFFICIAL;
+            deckReqStudyCount = null;
 
         } else if (userRole == UserRole.COMPANYADMIN) { //기업 관리자일 경우
             deckType = DeckType.SHARED;
@@ -62,13 +61,13 @@ public class DeckServiceImpl implements DeckService {
                 throw new CustomException(ErrorCode.COMPANY_NOT_FOUND);
             }
 
-        } else { //개인 사용자일 경우
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
+        } else if(userRole == UserRole.USER){ //개인 사용자일 경우
+            deckType = DeckType.PRIVATE;
+            ownerUserId = loginUser.getUserId();
+            deckReqStudyCount = null;
 
-        /* 개인 사용자 보호용 */
-        if(userRole != UserRole.COMPANYADMIN && request.getDeckReqStudyCount() != null) {
-            throw new CustomException(ErrorCode.INVALID_INPUT);
+        } else {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
         }
 
         //wordId 검증
@@ -98,9 +97,9 @@ public class DeckServiceImpl implements DeckService {
         DeckEntity deck = DeckEntity.builder()
             .deckTitle(request.getDeckTitle())
             .deckType(deckType)
-            .deckReqStudyCount(request.getDeckReqStudyCount())
+            .deckReqStudyCount(deckReqStudyCount)
             .wordsCount(wordsCount)
-            .ownerUserId(loginUser.getUserId())
+            .ownerUserId(ownerUserId)
             .ownerCompanyId(ownerCompanyId)
             .build();
 
@@ -113,9 +112,9 @@ public class DeckServiceImpl implements DeckService {
             WordEntity word = wordRepository.getReferenceById(wordId);
 
             deckWordMaps.add(DeckWordMapEntity.builder()
-                    .deck(savedDeck)
-                    .word(word)
-                    .build()
+                .deck(savedDeck)
+                .word(word)
+                .build()
             );
         }
 
@@ -130,16 +129,19 @@ public class DeckServiceImpl implements DeckService {
         );
     }
 
+    /**
+     * 사용자가 접근 가능한 단어장 리스트 조회
+     * @param loginUser  사용자 정보
+     * @return 접근 가능한 단어장 리스트
+     */
     @Transactional(readOnly = true)
-    public DeckSearchListResponseDto searchMyDecks(LoginUserDto loginUser) {
-
+    public DeckSearchListResponseDto searchAccessibleDecks(LoginUserDto loginUser) {
         List<DeckSearchResponseDto> decks;
 
         //일반 사용자
         if(loginUser.getCompanyId() == null) {
-            decks = deckRepository.findOfficialDecksForGeneralUser(
-                loginUser.getUserId(),
-                DeckType.OFFICIAL
+            decks = deckRepository.findAccessibleDecksForGeneralUser(
+                loginUser.getUserId()
             );
 
         } else {
@@ -153,6 +155,12 @@ public class DeckServiceImpl implements DeckService {
         return DeckSearchListResponseDto.from(decks);
     }
 
+    /**
+     * 단어장 구독
+     * @param userId 사용자 정보
+     * @param request 구독할 단어장 UUID를 담은 request
+     * @return 구독한 단어장 UUID
+     */
     @Transactional
     public UUID subscribeDeck(UUID userId, MyDeckCreateRequestDto request) {
 
@@ -162,12 +170,31 @@ public class DeckServiceImpl implements DeckService {
         DeckEntity deck = deckRepository.findById(deckId)
             .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
 
-        //이미 구독 중인지 확인
-        if(userDeckSubscriptionRepository.existsByUser_UserIdAndDeck_DeckId(userId, deckId)) {
-            throw new CustomException(ErrorCode.DUPLICATE_SUBSCRIBE);
+        //PRIVATE 단어장인지 확인
+        if(deck.getDeckType() == DeckType.PRIVATE) {
+            if(deck.getOwnerUserId() == null || !deck.getOwnerUserId().equals(userId)) {
+                throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+            }
         }
 
-        //구독 관계 형성
+        //이미 구독 중인지 확인
+        Optional<UserDeckSubscriptionEntity> optional =
+            userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(userId, deckId);
+
+        //이미 존재하는 경우
+        if(optional.isPresent()) {
+            UserDeckSubscriptionEntity subscription = optional.get();
+
+            if(subscription.isActive()) {
+                throw new CustomException(ErrorCode.DUPLICATE_SUBSCRIBE);
+            }
+
+            //재구독일 경우
+            subscription.activate();
+            return subscription.getSubscriptionId();
+        }
+
+        //신규 구독 관계 형성
         UserEntity user = userRepository.getReferenceById(userId);
         UserDeckSubscriptionEntity subscription = userDeckSubscriptionRepository.save(
             UserDeckSubscriptionEntity.create(user, deck)
@@ -188,5 +215,55 @@ public class DeckServiceImpl implements DeckService {
         userWordCardRepository.saveAll(userWordCards);
 
         return subscription.getSubscriptionId();
+    }
+
+    /**
+     * 구독한 단어장 목록 조회
+     * @param userId 사용자 정보
+     * @return 구독한 단어장 목록
+     */
+    @Transactional(readOnly = true)
+    public DeckSearchListResponseDto searchSubscribedDecks(UUID userId) {
+        List<DeckSearchResponseDto> decks = deckRepository.findSubscribedDecks(userId);
+        return DeckSearchListResponseDto.from(decks);
+    }
+
+    @Transactional
+    public void unsubscribeDeck(UUID userId, UUID deckId) {
+        //단어장 존재 확인
+        DeckEntity deck = deckRepository.findById(deckId)
+            .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //구독 관계 확인
+        UserDeckSubscriptionEntity subscription =
+            userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(userId, deckId)
+                .orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
+
+        //PRIVATE 단어장인 경우 -> Hard Delete
+        if(deck.getDeckType() == DeckType.PRIVATE) {
+
+            //소유자 검증
+            if(!userId.equals(deck.getOwnerUserId())) {
+                throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+            }
+
+            //사용자 단어 카드 삭제
+            userWordCardRepository.deleteAllByUserDeckSubscription(subscription);
+
+            //구독 삭제
+            userDeckSubscriptionRepository.delete(subscription);
+
+            //단어맵 삭제
+            deckWordMapRepository.deleteAllByDeck_DeckId(deckId);
+
+            //단어장 삭제
+            deckRepository.delete(deck);
+
+            return;
+
+        }
+
+        //OFFICIAL / SHARED 단어장인 경우 -> Soft Delete
+        subscription.deactivate();
     }
 }

@@ -15,7 +15,7 @@ import java.util.List;
 
 @RestController
 @Tag(name = "Word", description = "단어 API")
-@RequestMapping("/api/v1/vocab")
+@RequestMapping("/vocab")
 @RequiredArgsConstructor
 public class WordController {
 
@@ -24,8 +24,7 @@ public class WordController {
     @Operation(summary = "단어 조회", description = "단어장 생성 전 모든 단어를 조회하거나 단어 검색 결과를 조회합니다.")
     @GetMapping("/words")
     public ResponseEntity<ResponseDto<WordSearchListResponseDto>> search(
-        @RequestParam(required = false) String keyword
-    ) {
+            @RequestParam(required = false) String keyword) {
         List<WordSearchResponseDto> words = wordService.search(keyword);
 
         return ResponseDto.success(HttpStatus.OK, "단어 조회에 성공했습니다.", WordSearchListResponseDto.from(words));
