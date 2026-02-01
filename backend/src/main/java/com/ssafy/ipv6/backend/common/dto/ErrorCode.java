@@ -36,6 +36,7 @@ public enum ErrorCode {
     DECK_NOT_FOUND(HttpStatus.NOT_FOUND, "DECK_NOT_FOUND", "단어장을 찾을 수 없음"),
     WORD_NOT_FOUND(HttpStatus.NOT_FOUND, "WORD_NOT_FOUND", "단어를 찾을 수 없음"),
     SCENARIO_NOT_FOUND(HttpStatus.NOT_FOUND, "SCENARIO_NOT_FOUND", "시나리오를 찾을 수 없음"),
+    REQUIREMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "REQUIREMENT_NOT_FOUND", "시나리오 필수조건을 찾을 수 없음"),
     COMPANY_POLICY_NOT_FOUND(HttpStatus.NOT_FOUND, "COMPANY_POLICY_NOT_FOUND", "해당 버전의 기업 OJT 정책을 찾을 수 없음"),
     OJT_PROGRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "OJT_PROGRESS_NOT_FOUND", "OJT 진행 상황을 찾을 수 없음"),
     RANK_NOT_FOUND(HttpStatus.NOT_FOUND, "RANK_NOT_FOUND", "기업 직급 정보를 찾을 수 없음"),
