@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { YearlyCalendar } from "@/components/ui/yearly-calendar";
-import { DatePickerPopup } from "@/components/ui/date-picker-popup";
-import { TooltipInfo } from "@/components/ui/tooltip-info";
-import { WaveTemperature } from "@/components/ui/wave-temperature";
+import { YearlyCalendar } from "@/shared/ui/yearly-calendar";
+import { DatePickerPopup } from "@/shared/ui/date-picker-popup";
+import { TooltipInfo } from "@/shared/ui/tooltip-info";
+import { WaveTemperature } from "@/shared/ui/wave-temperature";
 import { ChevronDown, Calendar as CalendarIcon, Info } from 'lucide-react';
+import { learningStatisticsApi, type LearningStatisticsResponseDto } from '@/features/learningRecord/api/learningStatisticsApi';
+import { useAuthStore } from '@/features/auth/model/useAuthStore';
 
 // ============================================
 // 타입 정의
@@ -24,7 +26,7 @@ interface PentagonChartProps {
     labels: string[];
 }
 
-export default function PentagonChart({ data, labels }: PentagonChartProps) {
+function PentagonChart({ data, labels }: PentagonChartProps) {
     const centerX = 150;
     const centerY = 150;
     const maxRadius = 100;
@@ -74,6 +76,16 @@ export default function PentagonChart({ data, labels }: PentagonChartProps) {
                 strokeWidth="1"
                 strokeDasharray="4,4"
             />
+        );
+    }
+
+    // 데이터가 없으면 빈 차트 반환
+    if (!data || data.length === 0 || !labels || labels.length === 0) {
+        return (
+            <svg viewBox="0 0 300 300" className="w-full h-full max-h-[300px] mx-auto">
+                {gridLines}
+                {axisLines}
+            </svg>
         );
     }
 
@@ -172,10 +184,15 @@ const CircularProgress: React.FC<CircularProgressProps> = ({ score, size = 52 })
 // ============================================
 
 export const LearningRecordPage: React.FC = () => {
-    //const [_selectedDate, _setSelectedDate] = useState<Date | undefined>(new Date());
+    const { userInfo } = useAuthStore();
     const [analysisDate, setAnalysisDate] = useState<Date | undefined>(new Date());
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
     const datePickerRef = useRef<HTMLDivElement>(null);
+
+    // API 데이터 상태
+    const [statistics, setStatistics] = useState<LearningStatisticsResponseDto | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     // 외부 클릭 시 DatePicker 닫기
     useEffect(() => {
@@ -188,30 +205,56 @@ export const LearningRecordPage: React.FC = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    // 학습 통계 데이터 가져오기
+    useEffect(() => {
+        const fetchStatistics = async () => {
+            if (!userInfo?.userId) {
+                setError('사용자 정보를 찾을 수 없습니다.');
+                setIsLoading(false);
+                return;
+            }
+
+            try {
+                setIsLoading(true);
+                const data = await learningStatisticsApi.getLearningStatistics(userInfo.userId);
+                setStatistics(data);
+            } catch (err) {
+                console.error('Failed to fetch learning statistics:', err);
+                setError('학습 기록을 불러오는데 실패했습니다.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchStatistics();
+    }, [userInfo?.userId]);
+
     // 매너온도 툴팁 상태
     const [isMannerTooltipOpen, setIsMannerTooltipOpen] = useState(false);
     const mannerTooltipRef = useRef<HTMLDivElement>(null);
 
-    // 더미 데이터
-    const streakDays = 7;
-    const temperature = 41;
-    const learnedWords = 11;
-    const completedSimulations = 3;
+    // 통계 데이터 (API 데이터 또는 기본값)
+    const streakDays = 7; // TODO: 백엔드에서 제공하면 업데이트
+    const temperature = statistics
+        ? Math.round((statistics.scoreComprehension + statistics.scoreAccuracy + statistics.scoreEtiquette + statistics.scoreExpression + statistics.scoreClarity) / 5)
+        : 0;
+    const learnedWords = statistics?.totalVocabCount || 0;
+    const completedSimulations = statistics?.totalSimulCount || 0;
 
-    // 스킬 데이터
-    const skills: SkillData[] = [
-        { name: '이해력', score: 92, description: '말이나 글의 내용을 제대로 이해하고 맥락까지 파악하는 능력이에요.' },
-        { name: '정확도', score: 92, description: '문법적 오류없이, 상황에 맞는 적절한 어휘를 선택하는 능력이에요.' },
-        { name: '공적 매너', score: 92, description: '공식적인 상황에 어울리는 말투와 표현을 사용하고, 상대방에게 불편함을 주지 않는 언어적 태도에요.' },
-        { name: '표현력', score: 92, description: '유사한 의미를 여러 어휘와 문장 구조로 풍부하게 표현하는 능력이에요.' },
-        { name: '명확도', score: 92, description: '듣거나 읽는 사람이 추가 설명 없이도 쉽게 이해하도록 전달하는 능력이에요.' },
-    ];
+    // 스킬 데이터 (API 데이터 기반)
+    const skills: SkillData[] = statistics ? [
+        { name: '이해력', score: statistics.scoreComprehension, description: '말이나 글의 내용을 제대로 이해하고 맥락까지 파악하는 능력이에요.' },
+        { name: '정확도', score: statistics.scoreAccuracy, description: '문법적 오류없이, 상황에 맞는 적절한 어휘를 선택하는 능력이에요.' },
+        { name: '공적 매너', score: statistics.scoreEtiquette, description: '공식적인 상황에 어울리는 말투와 표현을 사용하고, 상대방에게 불편함을 주지 않는 언어적 태도에요.' },
+        { name: '표현력', score: statistics.scoreExpression, description: '유사한 의미를 여러 어휘와 문장 구조로 풍부하게 표현하는 능력이에요.' },
+        { name: '명확도', score: statistics.scoreClarity, description: '듣거나 읽는 사람이 추가 설명 없이도 쉽게 이해하도록 전달하는 능력이에요.' },
+    ] : [];
 
     // 레이더 차트용 데이터
     const chartData = skills.map(s => s.score);
     const chartLabels = skills.map(s => s.name);
 
-    // 학습한 날짜들 (더미 데이터)
+    // 학습한 날짜들 (더미 데이터 - TODO: 백엔드에서 제공하면 업데이트)
     const studiedDates = [
         new Date(2026, 0, 16),
         new Date(2026, 0, 17),
@@ -219,6 +262,22 @@ export const LearningRecordPage: React.FC = () => {
         new Date(2026, 0, 19),
         new Date(2026, 0, 20),
     ];
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <div className="text-gray-600">학습 기록을 불러오는 중...</div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <div className="text-red-600">{error}</div>
+            </div>
+        );
+    }
 
     return (
         <div className="bg-background-light w-full h-full p-6 flex flex-col gap-4 overflow-y-auto font-sans rounded-[10px]">
@@ -351,3 +410,5 @@ export const LearningRecordPage: React.FC = () => {
         </div>
     );
 };
+
+export default LearningRecordPage;

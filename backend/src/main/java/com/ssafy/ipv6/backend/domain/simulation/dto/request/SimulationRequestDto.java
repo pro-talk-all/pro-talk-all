@@ -33,7 +33,6 @@ public class SimulationRequestDto {
 
     private String attachmentTitle;
 
-    @NotBlank(message = "시나리오 상세 내용은 필수입니다.")
     private String simulQuestion;
 
     @NotBlank(message = "본문 내용은 필수입니다.")
@@ -41,4 +40,6 @@ public class SimulationRequestDto {
     private String inputContent;
 
     private LocalDateTime studiedAt;
+
+    private int studyDuration; // 학습시간
 }

@@ -13,10 +13,10 @@ public class CookieUtil {
     public static ResponseCookie createRefreshTokenCookie(String refreshToken, long maxAgeMillis) {
         return ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, refreshToken)
                 .httpOnly(true)
-                .secure(true)
-                .path("/api/auth")
+                .secure(false) // 추후 반드시 변경해야함(secure option은 https에서만 true로 설정 가능)
+                .path("/")
                 .maxAge(maxAgeMillis / 1000)
-                .sameSite("Strict")
+                .sameSite("Lax")
                 .build();
     }
 
@@ -24,10 +24,10 @@ public class CookieUtil {
     public static ResponseCookie deleteRefreshTokenCookie() {
         return ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
                 .httpOnly(true)
-                .secure(true)
-                .path("/api/auth")
+                .secure(false)
+                .path("/")
                 .maxAge(0)
-                .sameSite("Strict")
+                .sameSite("Lax")
                 .build();
     }
 

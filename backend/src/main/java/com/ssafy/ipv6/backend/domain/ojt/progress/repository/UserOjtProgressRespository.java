@@ -11,6 +11,8 @@ import java.util.UUID;
 @Repository
 public interface UserOjtProgressRespository extends JpaRepository<UserOjtProgressEntity, UUID> {
 
-    List<UserOjtProgressEntity> findAllByCompanyId(UUID companyId);
+    Optional<List<UserOjtProgressEntity>> findAllByCompanyId(UUID companyId);
     Optional<UserOjtProgressEntity> findByUserId(UUID userId);
+
+    Optional<List<UserOjtProgressEntity>> findAllByUserId(UUID userId);
 }

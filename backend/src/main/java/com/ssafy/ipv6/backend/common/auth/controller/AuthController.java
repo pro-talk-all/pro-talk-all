@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Auth", description = "인증 API")
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController {
 
@@ -34,9 +34,8 @@ public class AuthController {
     @Operation(summary = "로그인", description = "이메일과 비밀번호로 로그인합니다.")
     @PostMapping("/login")
     public ResponseEntity<?> login(
-        @Valid @RequestBody LoginRequestDto request,
-        HttpServletRequest httpRequest
-    ) {
+            @Valid @RequestBody LoginRequestDto request,
+            HttpServletRequest httpRequest) {
         String ipAddress = getClientIp(httpRequest);
         String userAgent = httpRequest.getHeader("User-Agent");
 
@@ -48,8 +47,7 @@ public class AuthController {
 
         ResponseCookie cookie = CookieUtil.createRefreshTokenCookie(
                 result.getRefreshToken(),
-                jwtProvider.getRefreshExpiration()
-        );
+                jwtProvider.getRefreshExpiration());
 
         TokenResponseDto tokenResponse = new TokenResponseDto(result.getAccessToken(), result.getRole());
         return ResponseEntity.ok()
@@ -64,8 +62,7 @@ public class AuthController {
     @Operation(summary = "회원가입", description = "이메일과 비밀번호로 회원가입합니다.")
     @PostMapping("/signup")
     public ResponseEntity<ResponseDto<Void>> signUp(
-        @Valid @RequestBody SignUpRequestDto request
-    ) {
+            @Valid @RequestBody SignUpRequestDto request) {
         authService.signUp(request);
         return ResponseDto.success(HttpStatus.CREATED, "회원가입이 성공적으로 처리되었습니다.", null);
     }
@@ -80,8 +77,7 @@ public class AuthController {
 
             ResponseCookie cookie = CookieUtil.createRefreshTokenCookie(
                     result.getRefreshToken(),
-                    jwtProvider.getRefreshExpiration()
-            );
+                    jwtProvider.getRefreshExpiration());
 
             TokenResponseDto tokenResponse = new TokenResponseDto(result.getAccessToken(), result.getRole());
             return ResponseEntity.ok()
@@ -114,7 +110,7 @@ public class AuthController {
     }
 
     private String getClientIp(HttpServletRequest request) {
-        String[] headers = {"X-Forwarded-For", "Proxy-Client-IP", "WL-Proxy-Client-IP"};
+        String[] headers = { "X-Forwarded-For", "Proxy-Client-IP", "WL-Proxy-Client-IP" };
 
         for (String header : headers) {
             String ip = request.getHeader(header);

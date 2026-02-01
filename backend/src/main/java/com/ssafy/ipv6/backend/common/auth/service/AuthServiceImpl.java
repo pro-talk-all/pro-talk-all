@@ -13,6 +13,8 @@ import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.mail.service.MailService;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
+import com.ssafy.ipv6.backend.domain.statistic.entity.LearningStatisticsEntity;
+import com.ssafy.ipv6.backend.domain.statistic.repository.LearningStatisticsRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
@@ -36,6 +38,7 @@ public class AuthServiceImpl implements AuthService {
     private final CompanyRepository companyRepository;
     private final LoginLogService loginLogService;
     private final RankRepository rankRepository;
+    private final LearningStatisticsRepository learningStatisticsRepository;
 
     @Override
     public LoginResponseDto login(LoginRequestDto request, String ipAddress, String userAgent) {
@@ -74,7 +77,7 @@ public class AuthServiceImpl implements AuthService {
         // 1. 이메일 인증 완료 여부 확인
         // 테스트목적으로 주석처리
         // if (!mailService.isVerified(request.getEmail())) {
-        //     throw new CustomException(ErrorCode.INVALID_EMAIL);
+        // throw new CustomException(ErrorCode.INVALID_EMAIL);
         // }
 
         // 2. 이메일 중복 확인
@@ -88,17 +91,24 @@ public class AuthServiceImpl implements AuthService {
         UserEntity user;
         if (request.getCompanyName() != null) {
             CompanyEntity company = companyRepository.findByCompanyName(request.getCompanyName())
-                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+                    .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
-            RankEntity rank = rankRepository.findByCompany_CompanyNameAndRankName(request.getCompanyName(), request.getRankName())
-                .orElseThrow(() -> new CustomException(ErrorCode.RANK_NOT_FOUND));
+            RankEntity rank = rankRepository
+                    .findByCompany_CompanyNameAndRankName(request.getCompanyName(), request.getRankName())
+                    .orElseThrow(() -> new CustomException(ErrorCode.RANK_NOT_FOUND));
 
             user = UserEntity.fromCompanyUser(request, encodedPassword, company, rank);
         } else {
             user = UserEntity.fromGeneralUser(request, encodedPassword);
         }
 
-        userRepository.save(user);
+        UserEntity userEntity = userRepository.save(user);
+
+        LearningStatisticsEntity newStatistics = LearningStatisticsEntity.builder()
+                .userId(userEntity.getUserId())
+                .build();
+
+        learningStatisticsRepository.save(newStatistics);
     }
 
     @Override
@@ -117,7 +127,7 @@ public class AuthServiceImpl implements AuthService {
 
         // 3. 사용자 조회
         UserEntity user = userRepository.findByUserId(UUID.fromString(userId))
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         // 4. 새로운 토큰 발급
         String newAccessToken = jwtProvider.createAccessToken(userId);
@@ -141,9 +151,8 @@ public class AuthServiceImpl implements AuthService {
     public void validateCompanyAdmin(LoginUserDto loginUser, UUID companyId) {
 
         if (loginUser.getRole() != UserRole.COMPANYADMIN ||
-            loginUser.getCompanyId() == null ||
-            !companyId.equals(loginUser.getCompanyId())
-        ) {
+                loginUser.getCompanyId() == null ||
+                !companyId.equals(loginUser.getCompanyId())) {
             throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
         }
 
