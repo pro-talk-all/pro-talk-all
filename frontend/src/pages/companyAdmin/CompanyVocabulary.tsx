@@ -2,16 +2,16 @@
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useNavigate } from "react-router-dom";
 
-import {useMemo, useState} from "react";
-import {VocabularyDetailModal} from "@features/vocabulary/components/VocabularyDetailModal.tsx";
-import {VocabularyListCard} from "@features/vocabulary/components/VocabularyListCard.tsx";
-import { CreateButton } from "@components/ui/create-button";
+import { useMemo, useState } from "react";
+import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
+import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
+import { CreateButton } from "@/shared/ui/create-button";
 import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyEditModal";
 
 // 목업 데이터
 const MOCK_DATA: Vocabulary[] = [
   { id: '1', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
-  { id: '2', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true},
+  { id: '2', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true },
   { id: '3', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: true },
   { id: '4', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
   { id: '5', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true },
@@ -25,7 +25,7 @@ const MOCK_DATA: Vocabulary[] = [
 
 ];
 
-export function CompanyVocabulary (){
+export function CompanyVocabulary() {
   const navigate = useNavigate();
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -35,14 +35,14 @@ export function CompanyVocabulary (){
 
   const handleClick = (id: string) => {
     const target = MOCK_DATA.find(v => v.id === id);
-    if(target) setSelectedVocab(target);
+    if (target) setSelectedVocab(target);
   };
 
   const handleCloseModal = () => {
     setSelectedVocab(null);
   };
 
-  const [ isEditModalOpen, setIsEditModalOpen ] =useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const handleGoCreate = () => {
     setIsEditModalOpen(true);
