@@ -16,12 +16,10 @@ import java.util.UUID;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class StudyWordListResponseDto {
 
-    private UUID deckId;
     private List<StudyWordResponseDto> words;
 
-    public static StudyWordListResponseDto of(UUID deckId, List<StudyWordResponseDto> words) {
+    public static StudyWordListResponseDto of(List<StudyWordResponseDto> words) {
         return StudyWordListResponseDto.builder()
-            .deckId(deckId)
             .words(words)
             .build();
     }
