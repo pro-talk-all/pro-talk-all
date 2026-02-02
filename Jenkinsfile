@@ -59,7 +59,7 @@ pipeline {
                     # GMS
                     echo "GMS_API_KEY=$GMS_API_KEY" >> .env
                     echo "GMS_API_URL=$GMS_API_URL" >> .env
-                    echo "GMS_API_FEEDBACK=$GMS_API_FEEDBACK" >> .env
+                    echo "GMS_API_URL_FEEDBACK=$GMS_API_FEEDBACK" >> .env
 
                     # JWT Secret Key
                     echo "Checking JWT_SECRET file at: $JWT_SECRET"
