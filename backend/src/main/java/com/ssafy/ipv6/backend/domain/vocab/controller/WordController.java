@@ -35,12 +35,12 @@ public class WordController {
     }
 
     @Operation(summary = "단어장 학습을 위한 단어 조회", description = "구독한 단어장의 학습용 단어 목록을 조회합니다.")
-    @GetMapping("/my/decks/{deckId}/words")
+    @GetMapping("/my/decks/{subscriptionId}/words")
     public ResponseEntity<ResponseDto<StudyWordListResponseDto>> searchDeckStudyWords(
         @LoginUser UUID userId,
-        @PathVariable UUID deckId
+        @PathVariable UUID subscriptionId
     ) {
-       StudyWordListResponseDto words = wordService.getStudyWords(userId, deckId);
+       StudyWordListResponseDto words = wordService.getStudyWords(userId, subscriptionId);
 
        return ResponseDto.success(HttpStatus.OK, "학습 단어 조회에 성공했습니다.", words);
     }

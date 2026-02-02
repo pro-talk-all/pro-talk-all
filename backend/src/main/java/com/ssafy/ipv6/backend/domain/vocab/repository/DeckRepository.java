@@ -16,14 +16,13 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     //기업회원용 단어장 목록 조회
     @Query("""
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
-        d.deckId, d.deckTitle, d.deckType,
+        null, d.deckId, d.deckTitle, d.deckType,
         CASE
             WHEN d.deckType = 'OFFICIAL' THEN 'ProTalkAll'
             ELSE c.companyName
         END,
-        d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0), d.wordsCount,
-        COALESCE(MAX(t.isPassed), false),
-        d.createdAt
+        d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0),
+        d.wordsCount, null, d.createdAt
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
@@ -41,13 +40,13 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     //일반회원용 단어장 목록 조회
     @Query("""
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
-        d.deckId, d.deckTitle, d.deckType,
+        null, d.deckId, d.deckTitle, d.deckType,
             CASE
                 WHEN d.deckType = 'PRIVATE' THEN '나의 단어장'
                 ELSE 'ProTalkAll'
             END,
             null,
-        COALESCE(MAX(t.correctCount), 0), d.wordsCount, COALESCE(MAX(t.isPassed), false), d.createdAt
+        COALESCE(MAX(t.correctCount), 0), d.wordsCount, null, d.createdAt
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
@@ -62,14 +61,14 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     //사용자가 구독한 단어장들 목록 조회
     @Query("""
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
-        d.deckId, d.deckTitle, d.deckType,
+        uds.subscriptionId, d.deckId, d.deckTitle, d.deckType,
             CASE
                 WHEN d.deckType = 'PRIVATE' THEN '나의 단어장'
                 WHEN d.deckType = 'OFFICIAL' THEN 'ProTalkAll'
                 ELSE c.companyName
             END,
             d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0),
-            d.wordsCount, COALESCE(MAX(t.isPassed), false), d.createdAt
+            d.wordsCount, null, d.createdAt
     )
     FROM UserDeckSubscriptionEntity uds
         JOIN uds.deck d
@@ -77,7 +76,8 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
         LEFT JOIN CompanyEntity c ON d.ownerCompanyId = c.companyId
     WHERE uds.user.userId = :userId
         AND uds.isActive = true
-    GROUP BY d.deckId, d.deckTitle, d.deckType, d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt
+    GROUP BY uds.subscriptionId, d.deckId, d.deckTitle, d.deckType,
+        d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt
     """)
     List<DeckSearchResponseDto> findSubscribedDecks(
         @Param("userId") UUID userId
