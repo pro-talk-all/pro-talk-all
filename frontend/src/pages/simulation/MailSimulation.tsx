@@ -1,16 +1,136 @@
+import { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { simulationApi, type ScenarioDetailResponseDto, type SimulationRequestDto } from '@/features/simulation/api/simulationApi';
+import { EmailRecipientInput } from '@/features/simulation/components/EmailRecipientInput';
 
 export const MailSimulation = () => {
     const navigate = useNavigate();
+    const { scenarioId } = useParams<{ scenarioId: string }>();
 
-    const handleGoToLoading = () => {
-      navigate('/app/simulation/loading');
+    const [scenario, setScenario] = useState<ScenarioDetailResponseDto | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    // Form state
+    const [to, setTo] = useState<string[]>([]);
+    const [cc, setCc] = useState<string[]>([]);
+    const [bcc, setBcc] = useState<string[]>([]);
+    const [subject, setSubject] = useState('');
+    const [content, setContent] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [startTime] = useState(Date.now());
+
+    // Mock Data
+    // 이거는 실제로 등록한걸 가져올지 아니면 요구사항에 적힌 사람들을 대신 가져올지 고민해봐야함.
+    const suggestions = [
+        { email: 'boss@company.com', name: '김부장' },
+        { email: 'pro@company.com', name: '이프로' },
+        { email: 'colleague@company.com', name: '박동료' },
+        { email: 'hr@company.com', name: '인사팀' },
+        // Add more based on scenario context or global employee list
+    ];
+
+    useEffect(() => {
+        const fetchScenario = async () => {
+            if (!scenarioId) {
+                setError('시나리오 ID가 없습니다.');
+                setIsLoading(false);
+                return;
+            }
+
+            try {
+                setIsLoading(true);
+                const data = await simulationApi.getScenarioDetail(scenarioId);
+                setScenario(data);
+
+                // Initialize fields if needed (e.g. if modifying an existing draft)
+                if (data.recipientEmail) {
+                    setTo([data.recipientEmail]);
+                }
+                if (data.ccEmail) {
+                    setCc(data.ccEmail.split(',').map(e => e.trim()));
+                }
+                if (data.bccEmail) {
+                    setBcc(data.bccEmail.split(',').map(e => e.trim()));
+                }
+
+            } catch (err) {
+                console.error('Failed to fetch scenario:', err);
+                setError('시나리오를 불러오는데 실패했습니다.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchScenario();
+    }, [scenarioId]);
+
+    const handleSubmit = async () => {
+        if (!scenario || !scenarioId) return;
+
+        // Validation
+        if (to.length === 0) {
+            alert('받는 사람을 입력해주세요.');
+            return;
+        }
+        if (!subject.trim()) {
+            alert('제목을 입력해주세요.');
+            return;
+        }
+        if (!content.trim() || content.trim().length < 10) {
+            alert('본문 내용은 최소 10자 이상이어야 합니다.');
+            return;
+        }
+
+        try {
+            setIsSubmitting(true);
+
+            // Calculate study duration in seconds
+            const studyDuration = Math.floor((Date.now() - startTime) / 1000);
+
+            const requestData: SimulationRequestDto = {
+                scenarioId: scenarioId,
+                userSubject: subject,
+                userRecipients: to,
+                userCc: cc,
+                userBcc: bcc,
+                inputContent: content,
+                studiedAt: new Date().toISOString(),
+                studyDuration: studyDuration,
+            };
+
+            const result = await simulationApi.submitSimulation(requestData);
+
+            // Navigate to result page with the response data
+            navigate('/app/simulation/result', { state: { result } });
+        } catch (err) {
+            console.error('Failed to submit simulation:', err);
+            alert('시뮬레이션 제출에 실패했습니다.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <div className="text-gray-600">시나리오를 불러오는 중...</div>
+            </div>
+        );
+    }
+
+    if (error || !scenario) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <div className="text-red-600">{error || '시나리오를 찾을 수 없습니다.'}</div>
+            </div>
+        );
+    }
 
     return (
         <div className="w-full">
-            <div >
+            <div>
                 <div className="mb-5">
                     <button
                         onClick={() => navigate(-1)}
@@ -22,63 +142,88 @@ export const MailSimulation = () => {
                 </div>
                 <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 mb-6 shadow-sm border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center gap-3 mb-4">
-                        <span className="bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-xs font-bold px-2 py-1 rounded">직장 상사</span>
-                        <h2 className="text-xl font-bold text-gray-800 dark:text-white">업무 보고 이메일 보내기</h2>
+                        <span className="bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-xs font-bold px-2 py-1 rounded">
+                            {scenario.category}
+                        </span>
+                        <h2 className="text-xl font-bold text-gray-800 dark:text-white">{scenario.title}</h2>
                     </div>
                     <div className="bg-white dark:bg-card-dark rounded-lg p-6 shadow-sm border border-gray-100 dark:border-gray-600">
                         <div className="mb-6">
                             <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-lg">제시 상황</h3>
                             <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
-                                프로젝트 마감 기한 연장을 요청하는 정중한 메일을 작성해 보세요.<br />
-                                사유와 구체적인 새로운 기한이 포함되어야 합니다.
+                                {scenario.description}
                             </p>
                         </div>
                         <hr className="border-gray-100 dark:border-gray-600 mb-6" />
                         <div>
                             <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-lg">요구사항</h3>
                             <ul className="text-gray-600 dark:text-gray-300 text-sm space-y-1">
-                                <li>받는 사람 : 김싸피 부장 (ssafy333@ssafy.com)</li>
-                                <li>참조 : 박싸피 부장 (ssafy222@ssafy.com)</li>
-                                <li>첨부 파일 : 프로젝트 제안서</li>
+                                {scenario.requirements?.map((req, index) => (
+                                    <li key={index}>{req}</li>
+                                ))}
                             </ul>
                         </div>
                     </div>
                 </div>
                 <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 relative">
                     <div className="space-y-4 px-2 mb-6">
-                        <div className="grid grid-cols-[100px_1fr] items-center">
-                            <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">받는 사람</label>
-                            <input className="w-full bg-transparent border-b border-gray-400 dark:border-gray-500 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-0 px-0 py-1 text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 outline-none" type="email" />
-                        </div>
-                        <div className="grid grid-cols-[100px_1fr] items-center">
-                            <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">참조</label>
-                            <input className="w-full bg-transparent border-b border-gray-400 dark:border-gray-500 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-0 px-0 py-1 text-sm text-gray-800 dark:text-gray-100 outline-none" type="text" />
-                        </div>
-                        <div className="grid grid-cols-[100px_1fr] items-center">
-                            <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">숨은 참조</label>
-                            <input className="w-full bg-transparent border-b border-gray-400 dark:border-gray-500 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-0 px-0 py-1 text-sm text-gray-800 dark:text-gray-100 outline-none" type="text" />
-                        </div>
+                        <EmailRecipientInput
+                            label="받는 사람"
+                            value={to}
+                            onChange={setTo}
+                            suggestions={suggestions}
+                            placeholder={scenario.recipientEmail || '이메일을 입력하세요'}
+                        />
+                        <EmailRecipientInput
+                            label="참조"
+                            value={cc}
+                            onChange={setCc}
+                            suggestions={suggestions}
+                            placeholder={scenario.ccEmail || '참조할 이메일을 입력하세요'}
+                        />
+                        <EmailRecipientInput
+                            label="숨은 참조"
+                            value={bcc}
+                            onChange={setBcc}
+                            suggestions={suggestions}
+                            placeholder={scenario.bccEmail || '숨은 참조할 이메일을 입력하세요'}
+                        />
+
                         <div className="grid grid-cols-[100px_1fr] items-center pt-2">
                             <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">제목</label>
-                            <input className="w-full bg-transparent border-b border-gray-400 dark:border-gray-500 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-0 px-0 py-1 text-sm text-gray-800 dark:text-gray-100 outline-none" type="text" />
+                            <input
+                                className="w-full bg-transparent border-b border-gray-400 dark:border-gray-500 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-0 px-0 py-1 text-sm text-gray-800 dark:text-gray-100 outline-none"
+                                type="text"
+                                value={subject}
+                                onChange={(e) => setSubject(e.target.value)}
+                                placeholder="제목을 입력하세요"
+                            />
                         </div>
-                        <div className="grid grid-cols-[100px_1fr] items-center pt-2 pb-2">
-                            <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">첨부 파일</label>
-                            <div className="w-full border-b border-gray-400 dark:border-gray-500 py-1 flex items-center">
-                                <button className="text-xs bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded px-2 py-0.5 hover:bg-gray-50 dark:hover:bg-gray-500 transition-colors dark:text-gray-200">파일 선택</button>
+                        {scenario.attachmentTitle && (
+                            <div className="grid grid-cols-[100px_1fr] items-center pt-2 pb-2">
+                                <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">첨부 파일</label>
+                                <div className="w-full border-b border-gray-400 dark:border-gray-500 py-1 flex items-center">
+                                    <span className="text-xs text-gray-600 dark:text-gray-400">{scenario.attachmentTitle}</span>
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                     <div className="bg-white dark:bg-card-dark rounded-lg p-4 shadow-inner min-h-[300px]">
-                        <textarea className="w-full h-full min-h-[280px] bg-transparent border-0 focus:ring-0 resize-none text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 leading-relaxed outline-none" placeholder="메일 내용을 작성해 주세요"></textarea>
+                        <textarea
+                            className="w-full h-full min-h-[280px] bg-transparent border-0 focus:ring-0 resize-none text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 leading-relaxed outline-none"
+                            placeholder="메일 내용을 작성해 주세요"
+                            value={content}
+                            onChange={(e) => setContent(e.target.value)}
+                        />
                     </div>
                 </div>
                 <div className="flex justify-end mt-6 pb-6">
                     <button
-                        onClick={handleGoToLoading}
-                        className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-8 py-2 rounded-lg font-bold shadow-sm transition-colors border border-gray-300 dark:border-gray-600"
+                        onClick={handleSubmit}
+                        disabled={isSubmitting}
+                        className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-8 py-2 rounded-lg font-bold shadow-sm transition-colors border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        보내기
+                        {isSubmitting ? '제출 중...' : '보내기'}
                     </button>
                 </div>
             </div>

@@ -1,16 +1,10 @@
 import type {Vocabulary} from "@features/vocabulary/types/vocabulary.types.ts";
 import {useNavigate} from "react-router-dom";
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import {VocabularyEditModal} from "@features/vocabulary/components/VocabularyEditModal.tsx";
+import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
 // 모달 임시 //
-
-// 더미데이터 생성
-const DUMMY_WORDS = Array.from({ length: 20 }, (_,i) => ({
-  id: i,
-  word: `단어 샘플 ${i+1}`,
-  meaning: `단어의 뜻이 들어가는 자리입니다 ${i + 1}`,
-}));
 
 interface  VocabularyDetailModalProps {
   vocab: Vocabulary;
@@ -20,6 +14,24 @@ interface  VocabularyDetailModalProps {
 export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalProps) {
   const navigate = useNavigate();
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [words, setWords] = useState<WordSearchResponseDto[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchWords = async () => {
+        if (!vocab.id) return;
+        try {
+            setIsLoading(true);
+            const data = await vocabularyApi.getDeckDetail(vocab.id);
+            setWords(data?.words || []);
+        } catch (err) {
+            console.error("Failed to fetch deck detail:", err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    fetchWords();
+  }, [vocab.id]);
 
   //배경 클릭 시 모달 종료//
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -59,7 +71,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
   return (
     <>
-      // 투명도 배경 //
+      {/* 투명도 배경 */}
       <div
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
         onClick={handleBackdropClick}
@@ -119,27 +131,37 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
               Created by <span className="font-medium text-gray-700">{vocab.creator}</span>
             </span>
               <span className="bg-gray-100 text-gray-600 px-2.5 py-0.5 text-xs font-semibold">
-              {DUMMY_WORDS.length} 단어
+              {words.length} 단어
             </span>
             </div>
           </div>
 
           {/* 모달 본문 - 단어 리스트 영역 (스크롤 가능) */}
           <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
-            <div className="space-y-3">
-              {DUMMY_WORDS.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-blue-100 transition-colors"
-                >
-                  {/* 단어 */}
-                  <span className="font-bold text-gray-800 text-lg">{item.word}</span>
-                  {/* 뜻 */}
-                  <span className="text-gray-600 text-sm font-medium">{item.meaning}</span>
+            {isLoading ? (
+                <div className="flex justify-center items-center h-full">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
                 </div>
-              ))}
-            </div>
-
+            ) : (
+                <div className="space-y-3">
+                {words.map((item) => (
+                    <div
+                    key={item.wordId}
+                    className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-blue-100 transition-colors"
+                    >
+                    {/* 단어 */}
+                    <span className="font-bold text-gray-800 text-lg">{item.wordTerm}</span>
+                    {/* 뜻 */}
+                    <span className="text-gray-600 text-sm font-medium">{item.wordDescription}</span>
+                    </div>
+                ))}
+                {words.length === 0 && (
+                    <div className="text-center text-gray-500 py-10">
+                        단어가 없습니다.
+                    </div>
+                )}
+                </div>
+            )}
           </div>
 
           {/* 모달 푸터 */}
@@ -163,7 +185,11 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
       {/* 수정 모달 조건부 렌더링 */}
       {isEditOpen && (
         <VocabularyEditModal
-          initialWords={DUMMY_WORDS}
+          initialWords={words.map(w => ({
+              id: w.wordId,
+              word: w.wordTerm,
+              meaning: w.wordDescription
+          }))}
           onClose={handleCloseEdit}
           onSave={handleSaveEdit}
         />

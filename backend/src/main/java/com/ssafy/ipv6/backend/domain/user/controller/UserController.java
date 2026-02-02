@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "User", description = "유저 API")
 @RestController
-@RequestMapping("/api/v1/users")
+@RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -27,9 +27,8 @@ public class UserController {
     @Operation(summary = "회원정보 수정", description = "비밀번호 인증이 완료된 사용자가 회원정보를 수정합니다.")
     @PutMapping("/")
     public ResponseEntity<ResponseDto<Void>> updateUser(
-        @LoginUser String email,
-        @Valid @RequestBody UserUpdateRequestDto request
-    ) {
+            @LoginUser String email,
+            @Valid @RequestBody UserUpdateRequestDto request) {
         userService.updateUser(email, request);
 
         return ResponseDto.success(HttpStatus.OK, "회원정보 수정이 성공적으로 처리되었습니다.", null);
@@ -38,7 +37,7 @@ public class UserController {
     @Operation(summary = "회원 조회", description = "로그인한 유저의 이메일을 사용하여 해당 유저의 정보를 가져옵니다.")
     @GetMapping("/")
     public ResponseEntity<UserInfoResponseDto> getUser(@LoginUser String email) {
-        UserInfoResponseDto response =  userService.getUser(email);
+        UserInfoResponseDto response = userService.getUser(email);
 
         return ResponseEntity.ok().body(response);
     }
@@ -46,9 +45,8 @@ public class UserController {
     @Operation(summary = "비밀번호 인증", description = "비밀번호를 입력해서 사용자 본인인증을 합니다.")
     @PostMapping("/verify-password")
     public ResponseEntity<ResponseDto<Void>> verifyPassword(
-        @Valid @RequestBody PasswordAuthRequestDto request,
-        @LoginUser LoginUserDto loginUser
-    ) {
+            @Valid @RequestBody PasswordAuthRequestDto request,
+            @LoginUser LoginUserDto loginUser) {
         userService.verifyPassword(request.getPassword(), loginUser);
 
         return ResponseDto.success(HttpStatus.OK, "비밀번호 인증에 성공했습니다.", null);

@@ -1,7 +1,6 @@
 package com.ssafy.ipv6.backend.domain.ojt.policy.dto.response;
 
 import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
-import com.ssafy.ipv6.backend.domain.ojt.policy.repository.CompanyOjtPolicyRepository;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -17,8 +16,8 @@ public class CompanyOjtPolicyListResponseDto {
 
     public static CompanyOjtPolicyListResponseDto from(UUID companyId, List<CompanyOjtPolicyEntity> policies) {
         return CompanyOjtPolicyListResponseDto.builder()
-            .companyId(companyId)
-            .policies(policies)
-            .build();
+                .companyId(companyId)
+                .policies(policies)
+                .build();
     }
 }

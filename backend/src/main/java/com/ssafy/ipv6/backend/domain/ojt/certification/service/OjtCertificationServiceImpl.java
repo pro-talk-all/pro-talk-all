@@ -37,37 +37,36 @@ public class OjtCertificationServiceImpl implements OjtCertificationService {
         authService.validateSelfOrAdmin(loginUser, userId);
 
         List<OjtCertificationEntity> userOjtProgressEntities = ojtCertificationRepository.findAllByUserId(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.CERTIFICATION_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.CERTIFICATION_NOT_FOUND));
 
         CompanyEntity companyEntity = companyRepository.findByCompanyId(loginUser.getCompanyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
-
-        String companyName = companyEntity.getCompanyName();
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
         return UserOjtCertificationResponseDto.from(userOjtProgressEntities, companyEntity.getCompanyName());
     }
 
     @Override
-    public OjtCertificationResponseDto registUserOjtCertification(UserOjtCertificationRequestDto request, LoginUserDto loginUser) {
+    public OjtCertificationResponseDto registUserOjtCertification(UserOjtCertificationRequestDto request,
+            LoginUserDto loginUser) {
 
         authService.validateSelfOrAdmin(loginUser, request.getUserId());
 
         UserEntity userEntity = userRepository.findByUserId(request.getUserId())
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         CompanyEntity companyEntity = companyRepository.findByCompanyId(request.getCompanyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
         CompanyOjtPolicyEntity companyOjtPolicyEntity = companyOjtPolicyRepository.findByPolicyId(request.getPolicyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_POLICY_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_POLICY_NOT_FOUND));
 
         OjtCertificationEntity newCertification = OjtCertificationEntity.builder()
-            .userId(request.getUserId())
-            .companyId(request.getCompanyId())
-            .policyId(request.getPolicyId())
-            .finalScore(request.getFinalScore())
-            .issuedAt(request.getIssuedAt())
-            .build();
+                .userId(request.getUserId())
+                .companyId(request.getCompanyId())
+                .policyId(request.getPolicyId())
+                .finalScore(request.getFinalScore())
+                .issuedAt(request.getIssuedAt())
+                .build();
 
         OjtCertificationEntity savedCertification = ojtCertificationRepository.save(newCertification);
 

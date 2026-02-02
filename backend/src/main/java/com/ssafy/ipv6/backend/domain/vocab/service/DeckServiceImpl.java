@@ -7,14 +7,14 @@ import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckCreateRequestDto;
-import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
-import com.ssafy.ipv6.backend.domain.vocab.dto.response.*;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckCreateResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchListResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.*;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
 import com.ssafy.ipv6.backend.domain.vocab.repository.*;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +22,6 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class DeckServiceImpl implements DeckService {
 
     private final DeckRepository deckRepository;
@@ -229,11 +228,6 @@ public class DeckServiceImpl implements DeckService {
         return DeckSearchListResponseDto.from(decks);
     }
 
-    /**
-     * 단어장 구독 취소
-     * @param userId 사용자 정보
-     * @param deckId 단어장 정보
-     */
     @Transactional
     public void unsubscribeDeck(UUID userId, UUID deckId) {
         //단어장 존재 확인
@@ -271,104 +265,5 @@ public class DeckServiceImpl implements DeckService {
 
         //OFFICIAL / SHARED 단어장인 경우 -> Soft Delete
         subscription.deactivate();
-    }
-
-    /**
-     * 단어장 수정 시 단어 목록 조회
-     * @param subscriptionId 구독한 단어장 정보
-     * @param userId 사용자 정보
-     * @return 단어 목록들
-     */
-    @Transactional(readOnly = true)
-    public DeckEditResponseDto getDeckEditInfo(UUID subscriptionId, UUID userId) {
-        UserDeckSubscriptionEntity subscription =
-            userDeckSubscriptionRepository.findBySubscriptionIdAndUser_UserIdAndIsActiveTrue(subscriptionId, userId)
-                .orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
-
-        DeckEntity deck = subscription.getDeck();
-
-        //기업 단어장 수정 금지
-        if(deck.getDeckType() == DeckType.SHARED) {
-            throw new CustomException(ErrorCode.DECK_EDIT_FORBIDDEN);
-        }
-
-        List<WordSearchResponseDto> inDeck = userWordCardRepository.findActiveWordsInDeck(subscriptionId);
-        List<WordSearchResponseDto> notInDeck = userWordCardRepository.findWordsNotInDeck(subscriptionId);
-
-        return DeckEditResponseDto.builder()
-            .inDeck(inDeck)
-            .notInDeck(notInDeck)
-            .build();
-    }
-
-    /**
-     * 구독한 단어장 수정 - 단어 목록 수정
-     * @param userId 사용자 정보
-     * @param subscriptionId 구독한 단어장 정보
-     * @param request 수정할 단어 목록 정보
-     */
-    @Transactional
-    public void updateDeckWords(
-        UUID subscriptionId, UUID userId, DeckUpdateRequestDto request
-    ) {
-        //구독 검증
-        UserDeckSubscriptionEntity subscription =
-            userDeckSubscriptionRepository.findBySubscriptionIdAndUser_UserIdAndIsActiveTrue(
-                subscriptionId, userId
-            ).orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
-
-        DeckEntity deck = subscription.getDeck();
-
-        //기업 단어장 수정 금지
-        if(deck.getDeckType() == DeckType.SHARED) {
-            throw new CustomException(ErrorCode.DECK_EDIT_FORBIDDEN);
-        }
-
-        //단어 추가
-        for(Long wordId : request.getAddWordIds()) {
-            WordEntity word = wordRepository.findById(wordId)
-                .orElseThrow(() -> new CustomException(ErrorCode.WORD_NOT_FOUND)); //단어 검증
-
-            Optional<UserWordCardEntity> existing =
-                userWordCardRepository.findByUserDeckSubscription_SubscriptionIdAndWord_WordId(
-                    subscriptionId, wordId
-                );
-
-            if(existing.isPresent()) {
-                //SUSPENDED -> ACTIVE 복구
-                existing.get().activate();
-            } else {
-                //신규 추가
-                userWordCardRepository.save(
-                    UserWordCardEntity.create(subscription, word, true)
-                );
-            }
-        }
-
-        //단어 삭제
-        if(!request.getRemoveWordIds().isEmpty()) {
-            if(deck.getDeckType() == DeckType.PRIVATE) {
-                //PRIVATE 단어장일 경우 -> Hard Delete
-                userWordCardRepository.deleteAllByUserDeckSubscriptionAndWord_WordIdIn(
-                    subscription, request.getRemoveWordIds()
-                );
-            } else {
-                //OFFICIAL / SHARED 단어장일 경우
-                List<UserWordCardEntity> cards =
-                    userWordCardRepository.findAllByUserDeckSubscription_SubscriptionIdAndWord_WordIdIn(
-                        subscriptionId, request.getRemoveWordIds()
-                    );
-
-                for(UserWordCardEntity card : cards) {
-                    if(card.isCustomAdded()) {
-                        //사용자가 직접 추가한 단어(is_custom_added = true) -> Hard Delete
-                        userWordCardRepository.delete(card);
-                    } else {
-                        //원래 단어장에 있던 단어 -> Soft Delete
-                        card.suspend();
-                    }
-                }
-            }
-        }
     }
 }

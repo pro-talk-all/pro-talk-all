@@ -38,9 +38,6 @@ public class ScenarioEntity extends BaseEntity {
     @Column(nullable = false)
     private ScenarioChannel channel;  //  ENUM (MAIL / MESSENGER)
 
-    @Column(columnDefinition = "TEXT", nullable = false)
-    private String instruction;
-
     @OneToMany(mappedBy = "scenario", fetch = FetchType.LAZY)
     private List<ScenarioRequirementEntity> requirements;
 }

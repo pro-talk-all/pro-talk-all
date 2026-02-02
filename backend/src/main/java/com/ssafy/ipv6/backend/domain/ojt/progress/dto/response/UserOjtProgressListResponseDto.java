@@ -6,9 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.sql.Timestamp;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /*
@@ -23,10 +21,10 @@ public class UserOjtProgressListResponseDto {
 
     public static UserOjtProgressListResponseDto from(List<UserOjtProgressEntity> userOjtProgressEntities) {
         return UserOjtProgressListResponseDto.builder()
-            .userProgresses(userOjtProgressEntities.stream()
-                .map(OjtProgressResponseDto::from)
-                .collect(Collectors.toList()))
-            .build();
+                .userProgresses(userOjtProgressEntities.stream()
+                        .map(OjtProgressResponseDto::from)
+                        .collect(Collectors.toList()))
+                .build();
     }
 
 }

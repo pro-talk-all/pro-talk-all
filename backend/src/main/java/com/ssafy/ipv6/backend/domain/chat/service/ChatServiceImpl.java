@@ -26,6 +26,7 @@ public class ChatServiceImpl implements ChatService {
 
     /**
      * 채팅 메시지를 비동기적으로 저장하고 Redis에 캐싱함.
+     * 
      * @Async: 이 메소드는 별도의 스레드에서 실행되어 메시지 발행 속도에 영향을 주지 않음.
      * @Transactional: 이 메소드 내의 데이터베이스 작업은 하나의 트랜잭션으로 처리됨.
      * @param chatMessageDto 저장할 메시지 DTO
@@ -56,5 +57,33 @@ public class ChatServiceImpl implements ChatService {
         } catch (Exception e) {
             log.error("Failed to save or cache chat message", e);
         }
+    }
+
+    @Override
+    public java.util.List<ChatMessageDto> getChatHistory(String roomId) {
+        return chatMessageRepository.findAllByRoomIdOrderByCreatedAtAsc(roomId).stream()
+                .map(entity -> {
+                    ChatMessageDto dto = new ChatMessageDto();
+                    dto.setRoomId(entity.getRoomId());
+                    dto.setSender(entity.getSender());
+                    dto.setMessage(entity.getMessage());
+                    dto.setType(entity.getType());
+                    return dto;
+                })
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
+    public java.util.List<ChatMessageDto> getChatRoomList() {
+        return chatMessageRepository.findAllLatestMessages().stream()
+                .map(entity -> {
+                    ChatMessageDto dto = new ChatMessageDto();
+                    dto.setRoomId(entity.getRoomId());
+                    dto.setSender(entity.getSender());
+                    dto.setMessage(entity.getMessage());
+                    dto.setType(entity.getType());
+                    return dto;
+                })
+                .collect(java.util.stream.Collectors.toList());
     }
 }

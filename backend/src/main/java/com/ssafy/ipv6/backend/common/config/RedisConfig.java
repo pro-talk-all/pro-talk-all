@@ -8,6 +8,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.PatternTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.listener.adapter.MessageListenerAdapter;
+import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 /**
@@ -26,9 +27,8 @@ public class RedisConfig {
      */
     @Bean
     public RedisMessageListenerContainer redisMessageListenerContainer(
-        RedisConnectionFactory connectionFactory,
-        MessageListenerAdapter listenerAdapter
-    ){
+            RedisConnectionFactory connectionFactory,
+            MessageListenerAdapter listenerAdapter) {
         RedisMessageListenerContainer container = new RedisMessageListenerContainer();
         container.setConnectionFactory(connectionFactory);
 
@@ -47,7 +47,7 @@ public class RedisConfig {
      * @return 설정이 완료된 메시지 리스너 어댑터
      */
     @Bean
-    public MessageListenerAdapter listenerAdapter(RedisSubscriber subscriber){
+    public MessageListenerAdapter listenerAdapter(RedisSubscriber subscriber) {
         // RedisSubscriber 클래스의 "sendMessage" 메소드를 호출하여 수신된 메시지를 처리하도록 설정함.
         return new MessageListenerAdapter(subscriber, "sendMessage");
     }
@@ -60,13 +60,13 @@ public class RedisConfig {
      * @return 설정이 완료된 RedisTemplate
      */
     @Bean
-    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory){
+    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> redisTemplate = new RedisTemplate<>();
         redisTemplate.setConnectionFactory(connectionFactory);
         redisTemplate.setKeySerializer(new StringRedisSerializer());
         redisTemplate.setHashKeySerializer(new StringRedisSerializer());
         // Value Serializer를 Jackson2JsonRedisSerializer로 설정하면 객체를 JSON 형태로 저장할 수 있음.
-        // redisTemplate.setValueSerializer(new Jackson2JsonRedisSerializer<>(Object.class));
+        redisTemplate.setValueSerializer(new GenericJackson2JsonRedisSerializer());
         return redisTemplate;
     }
 }

@@ -6,7 +6,6 @@ import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
@@ -18,20 +17,20 @@ public class UserInfoResponseDto {
     private String phoneNumber;
     private String birth;
     private float mannerTemp;
-    private LocalDateTime createdAt;
     private CompanyDto company;
     private RankDto rank;
+    private String role;
 
     public static UserInfoResponseDto from(UserEntity user) {
         return UserInfoResponseDto.builder()
-            .userId(user.getUserId())
-            .name(user.getName())
-            .phoneNumber(user.getPhoneNumber())
-            .birth(user.getBirth())
-            .mannerTemp(user.getMannerTemp())
-            .createdAt(user.getCreatedAt())
-            .company(CompanyDto.from(user.getCompany()))
-            .rank(RankDto.from(user.getRank()))
-            .build();
+                .userId(user.getUserId())
+                .name(user.getName())
+                .phoneNumber(user.getPhoneNumber())
+                .birth(user.getBirth())
+                .mannerTemp(user.getMannerTemp())
+                .company(CompanyDto.from(user.getCompany()))
+                .rank(RankDto.from(user.getRank()))
+                .role(user.getRole().name())
+                .build();
     }
 }

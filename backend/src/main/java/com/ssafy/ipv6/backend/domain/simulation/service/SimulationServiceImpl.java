@@ -8,6 +8,7 @@ import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
 import com.ssafy.ipv6.backend.domain.simulation.entity.EvaluationScoreEntity;
+import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioRequirementEntity;
 import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
@@ -48,7 +49,6 @@ public class SimulationServiceImpl implements SimulationService {
 
         // 시나리오 난이도 추가
 
-
         // 해당 유저의 최고 점수를 포함한 시나리오 정보 조회
         List<ScenarioRepository.ScenarioProjection> result = scenarioRepository.searchScenarios(userId, dto);
 
@@ -72,25 +72,41 @@ public class SimulationServiceImpl implements SimulationService {
         }
         // userId 유효성 검사
         UserEntity user = userRepository.findById(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
 
         // scenarioId 유효성 검사
         ScenarioEntity scenario = scenarioRepository.findById(scenarioId)
-            .orElseThrow(()-> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
 
-       // dto 에 시나리오 정보와 요구사항을 담아 반환
-        return ScenarioDetailResponseDto.fromEntity(scenario);
+        // scenarioRequirement 유효성 검사
+        ScenarioRequirementEntity requirement = scenario.getRequirements().stream()
+                .findFirst()
+                .orElseThrow(() -> new CustomException(ErrorCode.REQUIREMENT_NOT_FOUND));
+
+        // 회사의 cultureFit 가져오기 (null인 경우 기본값 사용)
+        String cultureFit = (user.getCompany() != null) ? user.getCompany().getCultureFit() : "일반적인 비즈니스 환경";
+
+        // AI 호출로 시나리오 필수 요건 생성
+        List<String> aiResponse = aiService.generateRequirements(scenario, cultureFit, requirement);
+
+        // dto 에 시나리오 정보와 요구사항을 담아 반환
+        return ScenarioDetailResponseDto.builder()
+                .scenarioId(scenarioId)
+                .title(scenario.getTitle())
+                .description(scenario.getDescription())
+                .requirements(aiResponse)
+                .build();
     }
 
     // 입력값을 받아 AI 총평을 포함하여 DB에 등록
     @Transactional
-    public SimulationResponseDto submitSimulationAttemptWithAi(SimulationRequestDto dto, UUID userId){
+    public SimulationResponseDto submitSimulationAttemptWithAi(SimulationRequestDto dto, UUID userId) {
         // 유저 검증 및 엔티티 조회
         UserEntity user = validateAndGetUser(userId);
 
         // 존재하는 시나리오인지 확인, 404
         ScenarioEntity scenario = scenarioRepository.findById(dto.getScenarioId())
-                .orElseThrow(()-> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
 
         // entity 생성 (score, totalContent 값 없음) 및 AI 호출
         SimulationAttemptEntity attempt = SimulationAttemptEntity.of(dto, user, scenario);
@@ -103,9 +119,9 @@ public class SimulationServiceImpl implements SimulationService {
         return SimulationResponseDto.fromEntity(attempt, aiResponse.getReplyContent(), aiResponse.getImprovementList());
     }
 
-
     // 데이터 채워서 DB에 저장 (시뮬레이션 기록, 통계)
-    private void processSimulationResults(UUID userId, SimulationAttemptEntity attempt, FeedbackResponseDto aiResponse) {
+    private void processSimulationResults(UUID userId, SimulationAttemptEntity attempt,
+            FeedbackResponseDto aiResponse) {
         try {
             // DTO -> JSON 변환
             String fullAiResponseJson = objectMapper.writeValueAsString(aiResponse);
@@ -119,10 +135,8 @@ public class SimulationServiceImpl implements SimulationService {
 
         // 통계 정보 업데이트
         learningStatisticsService.applySimulationResult(userId,
-            SimulationScoresResponseDto.from(aiResponse.getEvaluation())
-        );
+                SimulationScoresResponseDto.from(aiResponse.getEvaluation()));
     }
-
 
     // 특정 회원의 시뮬레이션 기록 리스트를 반환
     // 관리자의 경우 모든 회원의 리스트 조회 가능
@@ -141,21 +155,22 @@ public class SimulationServiceImpl implements SimulationService {
         }
 
         // 유저의 시뮬레이션 결과 목록 조회
-        List<SimulationAttemptEntity> entityList = simulationRepository.findByUser_UserIdOrderByCreatedAtDesc(targetUserId);
+        List<SimulationAttemptEntity> entityList = simulationRepository
+                .findByUser_UserIdOrderByCreatedAtDesc(targetUserId);
 
         // DTO 로 변환 후 반환
         return entityList.stream()
-            .map(SimulationResultResponseDto::from)
-            .collect(Collectors.toList());
+                .map(SimulationResultResponseDto::from)
+                .collect(Collectors.toList());
     }
 
-    // 시뮬레이션 결과 상세 조회 ->  Statistic 도메인에 같은 기능 있음
+    // 시뮬레이션 결과 상세 조회 -> Statistic 도메인에 같은 기능 있음
     @Override
     @Transactional(readOnly = true) // 데이터를 건드리지 않음
     public SimulationResultDetailResponseDto getSimulationDetail(UUID simulAttemptId, UUID userId) {
         // 시뮬레이션 결과 상세 조회 (없으면 404)
         SimulationAttemptEntity entity = simulationRepository.findById(simulAttemptId)
-            .orElseThrow(() -> new CustomException(ErrorCode.HISTORY_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.HISTORY_NOT_FOUND));
 
         // UUID 가 잘 넘어왔는지, 존재하는 회원인지 확인
         UserEntity currentUser = validateAndGetUser(userId);
@@ -165,7 +180,7 @@ public class SimulationServiceImpl implements SimulationService {
         checkPermission(currentUser, target.getUserId());
 
         SimulationAttemptEntity feedback = simulationRepository.findById(simulAttemptId)
-            .orElseThrow(()-> new CustomException(ErrorCode.ATTEMPT_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.ATTEMPT_NOT_FOUND));
 
         // Entity -> DTO 변환
         return SimulationResultDetailResponseDto.from(entity, feedback);
@@ -182,7 +197,8 @@ public class SimulationServiceImpl implements SimulationService {
         checkPermission(currentUser, targetUserId);
 
         // 평가 점수 리스트 가져오기
-        List<EvaluationScoreEntity> entities = simulationScoreRepository.findAllBySimulationAttempt_User_UserId(targetUserId);
+        List<EvaluationScoreEntity> entities = simulationScoreRepository
+                .findAllBySimulationAttempt_User_UserId(targetUserId);
         // 리스트 크기로 시도 개수 카운트
         int completeSimulCount = entities.size();
 
@@ -191,7 +207,7 @@ public class SimulationServiceImpl implements SimulationService {
     }
 
     /**
-     *   공통 검증 로직 모듈화
+     * 공통 검증 로직 모듈화
      */
 
     // UUID 가 잘 넘어왔는지, 존재하는 유저인지 확인 후 userEntity 반환
@@ -202,7 +218,7 @@ public class SimulationServiceImpl implements SimulationService {
         }
         // 존재하는 유저인지 확인
         return userRepository.findById(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
     }
 
     // 서비스/기업 관리자가 아니면서, 요청받은 userId가 본인의 ID가 아닌지 확인

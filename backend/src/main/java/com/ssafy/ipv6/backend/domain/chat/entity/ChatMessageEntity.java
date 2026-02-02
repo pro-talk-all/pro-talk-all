@@ -31,7 +31,11 @@ public class ChatMessageEntity {
     @Column(nullable = false)
     private String sender; // 보낸 사람
 
-    @Column(columnDefinition = "TEXT", nullable = false)
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private ChatMessageDto.MessageType type; // 메시지 타입
+
+    @Column(columnDefinition = "TEXT")
     private String message; // 메시지 내용
 
     @CreatedDate
@@ -39,10 +43,11 @@ public class ChatMessageEntity {
     private LocalDateTime createdAt; // 생성 시간
 
     @Builder
-    private ChatMessageEntity(String roomId, String sender, String message) {
+    private ChatMessageEntity(String roomId, String sender, String message, ChatMessageDto.MessageType type) {
         this.roomId = roomId;
         this.sender = sender;
         this.message = message;
+        this.type = type;
     }
 
     public static ChatMessageEntity from(ChatMessageDto chatMessageDto) {
@@ -50,6 +55,7 @@ public class ChatMessageEntity {
                 .roomId(chatMessageDto.getRoomId())
                 .sender(chatMessageDto.getSender())
                 .message(chatMessageDto.getMessage())
+                .type(chatMessageDto.getType())
                 .build();
     }
 }

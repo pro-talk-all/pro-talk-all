@@ -2,7 +2,6 @@ package com.ssafy.ipv6.backend.domain.simulation.repository;
 
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
-import com.ssafy.ipv6.backend.domain.simulation.entity.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +16,7 @@ public interface ScenarioRepository extends JpaRepository<ScenarioEntity, UUID> 
     // 시나리오와 점수를 함께 가져오기 위한 인터페이스
     interface ScenarioProjection {
         ScenarioEntity getScenario();
+
         Integer getScore();
     }
 

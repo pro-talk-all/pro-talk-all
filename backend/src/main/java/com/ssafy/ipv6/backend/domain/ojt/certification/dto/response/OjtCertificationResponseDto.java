@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -21,12 +20,12 @@ public class OjtCertificationResponseDto {
     private String companyName;
 
     public static OjtCertificationResponseDto from(OjtCertificationEntity entity, String companyName) {
-        return  OjtCertificationResponseDto.builder()
-            .certificationId(entity.getCertificationId())
-            .finalScore(entity.getFinalScore())
-            .issuedAt(entity.getIssuedAt())
-            .companyName(companyName != null ? companyName : "개인")
-            .build();
+        return OjtCertificationResponseDto.builder()
+                .certificationId(entity.getCertificationId())
+                .finalScore(entity.getFinalScore())
+                .issuedAt(entity.getIssuedAt())
+                .companyName(companyName != null ? companyName : "개인")
+                .build();
     }
 
 }

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Admin", description = "시스템 관리자 API")
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/admin")
+@RequestMapping("/admin")
 public class AdminController {
 
     private final AdminService adminService;
@@ -27,9 +27,8 @@ public class AdminController {
     @Operation(summary = "기업 관리자 계정 생성", description = "시스템 관리자가 기업 관리자 계정을 생성합니다.")
     @PostMapping("/company-admins")
     public ResponseEntity<ResponseDto<Void>> createCompanyAdmin(
-        @LoginUser LoginUserDto loginUser,
-        @Valid @RequestBody CreateCompanyAdminRequestDto request
-    ) {
+            @LoginUser LoginUserDto loginUser,
+            @Valid @RequestBody CreateCompanyAdminRequestDto request) {
         adminService.createCompanyAdmin(loginUser, request);
 
         return ResponseDto.success(HttpStatus.CREATED, "기업 관리자 계정이 성공적으로 생성되었습니다.", null);
