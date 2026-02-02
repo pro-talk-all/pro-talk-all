@@ -1,11 +1,7 @@
-// CompanySetting.tsx
-// 메인 콘텐츠 영역에서 Outlet으로 렌더링되는 설정 페이지
-
 import { useState } from "react";
+import { PolicyRegisterModal } from "@/features/companySetting/PolicyRegisterModal";
+import { CultureFitModal } from "@/features/companySetting/CultureFitModal";
 
-/* =====================
-   타입 정의 (임시)
-   ===================== */
 export interface CompanyPolicy {
   id: number;
   year: number;
@@ -17,10 +13,7 @@ export interface CompanyPolicy {
   endDate: string;
   isActive: boolean;
 }
-
-/* =====================
-   더미 데이터
-   ===================== */
+// 더미데이터
 const MOCK_POLICIES: CompanyPolicy[] = [
   {
     id: 1,
@@ -57,9 +50,6 @@ const MOCK_POLICIES: CompanyPolicy[] = [
   },
 ];
 
-/* =====================
-   CompanySetting Page
-   ===================== */
 export function CompanySetting() {
   const [policies] = useState<CompanyPolicy[]>(MOCK_POLICIES);
   const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
@@ -68,114 +58,109 @@ export function CompanySetting() {
   const activePolicy = policies.find((p) => p.isActive);
   const previousPolicies = policies.filter((p) => !p.isActive);
 
+  const handlePolicySubmit = (newPolicy: Omit<CompanyPolicy, "id" | "isActive">) => {
+    const nextId = Math.max(...policies.map(p => p.id)) + 1;
+    setPolicies(prev => [
+      ...prev.map(p => ({ ...p, isActive: false })), // 기존 활성화 정책 비활성화
+      { id: nextId, isActive: true, ...newPolicy }
+    ]);
+  };
+
+  const handleCultureFitSubmit = (text: string) => {
+    console.log("컬쳐핏 등록 내용:", text);
+    // API호출 해야함
+  };
+
   return (
-    <div className="p-8 space-y-8">
+    <div className="w-full flex flex-col gap-8 p-6">
       <h1 className="text-2xl font-bold text-gray-900">설정</h1>
 
       {/* 상단 카드 영역 */}
       <div className="grid grid-cols-2 gap-8">
         {/* 현재 정책 */}
-        <div className="bg-gray-50 rounded-2xl p-6 shadow-sm">
-          <h2 className="text-xl font-bold mb-6">
-            {activePolicy?.year} {activePolicy?.version}
-          </h2>
+        <div className="bg-gray-50 rounded-2xl p-6 relative">
+          {/* 좌상단 타이틀 */}
+          <h2 className="text-xl font-bold mb-6">현재 정책</h2>
+          {/* 우상단 + 버튼 */}
+          <button
+            className="absolute top-6 right-6 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary/80 transition"
+            onClick={() => setIsPolicyModalOpen(true)}
+          >
+            +
+          </button>
 
+          {/* 정책 세부 정보 */}
           {activePolicy && (
             <ul className="space-y-3 text-sm text-gray-700">
-              <li className="flex justify-between">
-                <span>필수 단어 수</span>
-                <span className="font-bold">{activePolicy.requiredWordCount}</span>
-              </li>
-              <li className="flex justify-between">
-                <span>필수 시뮬레이션 횟수</span>
-                <span className="font-bold">{activePolicy.requiredSimulationCount}</span>
-              </li>
-              <li className="flex justify-between">
-                <span>최소 점수 기준</span>
-                <span className="font-bold">{activePolicy.minScore}</span>
-              </li>
-              <li className="flex justify-between">
-                <span>시작일</span>
-                <span className="font-bold">{activePolicy.startDate}</span>
-              </li>
-              <li className="flex justify-between">
-                <span>종료일</span>
-                <span className="font-bold">{activePolicy.endDate}</span>
-              </li>
+              <li className="flex justify-between"><span>연도 / 버전</span><span className="font-bold">{activePolicy.year} {activePolicy.version}</span></li>
+              <li className="flex justify-between"><span>필수 단어 수</span><span className="font-bold">{activePolicy.requiredWordCount}</span></li>
+              <li className="flex justify-between"><span>필수 시뮬레이션 횟수</span><span className="font-bold">{activePolicy.requiredSimulationCount}</span></li>
+              <li className="flex justify-between"><span>최소 점수 기준</span><span className="font-bold">{activePolicy.minScore}</span></li>
+              <li className="flex justify-between"><span>시작일</span><span className="font-bold">{activePolicy.startDate}</span></li>
+              <li className="flex justify-between"><span>종료일</span><span className="font-bold">{activePolicy.endDate}</span></li>
             </ul>
           )}
         </div>
 
-        {/* 이전 정책 */}
-        <div className="bg-gray-50 rounded-2xl p-6 shadow-sm">
-          <h2 className="text-lg font-bold mb-4">이전 정책</h2>
-          <div className="space-y-3 max-h-[300px] overflow-y-auto">
-            {previousPolicies.map((policy) => (
-              <div
-                key={policy.id}
-                className="flex justify-between items-center px-4 py-3 bg-gray-100 rounded-xl"
-              >
-                <span className="font-semibold">
-                  {policy.year} {policy.version}
-                </span>
-              </div>
-            ))}
-          </div>
+        {/* 컬쳐핏 */}
+        <div className="bg-gray-50 rounded-2xl p-6 shadow-sm relative">
+          <h2 className="text-xl font-bold mb-6">컬쳐핏</h2>
+          <button
+            className="absolute top-6 right-6 w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary/80 transition"
+            onClick={() => setIsCultureFitModalOpen(true)}
+          >
+            +
+          </button>
+
+          {/* 컬쳐핏 내용 */}
+          <p className="text-gray-700 text-sm">
+            기업 컬쳐핏 관련 정보가 여기에 표시됩니다.
+          </p>
         </div>
       </div>
 
-      {/* 하단 액션 카드 */}
-      <div className="grid grid-cols-2 gap-8">
-        <button
-          onClick={() => setIsPolicyModalOpen(true)}
-          className="h-[120px] rounded-2xl bg-gray-50 font-bold text-gray-800 hover:bg-gray-100 transition"
-        >
-          새로운 정책 등록
-        </button>
-        <button
-          onClick={() => setIsCultureFitModalOpen(true)}
-          className="h-[120px] rounded-2xl bg-gray-50 font-bold text-gray-800 hover:bg-gray-100 transition"
-        >
-          기업 컬쳐핏 등록
-        </button>
-      </div>
+      {/* 이전 정책 (w-full, 스크롤) */}
+      <div className="bg-gray-50 rounded-2xl p-6 shadow-sm">
+        <h2 className="text-lg font-bold mb-4">이전 정책</h2>
 
-      {isPolicyModalOpen && (
-        <BasicModal title="새로운 정책 등록" onClose={() => setIsPolicyModalOpen(false)} />
-      )}
-      {isCultureFitModalOpen && (
-        <BasicModal title="컬쳐핏 등록" onClose={() => setIsCultureFitModalOpen(false)} />
-      )}
-    </div>
-  );
-}
-
-/* =====================
-   공통 모달 (임시)
-   ===================== */
-interface BasicModalProps {
-  title: string;
-  onClose: () => void;
-}
-
-function BasicModal({ title, onClose }: BasicModalProps) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-[420px] bg-white rounded-2xl p-6 shadow-xl">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="font-bold text-lg">{title}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700">✕</button>
+        {/* 테이블 헤더 */}
+        <div className="grid grid-cols-6 gap-4 text-sm font-medium text-gray-700 border-b border-gray-300 pb-2 mb-2">
+          <span>연도 / 버전</span>
+          <span>필수 단어 수</span>
+          <span>필수 시뮬레이션 횟수</span>
+          <span>최소 점수</span>
+          <span>시작일</span>
+          <span>종료일</span>
         </div>
 
-        <div className="h-[120px] bg-gray-200 rounded-xl mb-6" />
-
-        <button
-          onClick={onClose}
-          className="mx-auto block px-8 py-2 rounded-full bg-gray-200 font-semibold text-gray-600"
-        >
-          완료
-        </button>
+        {/* 정책 리스트 */}
+        <div className="max-h-[300px] overflow-y-auto space-y-2">
+          {previousPolicies.map((policy) => (
+            <div
+              key={policy.id}
+              className="grid grid-cols-6 gap-4 text-sm text-gray-700 bg-gray-100 rounded-xl p-4 items-center"
+            >
+              <span>{policy.year} {policy.version}</span>
+              <span>{policy.requiredWordCount}</span>
+              <span>{policy.requiredSimulationCount}</span>
+              <span>{policy.minScore}</span>
+              <span>{policy.startDate}</span>
+              <span>{policy.endDate}</span>
+            </div>
+          ))}
+        </div>
       </div>
+
+      <PolicyRegisterModal
+        isOpen={isPolicyModalOpen}
+        onClose={() => setIsPolicyModalOpen(false)}
+        onSubmit={handlePolicySubmit}
+      />
+      <CultureFitModal
+        isOpen={isCultureFitModalOpen}
+        onClose={() => setIsCultureFitModalOpen(false)}
+        onSubmit={handleCultureFitSubmit}
+      />
     </div>
   );
 }
