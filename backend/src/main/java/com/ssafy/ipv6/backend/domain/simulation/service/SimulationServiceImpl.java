@@ -8,7 +8,6 @@ import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
 import com.ssafy.ipv6.backend.domain.simulation.entity.EvaluationScoreEntity;
-import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioRequirementEntity;
 import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
@@ -79,21 +78,8 @@ public class SimulationServiceImpl implements SimulationService {
         ScenarioEntity scenario = scenarioRepository.findById(scenarioId)
             .orElseThrow(()-> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
 
-        // scenarioRequirement 유효성 검사
-        ScenarioRequirementEntity requirement = scenario.getRequirements().stream()
-            .findFirst()
-            .orElseThrow(() -> new CustomException(ErrorCode.REQUIREMENT_NOT_FOUND));
-
-        // AI 호출로 시나리오 필수 요건 생성
-        List<String> aiResponse = aiService.generateRequirements(scenario, user.getCompany().getCultureFit(), requirement);
-
        // dto 에 시나리오 정보와 요구사항을 담아 반환
-        return ScenarioDetailResponseDto.builder()
-            .scenarioId(scenarioId)
-            .title(scenario.getTitle())
-            .description(scenario.getDescription())
-            .requirements(aiResponse)
-            .build();
+        return ScenarioDetailResponseDto.fromEntity(scenario);
     }
 
     // 입력값을 받아 AI 총평을 포함하여 DB에 등록
