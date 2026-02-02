@@ -115,14 +115,16 @@ const getWeeksInHalf = (year: number, isFirstHalf: boolean) => {
 };
 
 // ============================================
-// 스타일 상수Ģ
+// 스타일 상수
 // ============================================
 
-/** 블록(셀) 크기 - 16px로 설정하여 직관적으로 보이도록 함 */
-const BLOCK_SIZE = 16; // px
+/** 블록(셀) 기본 크기 - 데스크탑 */
+const BLOCK_SIZE_DESKTOP = 16; // px
+const BLOCK_MARGIN_DESKTOP = 4; // px
 
-/** 블록 간 간격 - 4px로 여유있게 설정 */
-const BLOCK_MARGIN = 4; // px
+/** 블록(셀) 작은 크기 - 모바일/태블릿 */
+const BLOCK_SIZE_MOBILE = 10; // px
+const BLOCK_MARGIN_MOBILE = 2; // px
 
 /** 블록 모서리 둥글기 - 5px로 둥근 사각형 */
 const BLOCK_RADIUS = 5; // px
@@ -139,6 +141,24 @@ function YearlyCalendar({
 }: YearlyCalendarProps) {
     // 현재 날짜 기준으로 초기값 설정
     const currentDate = new Date();
+
+    // 반응형 크기 상태
+    const [isSmallScreen, setIsSmallScreen] = React.useState(false);
+
+    // 화면 크기 감지
+    React.useEffect(() => {
+        const checkScreenSize = () => {
+            setIsSmallScreen(window.innerWidth < 1024);
+        };
+
+        checkScreenSize();
+        window.addEventListener('resize', checkScreenSize);
+        return () => window.removeEventListener('resize', checkScreenSize);
+    }, []);
+
+    // 현재 화면 크기에 맞는 블록 크기
+    const BLOCK_SIZE = isSmallScreen ? BLOCK_SIZE_MOBILE : BLOCK_SIZE_DESKTOP;
+    const BLOCK_MARGIN = isSmallScreen ? BLOCK_MARGIN_MOBILE : BLOCK_MARGIN_DESKTOP;
 
     /** 현재 표시 중인 연도 */
     const [year, setYear] = React.useState(propYear || currentDate.getFullYear());

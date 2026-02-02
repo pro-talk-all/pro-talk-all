@@ -117,44 +117,87 @@ export const MainLayout = ({
         </div>;
     }
 
+    // Sidebar open state for mobile
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
     return (
         <div className="h-screen w-screen flex flex-col bg-[#f3f4f6] overflow-hidden">
             {/* 헤더 */}
             <Header />
 
             <div className="flex flex-1 overflow-hidden mt-14">
-                {/* 사이드바 - 왼쪽 고정 */}
-                <div className="p-2.5 pt-5 pb-5 ">
-                  {/* 역할에 따라 사이드바 전환 */}
-                  {showAdminSidebar ? (
-                    <SidebarCompanyAdmin
-                      userName={userInfo?.name || propUserName}
-                      currentPage={currentPage}
-                      onNavigate={(page) => {
-                          if (page === 'chat') navigate('/app/admin/chat');
-                          else navigate(`/app/${page}`);
-                      }}
-                      onLogout={onLogout}
+                {/* 모바일 햄버거 버튼 */}
+                <button
+                    onClick={() => setIsSidebarOpen(true)}
+                    className="lg:hidden fixed top-[72px] left-4 z-40 p-2 rounded-lg bg-white shadow-md border border-gray-200 hover:bg-gray-50 transition-colors"
+                    aria-label="메뉴 열기"
+                >
+                    <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+
+                {/* 모바일 오버레이 (사이드바 열렸을 때) */}
+                {isSidebarOpen && (
+                    <div
+                        className="lg:hidden fixed inset-0 bg-black/50 z-40 transition-opacity"
+                        onClick={() => setIsSidebarOpen(false)}
                     />
-                  ) : (
-                    <SidebarUser
-                        userName={userInfo?.name || propUserName}
-                        temperature={mannerTemperature}
-                        currentPage={currentPage}
-                        onNavigate={handleNavigate}
-                        onLogout={onLogout}
-                    />
-                  )}
+                )}
+
+                {/* 사이드바 - 반응형 */}
+                <div className={`
+                    fixed lg:static inset-y-0 left-0 z-50
+                    transform transition-transform duration-300 ease-in-out
+                    ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+                    p-2.5 pt-5 pb-5 lg:pt-5
+                    mt-14 lg:mt-0
+                `}>
+                    {/* 모바일에서 닫기 버튼 - 사이드바 카드 안쪽 */}
+                    <button
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="lg:hidden absolute top-8 right-5 p-2 rounded-full hover:bg-gray-200 transition-colors z-50"
+                        aria-label="메뉴 닫기"
+                    >
+                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+
+                    {/* 역할에 따라 사이드바 전환 */}
+                    {showAdminSidebar ? (
+                        <SidebarCompanyAdmin
+                            userName={userInfo?.name || propUserName}
+                            currentPage={currentPage}
+                            onNavigate={(page) => {
+                                setIsSidebarOpen(false);
+                                if (page === 'chat') navigate('/app/admin/chat');
+                                else navigate(`/app/${page}`);
+                            }}
+                            onLogout={onLogout}
+                        />
+                    ) : (
+                        <SidebarUser
+                            userName={userInfo?.name || propUserName}
+                            temperature={mannerTemperature}
+                            currentPage={currentPage}
+                            onNavigate={(page) => {
+                                setIsSidebarOpen(false);
+                                handleNavigate(page);
+                            }}
+                            onLogout={onLogout}
+                        />
+                    )}
                 </div>
 
                 {/* 메인 콘텐츠 */}
-                <main className="flex-1 p-2.5 pt-5 pr-5 w-full">
+                <main className="flex-1 p-2.5 pt-5 pr-5 pl-5 lg:pl-2.5 w-full">
                     <div className="relative mx-auto h-full bg-[#EFEFEF] rounded-2xl border border-1 border-[#D9D9D9] overflow-hidden">
-                      <div className=" pointer-events-none absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#EFEFEF] to-transparent z-10" />
-                      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[#EFEFEF] to-transparent z-10" />
+                        <div className=" pointer-events-none absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#EFEFEF] to-transparent z-10" />
+                        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[#EFEFEF] to-transparent z-10" />
 
                         <div className="h-full overflow-y-auto px-5 pt-6 pb-10 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
-                          <Outlet />
+                            <Outlet />
                         </div>
                     </div>
                 </main>
