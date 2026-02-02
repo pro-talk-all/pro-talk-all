@@ -72,8 +72,8 @@ export const VocabularyListCard = ({
           <button
             onClick={handleButtonClick}
             className={`w-full flex items-center justify-center py-3 text-sm font-bold rounded-full transition-colors shadow-sm ${isSubscribed
-                ? 'bg-gray-400 text-white hover:bg-gray-500'
-                : 'bg-blue-600 text-white hover:bg-blue-700'
+              ? 'bg-gray-400 text-white hover:bg-gray-500'
+              : 'bg-blue-600 text-white hover:bg-blue-700'
               }`}
           >
             {isSubscribed ? '제거하기' : '추가하기'}
