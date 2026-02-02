@@ -11,6 +11,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class DeckSearchResponseDto {
 
+    private UUID subscriptionId;
     private UUID deckId;
     private String deckTitle;
     private DeckType deckType;
