@@ -80,20 +80,15 @@ public class SimulationServiceImpl implements SimulationService {
             .orElseThrow(()-> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
 
         // scenarioRequirement 유효성 검사
-        ScenarioRequirementEntity requirement = scenario.getRequirements().stream()
-            .findFirst()
-            .orElseThrow(() -> new CustomException(ErrorCode.REQUIREMENT_NOT_FOUND));
+//        ScenarioRequirementEntity requirement = scenario.getRequirements().stream()
+//            .findFirst()
+//            .orElseThrow(() -> new CustomException(ErrorCode.REQUIREMENT_NOT_FOUND));
 
         // AI 호출로 시나리오 필수 요건 생성
-        List<String> aiResponse = aiService.generateRequirements(scenario, user.getCompany().getCultureFit(), requirement);
+//        List<String> aiResponse = aiService.generateRequirements(scenario, user.getCompany().getCultureFit(), requirement);
 
        // dto 에 시나리오 정보와 요구사항을 담아 반환
-        return ScenarioDetailResponseDto.builder()
-            .scenarioId(scenarioId)
-            .title(scenario.getTitle())
-            .description(scenario.getDescription())
-            .requirements(aiResponse)
-            .build();
+        return ScenarioDetailResponseDto.fromEntity(scenario);
     }
 
     // 입력값을 받아 AI 총평을 포함하여 DB에 등록
