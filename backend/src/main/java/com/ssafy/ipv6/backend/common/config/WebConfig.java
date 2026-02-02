@@ -24,11 +24,6 @@ public class WebConfig implements WebMvcConfigurer {
     private String apiPrefix;
 
     @Override
-    public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.addPathPrefix(apiPrefix, c -> c.isAnnotationPresent(RestController.class));
-    }
-
-    @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns(apiPrefix + "/**")
