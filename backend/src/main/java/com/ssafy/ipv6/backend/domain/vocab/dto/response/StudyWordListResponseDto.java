@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * 학습 시 해당 단어장의 단어 리스트 DTO

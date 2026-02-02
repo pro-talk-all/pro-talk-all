@@ -7,7 +7,6 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.WordEntity;
-import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.UserDeckSubscriptionRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.UserWordCardRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.WordRepository;
