@@ -63,10 +63,10 @@ export const MyPage : React.FC = () =>{
             <UserInfoSection userName={userName} />
 
             {/* 내 시뮬레이션 기록 섹션 */}
-            <section className="flex-1 flex flex-col">
+            <section className="flex-1 flex flex-col mt-12">
                 {/* 섹션 헤더 */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
-                    <h3 className="text-lg font-bold text-gray-900">내 시뮬레이션 기록</h3>
+                  <h1 className="text-2xl font-bold text-gray-900">내 시뮬레이션 기록</h1>
                     <div className="flex items-center gap-2">
                         {/* 날짜 선택 버튼 */}
                         <div ref={datePickerRef} className="relative">
@@ -101,7 +101,7 @@ export const MyPage : React.FC = () =>{
                 </div>
 
                 {/* 시뮬레이션 기록 리스트 */}
-                <div className="space-y-3 flex-1">
+                <div className="flex-1 overflow-y-auto max-h-[420px] space-y-3 mt-4 p-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
                     {simulationRecords.map((record) => (
                         <SimulationCard key={record.simulAttemptId} record={record} />
                     ))}
