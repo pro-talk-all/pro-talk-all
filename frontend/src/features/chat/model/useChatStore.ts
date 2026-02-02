@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { Client } from '@stomp/stompjs';
-// @ts-expect-error
 import SockJS from 'sockjs-client';
 import api, { getAccessToken } from '@/shared/api/axiosInstance';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
@@ -57,10 +56,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
                     // Handle Signaling & System Messages logic
                     if (['ANSWER', 'ICE'].includes(received.type)) {
-                         // We need to handle this via a helper or direct method call to ScreenShareStore
-                         // But ScreenShareStore manages PC.
-                         // Let's implement a handler function inside the store or call ScreenShareStore.
-                         handleWebRTCMessage(received);
+                        // We need to handle this via a helper or direct method call to ScreenShareStore
+                        // But ScreenShareStore manages PC.
+                        // Let's implement a handler function inside the store or call ScreenShareStore.
+                        handleWebRTCMessage(received);
                     } else if (received.type === 'SCREEN_SHARE_REQUEST') {
                         // Just add to messages, UI handles the rest
                     }

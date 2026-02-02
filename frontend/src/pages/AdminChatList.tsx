@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/shared/api/axiosInstance';
-import { MessageSquare, User, Clock, ChevronRight } from 'lucide-react';
+import { MessageSquare, User, ChevronRight } from 'lucide-react';
 
 interface ChatMessage {
     roomId: string;

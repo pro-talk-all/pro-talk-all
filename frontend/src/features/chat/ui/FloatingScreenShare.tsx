@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import _React, { useEffect, useRef } from 'react';
 import { useScreenShareStore } from '@/features/chat/model/useScreenShareStore';
 import { X, Maximize2 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
