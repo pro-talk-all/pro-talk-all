@@ -1,10 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
-import vocabularyApi from "@features/vocabulary/api/vocabulary.api.ts";
 import { useNavigate } from "react-router-dom";
 import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
 import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
 import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
+import { BackButton } from "@/shared/ui/back-button";
+
 
 // Map backend DTO to frontend Vocabulary type
 const mapDeckToVocabulary = (deck: DeckSearchResponseDto, isSubscribed: boolean = false): Vocabulary => {

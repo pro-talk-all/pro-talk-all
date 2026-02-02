@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMemo } from "react";
-import { BackButton } from "@components/ui/back-button";
+import { BackButton } from "@/shared/ui/back-button";
 
 import type { TestQuestion } from "@features/vocabulary/types/vocabularyTest.types.ts";
 

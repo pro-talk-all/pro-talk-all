@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { TestQuestion } from "@features/vocabulary/types/vocabularyTest.types.ts";
-import { BackButton } from "@components/ui/back-button";
-import { PrevButton } from "@components/ui/prev-button";
-import { NextButton } from "@components/ui/next-button";
-import { ProgressBar } from "@components/ui/progress-bar";
+import { BackButton } from "@/shared/ui/back-button";
+import { PrevButton } from "@/shared/ui/prev-button";
+import { NextButton } from "@/shared/ui/next-button";
+import { ProgressBar } from "@/shared/ui/progress-bar";
 
 // 더미데이터 //
 const DUMMY_QUESTIONS: TestQuestion[] = Array.from({ length: 5 }, (_, i) => ({
