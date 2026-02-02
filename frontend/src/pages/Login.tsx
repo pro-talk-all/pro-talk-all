@@ -2,30 +2,18 @@ import React, { useState } from 'react';
 import { Mail, KeyRound, AlertCircle } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import api from '@/shared/api/axiosInstance';
+import { useAuthStore } from '@/features/auth/model/useAuthStore';
 
-// ============================================
-// TypeScript 타입 정의
-// ============================================
+import type { UserInfo, LoginResponse } from '@/features/auth/model/types';
 
-/**
- * 로그인 API 응답 타입
- * - code: 응답 코드 (예: "SUCCESS")
- * - message: 응답 메시지
- * - data: 성공 시 반환되는 데이터 (토큰 정보 포함)
- */
-interface LoginResponse {
-    code: string;
-    message: string;
-    data: {
-        accessToken: string;  // JWT 액세스 토큰
-    } | null;
-}
 
 // ============================================
 // Login 컴포넌트
 // ============================================
 
 export default function Login() {
+    const login = useAuthStore((state) => state.login);
     // -----------------------------------------
     // React Router Hooks
     // -----------------------------------------
@@ -41,6 +29,7 @@ export default function Login() {
      * - 로그인 성공 후 원래 가려던 페이지로 돌아가기 위해 사용
      */
     const location = useLocation();
+    const from = location.state?.from?.pathname || "/app";
 
     // -----------------------------------------
     // 상태 관리 (State)
@@ -92,32 +81,34 @@ export default function Login() {
 
         try {
             // ----- API 호출 -----
-            // axios.post<LoginResponse>: 응답 타입을 LoginResponse로 지정
-            const response = await axios.post<LoginResponse>(
-                '/api/v1/auth/login',   // API 엔드포인트
-                { email, password },    // 요청 Body (이메일, 비밀번호)
-                {
-                    headers: {
-                        'Content-Type': 'application/json',  // JSON 형식으로 전송
-                    },
-                }
+            // api.post<LoginResponse>: 응답 타입을 LoginResponse로 지정
+            const response = await api.post<LoginResponse>(
+                '/auth/login',   // API 엔드포인트
+                { email, password }    // 요청 Body (이메일, 비밀번호)
             );
 
             // ----- 로그인 성공 처리 -----
             if (response.data.code === 'SUCCESS' && response.data.data) {
-                // 1. 액세스 토큰을 localStorage에 저장
-                // 이후 API 호출 시 Authorization 헤더에 사용
-                localStorage.setItem('accessToken', response.data.data.accessToken);
+                const { accessToken } = response.data.data;
 
-                // 2. 페이지 이동
-                // location.state.from: 로그인 전에 접근하려던 페이지
-                // 없으면 홈('/')으로 이동
-                const from = (location.state as { from?: string })?.from || '/';
+                try {
+                    const userRes = await api.get('/users/', {
+                        headers: { Authorization: `Bearer ${accessToken}` }
+                    });
+                    // ResponseDto wrapper - extract .data.data
+                    const userData = userRes.data.data ?? userRes.data;
+                    // Update Auth Store
+                    login(accessToken, userData as UserInfo);
 
-                // navigate(경로, { replace: true })
-                // replace: true → 현재 페이지를 히스토리에서 대체
-                // 뒤로가기 시 로그인 페이지가 아닌 이전 페이지로 이동
-                navigate(from, { replace: true });
+                    // navigate(경로, { replace: true })
+                    // replace: true → 현재 페이지를 히스토리에서 대체
+                    // 뒤로가기 시 로그인 페이지가 아닌 이전 페이지로 이동
+                    navigate(from, { replace: true });
+
+                } catch (error) {
+                    console.error("Failed to fetch user info after login", error);
+                    setError("사용자 정보를 불러오는데 실패했습니다.");
+                }
             }
         } catch (err) {
             // ----- 에러 처리 -----

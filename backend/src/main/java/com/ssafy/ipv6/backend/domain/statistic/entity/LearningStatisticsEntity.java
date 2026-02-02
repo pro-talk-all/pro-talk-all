@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.boot.context.properties.bind.DefaultValue;
 
 import java.util.UUID;
 
@@ -40,8 +39,9 @@ public class LearningStatisticsEntity {
     private Integer totalSimulCount = 0;
 
     @Builder
-    private LearningStatisticsEntity(UUID userId, Integer scoreComprehension, Integer scoreAccuracy, Integer scoreEtiquette, Integer scoreExpression, Integer scoreClarity,
-                                            Integer totalVocabCount, Integer totalSimulCount) {
+    private LearningStatisticsEntity(UUID userId, Integer scoreComprehension, Integer scoreAccuracy,
+            Integer scoreEtiquette, Integer scoreExpression, Integer scoreClarity,
+            Integer totalVocabCount, Integer totalSimulCount) {
         this.userId = userId;
         this.scoreComprehension = scoreComprehension;
         this.scoreAccuracy = scoreAccuracy;

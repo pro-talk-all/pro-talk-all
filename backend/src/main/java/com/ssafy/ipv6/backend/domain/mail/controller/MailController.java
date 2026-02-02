@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Mail", description = "이메일 인증 API")
 @RestController
-@RequestMapping("/api/v1/mail")
+@RequestMapping("/mail")
 @RequiredArgsConstructor
 public class MailController {
 
@@ -26,8 +26,7 @@ public class MailController {
     @Operation(summary = "인증번호 발송", description = "입력한 이메일로 인증번호를 발송합니다.")
     @PostMapping("/send")
     public ResponseEntity<ResponseDto<Void>> sendVerificationCode(
-        @Valid @RequestBody MailSendRequestDto request
-    ) {
+            @Valid @RequestBody MailSendRequestDto request) {
         mailService.sendVerificationCode(request.getEmail());
         return ResponseDto.success(HttpStatus.OK);
     }
@@ -35,8 +34,7 @@ public class MailController {
     @Operation(summary = "인증번호 확인", description = "발송된 인증번호를 검증합니다.")
     @PostMapping("/verify")
     public ResponseEntity<ResponseDto<Void>> verifyCode(
-        @Valid @RequestBody MailVerificationRequestDto request
-    ) {
+            @Valid @RequestBody MailVerificationRequestDto request) {
         mailService.verifyCode(request.getEmail(), request.getVerificationCode());
         return ResponseDto.success(HttpStatus.OK);
     }

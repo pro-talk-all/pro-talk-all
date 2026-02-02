@@ -2,10 +2,8 @@ package com.ssafy.ipv6.backend.domain.user.service;
 
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.auth.service.PasswordAuthService;
-import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
-import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
 import com.ssafy.ipv6.backend.domain.user.dto.request.UserUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.user.dto.response.UserInfoResponseDto;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
@@ -20,11 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class UserServiceImpl implements UserService{
+public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final CompanyRepository companyRepository;
-    private final RankRepository rankRepository;
     private final PasswordAuthService passwordAuthService;
     private final PasswordEncoder passwordEncoder;
 
@@ -33,7 +29,7 @@ public class UserServiceImpl implements UserService{
     public void updateUser(String email, UserUpdateRequestDto request) {
 
         UserEntity user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         // 비밀번호 인증 상태 확인
         String userId = String.valueOf(user.getUserId());
@@ -53,7 +49,7 @@ public class UserServiceImpl implements UserService{
     public UserInfoResponseDto getUser(String email) {
 
         UserEntity user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         return UserInfoResponseDto.from(user);
     }
@@ -62,7 +58,7 @@ public class UserServiceImpl implements UserService{
     public void verifyPassword(String password, LoginUserDto loginUser) {
 
         UserEntity userEntity = userRepository.findByUserId(loginUser.getUserId())
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         if (!passwordEncoder.matches(password, userEntity.getPassword())) {
             throw new CustomException(ErrorCode.INVALID_CREDENTIALS);

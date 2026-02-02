@@ -61,7 +61,7 @@ services:
     build: ./frontend
     container_name: protalk_frontend
     environment:
-      - VITE_API_URL=https://j10a206.p.ssafy.io/api  # (필요시) 도메인 주소 확인
+      - VITE_API_URL=https://i14a206.p.ssafy.io/api/v1  # (필요시) 도메인 주소 확인
     networks:
       - protalk-net
 
@@ -80,11 +80,40 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       REDIS_HOST: redis
       JWT_SECRET: ${JWT_SECRET}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      GMS_API_KEY: ${GMS_API_KEY}
+      GMS_API_URL: ${GMS_API_URL}
     depends_on:
       - db
       - redis
     networks:
       - protalk-net
+
+  # Jenkins CI/CD
+  #jenkins:
+  #  image: jenkins/jenkins:lts
+  #  container_name: jenkins-server
+  #  restart: always
+
+  #  user: root
+
+  #  ports:
+  #    - "8999:8080"
+  #    - "50000:50000"
+
+  #  volumes:
+  #    - ./jenkins_home:/var/jenkins_home
+
+  #    - /var/run/docker.sock:/var/run/docker.sock
+
+  #    - /usr/bin/docker:/usr/bin/docker
+  #    - /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins
+  #    - /usr/local/bin/docker-compose:/usr/local/bin/docker-compose
+
+  #  environment:
+  #    - TZ=Asia/Seoul
+  #  networks:
+  #    - protalk-net
 
 networks:
   protalk-net:

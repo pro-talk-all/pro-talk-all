@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -36,7 +35,8 @@ public class OjtCertificationEntity {
     private UUID policyId;
 
     @Builder
-    private OjtCertificationEntity(UUID certificationId, Integer finalScore, LocalDateTime issuedAt, UUID userId, UUID companyId, UUID policyId) {
+    private OjtCertificationEntity(UUID certificationId, Integer finalScore, LocalDateTime issuedAt, UUID userId,
+            UUID companyId, UUID policyId) {
         this.certificationId = certificationId;
         this.finalScore = finalScore;
         this.issuedAt = issuedAt;

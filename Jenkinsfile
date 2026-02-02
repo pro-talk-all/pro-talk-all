@@ -20,6 +20,10 @@ pipeline {
 
         MAIL_USERNAME          = credentials('mail-username')
         MAIL_PASSWORD          = credentials('mail-password')
+
+        GMS_API_KEY            = credentials('gms-api-key')
+        GMS_API_URL            = credentials('gms-api-url')
+        GMS_API_FEEDBACK       = credentials('gms-api-feedback')
     }
 
     stages {
@@ -48,6 +52,14 @@ pipeline {
                     # Mail
                     echo "MAIL_USERNAME=$MAIL_USERNAME" >> .env
                     echo "MAIL_PASSWORD=$MAIL_PASSWORD" >> .env
+
+                    # TURN
+                    echo "TURN_SECRET=$TURN_SECRET" >> .env
+
+                    # GMS
+                    echo "GMS_API_KEY=$GMS_API_KEY" >> .env
+                    echo "GMS_API_URL=$GMS_API_URL" >> .env
+                    echo "GMS_API_URL_FEEDBACK=$GMS_API_FEEDBACK" >> .env
 
                     # JWT Secret Key
                     echo "Checking JWT_SECRET file at: $JWT_SECRET"
