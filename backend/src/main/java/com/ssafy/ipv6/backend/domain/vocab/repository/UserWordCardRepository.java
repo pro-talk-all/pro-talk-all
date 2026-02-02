@@ -1,10 +1,12 @@
 package com.ssafy.ipv6.backend.domain.vocab.repository;
 
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.UserWordCardEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +16,6 @@ public interface UserWordCardRepository extends JpaRepository<UserWordCardEntity
 
     //PRIVATE 단어장 구독 취소로 인한 삭제
     void deleteAllByUserDeckSubscription(UserDeckSubscriptionEntity userDeckSubscription);
-
 
     //사용자가 구독한 단어장 수정 시 활성화된 단어 목록
     @Query("""
@@ -58,5 +59,20 @@ public interface UserWordCardRepository extends JpaRepository<UserWordCardEntity
     void deleteAllByUserDeckSubscriptionAndWord_WordIdIn(
         UserDeckSubscriptionEntity subscription,
         List<Long> wordIds
+    );
+
+    //구독한 단어장의 단어 목록 조회
+    @Query("""
+        SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordResponseDto(
+            w.wordId, w.wordTerm, w.wordDescription, w.wordExampleSentence
+        )
+        FROM UserWordCardEntity uwc
+            JOIN uwc.word w
+        WHERE uwc.userDeckSubscription.subscriptionId = :subscriptionId
+            AND uwc.status = 'ACTIVE'
+        ORDER BY uwc.createdAt
+    """)
+    List<StudyWordResponseDto> findStudyWordsBySubscription(
+        @Param("subscriptionId") UUID subscriptionId
     );
 }
