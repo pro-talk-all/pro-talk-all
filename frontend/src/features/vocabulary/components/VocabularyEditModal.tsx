@@ -14,12 +14,13 @@ const MOCK_DATABASE: WordItem[] = Array.from({ length: 100 }, (_,i) => ({
 }));
 
 interface VocabularyEditModalProps {
-  initialWords: WordItem[];
+  initialWords?: WordItem[];
+  mode: "create" | "edit";
   onClose: () => void;
   onSave: (updatedWords: WordItem[]) => void;
 }
 
-export function VocabularyEditModal({ initialWords, onClose, onSave}: VocabularyEditModalProps) {
+export function VocabularyEditModal({ initialWords = [], mode, onClose, onSave}: VocabularyEditModalProps) {
 
   // 현재 내 단어장 상태 관리
   const [myWords, setMyWords] = useState<WordItem[]>(initialWords);
@@ -59,14 +60,14 @@ export function VocabularyEditModal({ initialWords, onClose, onSave}: Vocabulary
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm">
 
       {/* 모달 컨테이너 */}
-      <div className="bg-white w-[60vw] h-[80vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+      <div className="px-6 bg-gray-100 w-[60vw] h-[80vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
 
         {/* 모달 헤더 */}
-        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white shrink-0">
-          <h2 className="text-xl font-bold text-gray-900">단어장 수정</h2>
+        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
+          <h2 className="text-xl font-bold text-gray-900"> {mode === "edit" ? "단어장 수정" : "단어장 생성"}</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer text-gray-500"
+            className="py-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer text-gray-500"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -75,10 +76,10 @@ export function VocabularyEditModal({ initialWords, onClose, onSave}: Vocabulary
         </div>
 
         {/* 모달 본문 */}
-        <div className="flex-1 min-h-0 grid grid-cols-[1fr_auto_1fr] bg-gray-50">
+        <div className="flex-1 min-h-0 grid grid-cols-[2fr_auto_1fr] gap-6">
 
           {/* 좌측 : 단어 검색 컨테이너 */}
-          <div className="flex flex-col py-4 min-h-0 border-r border-gray-200 bg-white">
+          <div className="flex flex-col p-4 min-h-0 bg-white rounded-2xl">
             {/* 검색바 */}
             <div className="relative mb-4 shrink-0">
               <input
@@ -92,13 +93,20 @@ export function VocabularyEditModal({ initialWords, onClose, onSave}: Vocabulary
             </div>
 
             {/* 검색 결과 리스트 */}
-            <div className="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto space-y-2 pr-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
               <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">검색 결과</h3>
               {searchResults.map((item) => (
-                <div key={item.id} className="group flex items-center justify-between p-3 bg-white border border-gray-100 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all">
-                  <div className="flex flex-col">
-                    <span className="font-bold text-gray-800">{item.word}</span>
-                    <span className="text-xs text-gray-500 truncate max-w-[150px]">{item.meaning}</span>
+                <div
+                  key={item.id}
+                  className="group flex items-center justify-between px-5 py-4 bg-gray-50 border border-gray-100 rounded-xl hover:bg-white hover:border-blue-300 hover:shadow-sm transition-all"
+                >
+                  <div className="flex items-center gap-6">
+                    <span className="font-bold text-gray-900 w-[80px]">
+                      {item.word}
+                    </span>
+                    <span className="text-sm text-gray-500 truncate max-w-[220px]">
+                      {item.meaning}
+                    </span>
                   </div>
                   <button
                     onClick={() => handleAddWord(item)}
@@ -113,27 +121,30 @@ export function VocabularyEditModal({ initialWords, onClose, onSave}: Vocabulary
           </div>
 
           {/* 화살표 */}
-          <div className="flex items-center justify-center px-2 bg-gray-50">
-            <div className="p-2 bg-blue-100 rounded-full text-blue-600 animate-pulse">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <div className="flex items-center justify-center">
+            <div className="bg-blue-100 rounded-full text-blue-600">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
             </div>
           </div>
 
           {/* 우측 : 현재 단어장 컨테이너 */}
-          <div className="flex flex-col p-4 min-h-0 border-l border-gray-200 bg-white">
+          <div className="flex flex-col p-4 min-h-0 bg-white rounded-2xl">
             <div className="mb-4 shrink-0 flex justify-between items-end h-[42px] pb-1">
               {/* 높이 맞추기 위한 여백 */}
               <h3 className="textxs font-semibold text-gray-400 uppercase tracking-wider">현재 추가된 단어</h3>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto space-y-2 pr-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
               {myWords.length === 0 ? (
                 <div className="h-full flex items-center justify-center text-gray-400 text-sm">단어가 없습니다.</div>
               ) : (
                 myWords.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between p-3 bg-blue-50/50 border border-blue-100 rounded-lg">
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between px-5 py-4 bg-gray-50 border border-gray-100 rounded-xl"
+                  >
                     {/* 단어 */}
                     <span className="font-bold text-gray-800">{item.word}</span>
 
@@ -153,7 +164,7 @@ export function VocabularyEditModal({ initialWords, onClose, onSave}: Vocabulary
         </div>
 
         {/* 모달 푸터 */}
-        <div className="p-5 border-t border-gray-100 bg-white flex justify-end gap-3 shrink-0">
+        <div className="p-5 flex justify-end gap-3 shrink-0">
           <button
             onClick={onClose}
             className="px-6 py-2.5 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
@@ -162,9 +173,9 @@ export function VocabularyEditModal({ initialWords, onClose, onSave}: Vocabulary
           </button>
           <button
             onClick={handleApply}
-            className="px-8 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-md shadow-blue-200 transition-colors cursor-pointer"
+            className="px-8 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors cursor-pointer"
           >
-            적용하기
+            {mode === "edit" ? "적용하기" : "생성하기"}
           </button>
         </div>
       </div>

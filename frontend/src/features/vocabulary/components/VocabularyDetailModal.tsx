@@ -163,6 +163,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
       {/* 수정 모달 조건부 렌더링 */}
       {isEditOpen && (
         <VocabularyEditModal
+          mode="edit"
           initialWords={DUMMY_WORDS}
           onClose={handleCloseEdit}
           onSave={handleSaveEdit}
