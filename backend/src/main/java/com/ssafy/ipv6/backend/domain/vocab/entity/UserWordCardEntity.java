@@ -5,7 +5,6 @@ import com.ssafy.ipv6.backend.domain.vocab.entity.enums.CardStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -13,7 +12,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "user_word_cards")
-@Getter
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserWordCardEntity extends BaseEntity {
@@ -77,11 +75,4 @@ public class UserWordCardEntity extends BaseEntity {
             .build();
     }
 
-    public void activate() {
-        this.status = CardStatus.ACTIVE;
-    }
-
-    public void suspend() {
-        this.status = CardStatus.SUSPENDED;
-    }
 }

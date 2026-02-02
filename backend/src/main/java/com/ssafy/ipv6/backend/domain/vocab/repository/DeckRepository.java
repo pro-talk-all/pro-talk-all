@@ -16,13 +16,14 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     //기업회원용 단어장 목록 조회
     @Query("""
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
-        null, d.deckId, d.deckTitle, d.deckType,
+        d.deckId, d.deckTitle, d.deckType,
         CASE
             WHEN d.deckType = 'OFFICIAL' THEN 'ProTalkAll'
             ELSE c.companyName
         END,
-        d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0),
-        d.wordsCount, null, d.createdAt
+        d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0), d.wordsCount,
+        COALESCE(MAX(t.isPassed), false),
+        d.createdAt
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
