@@ -5,6 +5,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * 시험 문제 Entity
  */
@@ -19,7 +21,10 @@ public class TestQuestionEntity {
     private Long testQuestionId;
 
     @Column(columnDefinition = "TEXT")
-    private String testQuestionContent;
+    private String testQuestion; // 문제 정의
+
+    @Column(columnDefinition = "TEXT")
+    private String testQuestionContent; // 빈칸 있는 문제 부분
 
     private Integer correctAnswer; //정답 번호
 
@@ -32,4 +37,7 @@ public class TestQuestionEntity {
     @ManyToOne
     @JoinColumn(name = "test_attempt_id", nullable = false)
     private TestAttemptEntity testAttempt;
+
+    @OneToMany(mappedBy = "testQuestion")
+    private List<TestChoiceEntity> choices;
 }
