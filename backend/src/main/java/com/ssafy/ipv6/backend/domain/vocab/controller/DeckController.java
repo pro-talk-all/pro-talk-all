@@ -83,6 +83,7 @@ public class DeckController {
         return ResponseDto.success(HttpStatus.OK, "단어장 수정 정보 조회에 성공했습니다.", deckLists);
     }
 
+    @Operation(summary = "단어장 수정 - 단어 목록 수정", description = "단어장 수정 시 단어 목록을 수정합니다.")
     @PutMapping("my/decks/{subscriptionId}/words")
     public ResponseEntity<ResponseDto<Void>> updateDeckWords(
         @LoginUser UUID userId,

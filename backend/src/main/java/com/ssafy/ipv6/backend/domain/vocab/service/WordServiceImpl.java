@@ -5,8 +5,10 @@ import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordListResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.WordEntity;
-import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.UserDeckSubscriptionRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.UserWordCardRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.WordRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import java.util.UUID;
 public class WordServiceImpl implements WordService {
 
     private final WordRepository wordRepository;
+    private final UserDeckSubscriptionRepository userDeckSubscriptionRepository;
+    private final UserWordCardRepository userWordCardRepository;
 
     /**
      * 모든 단어 조회 (단어장 생성 전)
@@ -44,23 +48,19 @@ public class WordServiceImpl implements WordService {
     /**
      * 구독한 단어장의 모든 단어 조회
      * @param userId 사용자 ID
-     * @param deckId 단어장 ID
+     * @param subscriptionId 구독 ID
      * @return 해당 단어장의 단어 리스트
      */
     @Transactional(readOnly = true)
-    public StudyWordListResponseDto getStudyWords(UUID userId, UUID deckId) {
+    public StudyWordListResponseDto getStudyWords(UUID userId, UUID subscriptionId) {
 
-        List<WordEntity> words = wordRepository.findStudyWords(userId, deckId);
+        UserDeckSubscriptionEntity subscription =
+            userDeckSubscriptionRepository.findBySubscriptionIdAndUser_UserIdAndIsActiveTrue(subscriptionId, userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
 
-        //deck 자체가 없거나 deck은 있지만 내가 구독하지 않았거나 비활성 상태
-        if(words.isEmpty()) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
+        List<StudyWordResponseDto> words =
+            userWordCardRepository.findStudyWordsBySubscription(subscriptionId);
 
-        List<StudyWordResponseDto> responseWords = words.stream()
-            .map(StudyWordResponseDto::fromEntity)
-            .toList();
-
-        return StudyWordListResponseDto.of(deckId, responseWords);
+        return StudyWordListResponseDto.of(words);
     }
 }

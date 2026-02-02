@@ -12,5 +12,5 @@ public interface WordService {
     List<WordSearchResponseDto> search(String keyword);
 
     //구독한 단어장의 모든 단어 조회
-    StudyWordListResponseDto getStudyWords(UUID userId, UUID deckId);
+    StudyWordListResponseDto getStudyWords(UUID userId, UUID subscriptionId);
 }
