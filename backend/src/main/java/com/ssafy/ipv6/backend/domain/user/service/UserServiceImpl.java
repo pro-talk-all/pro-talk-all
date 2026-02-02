@@ -32,10 +32,6 @@ public class UserServiceImpl implements UserService{
     @Transactional
     public void updateUser(String email, UserUpdateRequestDto request) {
 
-        // 빈 문자열 검증
-        validateNotBlank(request.getName(), "이름");
-        validateNotBlank(request.getPhoneNumber(), "전화번호");
-
         UserEntity user = userRepository.findByEmail(email)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
@@ -45,16 +41,12 @@ public class UserServiceImpl implements UserService{
             throw new CustomException(ErrorCode.PASSWORD_AUTH_REQUIRED);
         }
 
-        user.updateProfile(request);
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+
+        user.updateProfile(request, encodedPassword);
 
         // 수정 완료 후 인증 상태 삭제
         passwordAuthService.deleteAuthStatus(userId);
-    }
-
-    private void validateNotBlank(String value, String fieldName) {
-        if (value != null && value.isBlank()) {
-            throw new CustomException(ErrorCode.INVALID_INPUT);
-        }
     }
 
     @Override
