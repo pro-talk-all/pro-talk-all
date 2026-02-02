@@ -1,40 +1,81 @@
-
+import { useState, useEffect, useMemo } from 'react';
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
+import vocabularyApi from "@features/vocabulary/api/vocabulary.api.ts";
 import { useNavigate } from "react-router-dom";
+import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
+import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
+import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
-import {useMemo, useState} from "react";
-import {VocabularyDetailModal} from "@features/vocabulary/components/VocabularyDetailModal.tsx";
-import {VocabularyListCard} from "@features/vocabulary/components/VocabularyListCard.tsx";
-import { BackButton } from "@components/ui/back-button";
+// Map backend DTO to frontend Vocabulary type
+const mapDeckToVocabulary = (deck: DeckSearchResponseDto, isSubscribed: boolean = false): Vocabulary => {
+  const progress = {
+    current: deck.correctCount || 0,
+    total: deck.totalWordCount,
+  };
 
-// 목업 데이터
-const MOCK_DATA: Vocabulary[] = [
-  { id: '1', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
-  { id: '2', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true},
-  { id: '3', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: true },
-  { id: '4', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
-  { id: '5', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true },
-  { id: '6', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: true },
-  { id: '7', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: false },
-  { id: '8', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: false },
-  { id: '9', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: false },
-  { id: '10', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: false },
-  { id: '11', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: false },
-  { id: '12', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: false },
-
-];
+  return {
+    id: deck.deckId,
+    title: deck.deckTitle,
+    creator: deck.ownerName,
+    status: isSubscribed ? (deck.passed ? 'completed' : 'learning') : 'not-started',
+    progress,
+    score: deck.passed ? Math.round((progress.current / progress.total) * 100) : undefined,
+    wordCount: deck.totalWordCount,
+  };
+};
 
 export function VocabularyListPage() {
   const navigate = useNavigate();
 
   const [searchTerm, setSearchTerm] = useState("");
-
-  // 선택된 단어장의 데이터 관리하는 useState //
+  const [vocabularies, setVocabularies] = useState<Vocabulary[]>([]);
+  const [subscribedDeckIds, setSubscribedDeckIds] = useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedVocab, setSelectedVocab] = useState<Vocabulary | null>(null);
 
+  useEffect(() => {
+    const fetchDecks = async () => {
+      try {
+        setIsLoading(true);
+
+        // Fetch both available decks and subscribed decks
+        const [availableDecksResponse, myDecksResponse] = await Promise.all([
+          vocabularyApi.getAvailableDecks(),
+          vocabularyApi.getMyDecks(),
+        ]);
+
+        // Handle both array response and object with decks property
+        const availableDecks = Array.isArray(availableDecksResponse)
+          ? availableDecksResponse
+          : (availableDecksResponse?.decks || []);
+        const myDecks = Array.isArray(myDecksResponse)
+          ? myDecksResponse
+          : (myDecksResponse?.decks || []);
+
+        // Create set of subscribed deck IDs
+        const subscribedIds = new Set(myDecks.map(deck => deck.deckId));
+        setSubscribedDeckIds(subscribedIds);
+
+        // Map decks to vocabulary format
+        const mappedVocabs = availableDecks.map(deck =>
+          mapDeckToVocabulary(deck, subscribedIds.has(deck.deckId))
+        );
+        setVocabularies(mappedVocabs);
+      } catch (err) {
+        console.error('Failed to fetch decks:', err);
+        setError('단어장을 불러오는데 실패했습니다.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDecks();
+  }, []);
+
   const handleClick = (id: string) => {
-    const target = MOCK_DATA.find(v => v.id === id);
-    if(target) setSelectedVocab(target);
+    const target = vocabularies.find(v => v.id === id);
+    if (target) setSelectedVocab(target);
   };
 
   const handleCloseModal = () => {
@@ -45,11 +86,69 @@ export function VocabularyListPage() {
     navigate('/app/vocabulary');
   };
 
+  const handleSubscribe = async (deckId: string) => {
+    try {
+      await vocabularyApi.subscribeDeck(deckId);
+
+      // Update local state
+      setSubscribedDeckIds(prev => new Set(prev).add(deckId));
+      setVocabularies(prev =>
+        prev.map(vocab =>
+          vocab.id === deckId
+            ? { ...vocab, status: 'learning' as const }
+            : vocab
+        )
+      );
+    } catch (err) {
+      console.error('Failed to subscribe deck:', err);
+      alert('단어장 구독에 실패했습니다.');
+    }
+  };
+
+  const handleUnsubscribe = async (deckId: string) => {
+    try {
+      await vocabularyApi.unsubscribeDeck(deckId);
+
+      // Update local state
+      setSubscribedDeckIds(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(deckId);
+        return newSet;
+      });
+      setVocabularies(prev =>
+        prev.map(vocab =>
+          vocab.id === deckId
+            ? { ...vocab, status: 'not-started' as const }
+            : vocab
+        )
+      );
+    } catch (err) {
+      console.error('Failed to unsubscribe deck:', err);
+      alert('단어장 구독 취소에 실패했습니다.');
+    }
+  };
+
   const filteredData = useMemo(() => {
-    return MOCK_DATA.filter((vocab) =>
+    return vocabularies.filter((vocab) =>
       vocab.title.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [searchTerm]);
+  }, [searchTerm, vocabularies]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-gray-600">단어장을 불러오는 중...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-red-600">{error}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
@@ -87,6 +186,9 @@ export function VocabularyListPage() {
               key={vocab.id}
               data={vocab}
               onClick={handleClick}
+              isSubscribed={subscribedDeckIds.has(vocab.id)}
+              onSubscribe={() => handleSubscribe(vocab.id)}
+              onUnsubscribe={() => handleUnsubscribe(vocab.id)}
             />
           ))}
         </div>
@@ -108,4 +210,3 @@ export function VocabularyListPage() {
     </div>
   );
 }
-

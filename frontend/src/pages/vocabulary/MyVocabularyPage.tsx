@@ -1,153 +1,60 @@
-
+import { useState, useEffect } from 'react';
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useNavigate } from "react-router-dom";
 import { VocabularyCard } from "@features/vocabulary/components/VocabularyCard.tsx";
 import { AddVocabularyCard } from "@features/vocabulary/components/AddVocabularyCard.tsx";
-import {useState} from "react";
-import {VocabularyDetailModal} from "@features/vocabulary/components/VocabularyDetailModal.tsx";
+import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
+import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
-// 목업 데이터
-const MOCK_DATA: Vocabulary[] = [
-  {
-    id: '1',
-    title: '사회생활 기초용어 1',
-    creator: 'PROTALKALL',
-    status: 'learning',
-    progress: { current: 10, total: 50 },
-    wordCount: 50,
-    isCompany: true,
-    completionCriteria:30,
-  },
-  {
-    id: '2',
-    title: '사회생활 기초용어 1',
-    creator: 'PROTALKALL',
-    status: 'learning',
-    progress: { current: 20, total: 50 },
-    wordCount: 50,
-    isCompany: false,
-    completionCriteria:30,
-  },
-  {
-    id: '3',
-    title: '사회생활 기초용어 1',
-    creator: 'PROTALKALL',
-    status: 'learning',
-    progress: { current: 20, total: 50 },
-    wordCount: 50,
-    isCompany: true,
-    completionCriteria:30,
-  },
-  {
-    id: '4',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'learning',
-    progress: { current: 10, total: 50 },
-    wordCount: 50,
-    isCompany: true,
-    completionCriteria:30,
-  },
-  {
-    id: '5',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 100,
-    wordCount: 50,
-    isCompany: true,
-    completionCriteria:30,
-  },
-  {
-    id: '6',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 92,
-    wordCount: 50,
-    isCompany: true,
-    completionCriteria:30,
-  },
-  {
-    id: '7',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 92,
-    wordCount: 50,
-    isCompany: true,
-    completionCriteria:30,
-  },
-  {
-    id: '8',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 92,
-    wordCount: 50,
-    isCompany: false,
-    completionCriteria:30,
-  },
-  {
-    id: '9',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 92,
-    wordCount: 50,
-    isCompany: false,
-    completionCriteria:30,
-  },
-  {
-    id: '10',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 92,
-    wordCount: 50,
-    isCompany: false,
-    completionCriteria:30,
-  },
-  {
-    id: '11',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 92,
-    wordCount: 50,
-    isCompany: false,
-    completionCriteria:30,
-  },
-  {
-    id: '12',
-    title: '사회생활 기초용어 1',
-    creator: '홍길동',
-    status: 'completed',
-    progress: { current: 50, total: 50 },
-    score: 92,
-    wordCount: 50,
-    isCompany: false,
-    completionCriteria:10,
-  },
+// Map backend DTO to frontend Vocabulary type
+const mapDeckToVocabulary = (deck: DeckSearchResponseDto): Vocabulary => {
+  const progress = {
+    current: deck.correctCount || 0,
+    total: deck.totalWordCount,
+  };
 
-];
+  return {
+    id: deck.deckId,
+    title: deck.deckTitle,
+    creator: deck.ownerName,
+    status: deck.passed ? 'completed' : 'learning',
+    progress,
+    score: deck.passed ? Math.round((progress.current / progress.total) * 100) : undefined,
+    wordCount: deck.totalWordCount,
+  };
+};
 
 export function MyVocabularyPage() {
   const navigate = useNavigate();
 
-  // 선택된 단어장의 데이터 관리하는 useState //
+  const [vocabularies, setVocabularies] = useState<Vocabulary[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedVocab, setSelectedVocab] = useState<Vocabulary | null>(null);
 
+  useEffect(() => {
+    const fetchMyDecks = async () => {
+      try {
+        setIsLoading(true);
+        const response = await vocabularyApi.getMyDecks();
+        // Handle both array response and object with decks property
+        const decks = Array.isArray(response) ? response : (response?.decks || []);
+        const mappedVocabs = decks.map(mapDeckToVocabulary);
+        setVocabularies(mappedVocabs);
+      } catch (err) {
+        console.error('Failed to fetch my decks:', err);
+        setError('단어장을 불러오는데 실패했습니다.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchMyDecks();
+  }, []);
+
   const handleClick = (id: string) => {
-    const target = MOCK_DATA.find(v => v.id === id);
-    if(target) setSelectedVocab(target);
+    const target = vocabularies.find(v => v.id === id);
+    if (target) setSelectedVocab(target);
   };
 
   const handleCloseModal = () => {
@@ -157,6 +64,22 @@ export function MyVocabularyPage() {
   const handleGoToAllVocab = () => {
     navigate('/app/vocabulary/all');
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-gray-600">단어장을 불러오는 중...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-red-600">{error}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
@@ -177,8 +100,8 @@ export function MyVocabularyPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 pb-10 ">
-        {MOCK_DATA.map((vocab) => (
-          <VocabularyCard key={vocab.id} data={vocab} onClick={handleClick}/>
+        {vocabularies.map((vocab) => (
+          <VocabularyCard key={vocab.id} data={vocab} onClick={handleClick} />
         ))}
         <AddVocabularyCard onClick={handleGoToAllVocab} />
       </div>
@@ -194,4 +117,3 @@ export function MyVocabularyPage() {
     </div>
   );
 }
-

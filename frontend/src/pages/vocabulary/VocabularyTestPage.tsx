@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type {TestQuestion} from "@features/vocabulary/types/vocabularyTest.types.ts";
+import type { TestQuestion } from "@features/vocabulary/types/vocabularyTest.types.ts";
 import { BackButton } from "@components/ui/back-button";
 import { PrevButton } from "@components/ui/prev-button";
 import { NextButton } from "@components/ui/next-button";
@@ -13,9 +13,9 @@ const DUMMY_QUESTIONS: TestQuestion[] = Array.from({ length: 5 }, (_, i) => ({
   content: `문제 샘플 ${i + 1} \n 문제샘플 ${i + 1} \n 문제샘플 ${i + 1}`,
   options: [
     { id: 1, text: "오답 보기" },
-    { id: 2, text: "정답인 보기"},
-    { id: 3, text: "오답 보기"},
-    { id: 4, text: "오답 보기"},
+    { id: 2, text: "정답인 보기" },
+    { id: 3, text: "오답 보기" },
+    { id: 4, text: "오답 보기" },
   ],
   correctOptionId: 2,
 }));
@@ -45,7 +45,7 @@ export function VocabularyTestPage() {
   }
 
   const handleSelectOption = (optionId: number) => {
-    setUserAnswers(prev => ({ ...prev, [currentIndex]: optionId}));
+    setUserAnswers(prev => ({ ...prev, [currentIndex]: optionId }));
   };
 
   const handleGoToResult = () => {
@@ -63,7 +63,7 @@ export function VocabularyTestPage() {
       <div className="h-full flex items-center justify-center p-8">
         <div className="bg-white p-10 rounded-3xl text-center max-w-sm w-full">
           <h2 className="text-2xl font-black mb-4">테스트 종료</h2>
-          <p className="text-gray-500 mb-8">모든 문제를 풀었습니다.<br/>결과를 확인해보세요!</p>
+          <p className="text-gray-500 mb-8">모든 문제를 풀었습니다.<br />결과를 확인해보세요!</p>
           <button
             onClick={handleGoToResult}
             className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all"
@@ -121,14 +121,14 @@ export function VocabularyTestPage() {
                   onClick={() => handleSelectOption(option.id)}
                   className={`w-full py-6 px-8 rounded-2xl border-2 transition-all flex items-center gap-4 group
                     ${userAnswers[currentIndex] === option.id ? "border-blue-600 bg-blue-50"
-                    : "border-white bg-white hover:border-blue-200"}
+                      : "border-white bg-white hover:border-blue-200"}
                   `}
                 >
                   <span
                     className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm
                       ${userAnswers[currentIndex] === option.id
-                      ? "bg-blue-600 text-white"
-                      : "bg-green-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-600"}
+                        ? "bg-blue-600 text-white"
+                        : "bg-green-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-600"}
                     `}
                   >
                     {idx + 1}

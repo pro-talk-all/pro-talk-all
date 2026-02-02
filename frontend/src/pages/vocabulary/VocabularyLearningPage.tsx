@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { VocabularyLearningCard } from "@features/vocabulary/components/VocabularyLearningCard.tsx";
-import { BackButton } from "@components/ui/back-button";
-import { PrevButton } from "@components/ui/prev-button";
-import { NextButton } from "@components/ui/next-button";
-import { ProgressBar } from "@components/ui/progress-bar";
+import { BackButton } from "@/shared/ui/back-button";
+import { PrevButton } from "@/shared/ui/prev-button";
+import { NextButton } from "@/shared/ui/next-button";
+import { ProgressBar } from "@/shared/ui/progress-bar";
 
 export interface WordItem {
   id: number;
@@ -13,7 +13,7 @@ export interface WordItem {
   example?: string;
 }
 
-const DUMMY_LEARNING_WORDS: WordItem[] = Array.from({ length: 10 }, (_,i) => ({
+const DUMMY_LEARNING_WORDS: WordItem[] = Array.from({ length: 10 }, (_, i) => ({
   id: i,
   word: `단어 테스트 ${i + 1}`,
   meaning: `단어 뜻에 대한 설명입니다 입니다 입니다. ${i + 1}`,
@@ -71,10 +71,10 @@ export function VocabularyLearningPage() {
           </div>
 
           {/* 다음 버튼 */}
-            <NextButton
-              onClick={handleNext}
-              disabled={currentIndex === words.length}
-            />
+          <NextButton
+            onClick={handleNext}
+            disabled={currentIndex === words.length}
+          />
         </div>
 
 

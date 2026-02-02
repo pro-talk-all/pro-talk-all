@@ -1,4 +1,4 @@
-export type VocabularyStatus = 'learning' | 'completed';
+export type VocabularyStatus = 'learning' | 'completed' | 'not-started';
 
 export interface Vocabulary {
   id: string;

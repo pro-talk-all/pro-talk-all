@@ -1,7 +1,6 @@
 package com.ssafy.ipv6.backend.domain.vocab.entity;
 
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
-import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -22,9 +21,9 @@ public class DeckStudyLogEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long deckStudyLogId;
 
-    private LocalDateTime studyAt; //공부시각
+    private LocalDateTime studyAt; // 공부시각
 
-    private Integer studyDuration; //공부시간
+    private Integer studyDuration; // 공부시간
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "deck_id", nullable = false)

@@ -14,7 +14,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class SimulationResultDetailResponseDto { // 이전 시뮬레이션 기록 상세 조회 DTO
+public class SimulationResultDetailResponseDto { // 이전 시뮬레이션 기록 상세 조회 DTO, 사용자가 보낸 메일 화면
     private UUID simulAttemptId;
     private String description;
     private List<String> requirements;
@@ -24,22 +24,22 @@ public class SimulationResultDetailResponseDto { // 이전 시뮬레이션 기�
     private String senderName;
     private String senderEmail;
 
-    // 받는 사람 정보 (이미지 상의 '홍길동')
+    // 받는 사람 정보
     private String recipientRole;
 
-    // 메일 헤더 정보
+    // 사용자가 보낸 메일 정보
     private String userSubject;
     private String userCc;
     private String userBcc;
     private String attachmentTitle;
 
-    // 메일 본문 (화면 중간 회색 박스)
+    // 메일 본문
     private String inputContent;
 
-    // AI 분석 리포트 (필드 타입을 String 리스트로 맞춤)
+    // AI 분석 리포트
     private List<String> feedbackReasons;
 
-    public static SimulationResultDetailResponseDto from(SimulationAttemptEntity entity, List<String> feedbackReasons) {
+    public static SimulationResultDetailResponseDto from(SimulationAttemptEntity entity, SimulationAttemptEntity feedbackReasons) {
         List<String> requirements = Arrays.stream(entity.getSimulQuestion().split("\n"))
             .filter(s -> !s.isBlank())
             .toList();
@@ -57,7 +57,7 @@ public class SimulationResultDetailResponseDto { // 이전 시뮬레이션 기�
             .userBcc(entity.getUserBcc())
             .attachmentTitle(entity.getAttachmentTitle())
             .inputContent(entity.getInputContent())
-            .feedbackReasons(feedbackReasons) // AI 로직 구현 후 추가/수정 필요
+            .feedbackReasons(Arrays.stream(feedbackReasons.getAiTotalContent().split("\n")).toList())
             .build();
     }
 }

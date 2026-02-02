@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import type { Simulation, SimulationCategory } from '../types/simulation.types';
 import { SimulationCard } from './SimulationCard';
-import { Button } from '@/components/ui/button';
-import { ButtonGroup } from '@/components/ui/button-group';
+import { Button } from "@/shared/ui/button";
+import { ButtonGroup } from "@/shared/ui/button-group";
 
 interface SimulationListProps {
     simulations: Simulation[];

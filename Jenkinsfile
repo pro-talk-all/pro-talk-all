@@ -23,6 +23,7 @@ pipeline {
 
         GMS_API_KEY            = credentials('gms-api-key')
         GMS_API_URL            = credentials('gms-api-url')
+        GMS_API_FEEDBACK       = credentials('gms-api-feedback')
     }
 
     stages {
@@ -58,6 +59,7 @@ pipeline {
                     # GMS
                     echo "GMS_API_KEY=$GMS_API_KEY" >> .env
                     echo "GMS_API_URL=$GMS_API_URL" >> .env
+                    echo "GMS_API_URL_FEEDBACK=$GMS_API_FEEDBACK" >> .env
 
                     # JWT Secret Key
                     echo "Checking JWT_SECRET file at: $JWT_SECRET"

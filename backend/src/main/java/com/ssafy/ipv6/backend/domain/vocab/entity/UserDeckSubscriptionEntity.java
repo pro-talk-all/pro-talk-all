@@ -63,4 +63,14 @@ public class UserDeckSubscriptionEntity extends BaseEntity {
             .deck(deck)
             .build();
     }
+    //재구독
+    public void activate() {
+        this.isActive = true;
+        this.lastSyncedAt = LocalDateTime.now();
+    }
+
+    //구독 취소
+    public void deactivate() {
+        this.isActive = false;
+    }
 }
