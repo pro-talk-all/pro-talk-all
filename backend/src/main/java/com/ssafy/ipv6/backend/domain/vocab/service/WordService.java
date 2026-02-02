@@ -13,4 +13,9 @@ public interface WordService {
 
     //구독한 단어장의 모든 단어 조회
     StudyWordListResponseDto getStudyWords(UUID userId, UUID subscriptionId);
+
+    // 언어 정보 나눔터 온용어에서 단어 수집
+    void saveWordsEfficiently(List<WordDto> wordDtos);
+
+    // 한국어 기초 사전에서 단어 수집
 }

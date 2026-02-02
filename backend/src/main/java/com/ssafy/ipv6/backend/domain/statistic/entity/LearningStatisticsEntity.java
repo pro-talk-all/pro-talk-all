@@ -54,11 +54,11 @@ public class LearningStatisticsEntity {
     }
 
     public void updateScores(int comp, int acc, int eti, int exp, int clar) {
-        this.scoreComprehension = calculateAvg(this.scoreComprehension, comp);
-        this.scoreAccuracy = calculateAvg(this.scoreAccuracy, acc);
-        this.scoreEtiquette = calculateAvg(this.scoreEtiquette, eti);
-        this.scoreExpression = calculateAvg(this.scoreExpression, exp);
-        this.scoreClarity = calculateAvg(this.scoreClarity, clar);
+        this.scoreComprehension = calculateAvg(this.scoreComprehension != null ? this.scoreComprehension : 0, comp);
+        this.scoreAccuracy = calculateAvg(this.scoreAccuracy != null ? this.scoreAccuracy : 0, acc);
+        this.scoreEtiquette = calculateAvg(this.scoreEtiquette != null ? this.scoreEtiquette : 0, eti);
+        this.scoreExpression = calculateAvg(this.scoreExpression != null ? this.scoreExpression : 0, exp);
+        this.scoreClarity = calculateAvg(this.scoreClarity != null ? this.scoreClarity : 0, clar);
 
     }
 

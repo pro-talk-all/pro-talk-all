@@ -6,20 +6,29 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordListResponseDto
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.WordDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.WordEntity;
 import com.ssafy.ipv6.backend.domain.vocab.repository.UserDeckSubscriptionRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.UserWordCardRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.WordRepository;
+import java.sql.PreparedStatement;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WordServiceImpl implements WordService {
+
+    private final JdbcTemplate jdbcTemplate;
+
+    private static final int BATCH_SIZE = 1000;
 
     private final WordRepository wordRepository;
     private final UserDeckSubscriptionRepository userDeckSubscriptionRepository;
@@ -62,5 +71,35 @@ public class WordServiceImpl implements WordService {
             userWordCardRepository.findStudyWordsBySubscription(subscriptionId);
 
         return StudyWordListResponseDto.of(words);
+    }
+
+    public void saveWordsFromKli(List<WordDto> wordDtos) {
+        log.info("총 {} 건의 데이터 저장을 시작합니다.", wordDtos.size());
+        long startTime = System.currentTimeMillis();
+
+        for (int i = 0; i < wordDtos.size(); i += BATCH_SIZE) {
+            List<WordDto> batchList = wordDtos.subList(
+                i,
+                Math.min(i + BATCH_SIZE, wordDtos.size())
+            );
+            batchInsert(batchList);
+            log.debug("{} ~ {} 번째 데이터 저장 완료", i, i + batchList.size());
+
+            long endTime = System.currentTimeMillis();
+            log.info("저장 완료. 소요 시간: {}ms", (endTime - startTime));
+        }
+    }
+
+    private void batchInsert(List<WordDto> batchList) {
+        String sql = "INSERT INTO words (word, definition, type) VALUES (?, ?, ?)";
+
+        jdbcTemplate.batchUpdate(sql,
+            batchList,
+            batchList.size(),
+            (PreparedStatement ps, WordDto argument) -> {
+                ps.setString(1, argument.word());
+                ps.setString(2, argument.definition());
+                ps.setString(3, argument.type());
+            });
     }
 }

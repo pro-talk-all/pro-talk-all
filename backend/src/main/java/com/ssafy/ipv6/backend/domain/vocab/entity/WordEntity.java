@@ -27,4 +27,10 @@ public class WordEntity {
     //예문
     @Column(columnDefinition = "TEXT")
     private String wordExampleSentence;
+
+    public WordEntity(String wordTerm, String wordDescription, String wordExampleSentence){
+        this.wordTerm = wordTerm;
+        this.wordDescription = wordDescription;
+        this.wordExampleSentence = wordExampleSentence;
+    }
 }
