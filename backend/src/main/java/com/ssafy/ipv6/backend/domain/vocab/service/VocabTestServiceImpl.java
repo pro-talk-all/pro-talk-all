@@ -8,17 +8,16 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.DeckWordMapEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.TestQuestionEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
 import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.DeckWordMapRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.UserDeckSubscriptionRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -28,13 +27,15 @@ public class VocabTestServiceImpl implements VocabTestService {
     private final DeckWordMapRepository deckWordMapRepository;
     private final VocabTestRepository vocabTestRepository;
     private final CompanyRepository companyRepository;
+    private final UserDeckSubscriptionRepository userDeckSubscriptionRepository;
+
 
     @Override
     @Transactional(readOnly = true)
     public VocabTestResponseDto getTestList(UUID deckId, LoginUserDto user, Integer count) {
         // 단어장, 회사 유효성 검사 (404)
         DeckEntity deck = checkDeckValidation(deckId, user.getCompanyId());
-        // deckId, companyId 유효성 검사, 권한 없음 (403)
+        // deckId, companyId 유효성 검사, 구독 여부 검사, 권한 없음 (403)
         checkAccessAuthority(deck, user);
 
         // 해당 단어장의 단어 리스트 조회
@@ -119,5 +120,9 @@ public class VocabTestServiceImpl implements VocabTestService {
                 throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
             }
         }
+
+        // 단어장 구독 여부 확인
+        userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(user.getUserId(), deck.getDeckId())
+            .orElseThrow(()-> new CustomException(ErrorCode.FORBIDDEN_ACCESS));
     }
 }
