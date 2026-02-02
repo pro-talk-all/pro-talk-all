@@ -21,6 +21,7 @@ public interface WordRepository extends JpaRepository<WordEntity, Long> {
     WHERE uds.user.userId = :userId
     AND uds.deck.deckId = :deckId
     AND uds.isActive = true
+    AND uwc.status = 'ACTIVE'
     ORDER BY uwc.createdAt
 """)
     List<WordEntity> findStudyWords(@Param("userId")UUID userId, @Param("deckId") UUID deckId);
