@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import api from "@/shared/api/axiosInstance";
 import axios from 'axios';
 import './SignUp.css';
+import {Header} from "@shared/ui/layout";
 
 // ============================================
 // TypeScript 타입 정의
@@ -287,6 +288,7 @@ export default function SignUp() {
     // -----------------------------------------
     return (
         <div className="signup-page-wrapper bg-background-light font-sans">
+          <Header/>
                         <main className="signup-card bg-card-light w-full max-w-4xl rounded-xl shadow-custom border border-gray-100">
                             {/* 페이지 타이틀 */}
                             <h1 className="signup-title text-3xl font-bold text-text-light tracking-tight text-left">

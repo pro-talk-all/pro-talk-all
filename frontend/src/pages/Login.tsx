@@ -6,6 +6,7 @@ import api from '@/shared/api/axiosInstance';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
 
 import type { UserInfo, LoginResponse } from '@/features/auth/model/types';
+import {Header} from "@shared/ui/layout";
 
 
 // ============================================
@@ -148,6 +149,7 @@ export default function Login() {
     return (
         // 전체 페이지 컨테이너 (배경색, 중앙 정렬)
         <div className="bg-background-light font-sans flex items-center justify-center min-h-screen">
+            <Header/>
             {/* 메인 콘텐츠 영역 (최대 너비 제한) */}
             <main className="w-full max-w-md p-6">
                 {/* 로그인 카드 (흰색 배경, 둥근 모서리, 그림자) */}
