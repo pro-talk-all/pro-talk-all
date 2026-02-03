@@ -22,7 +22,7 @@ import java.util.UUID;
 
 @RestController
 @Tag(name = " Deck", description = "단어장 API")
-@RequestMapping("/api/v1/vocab")
+@RequestMapping("/vocab")
 @RequiredArgsConstructor
 public class DeckController {
 
@@ -80,9 +80,10 @@ public class DeckController {
     ) {
         DeckEditResponseDto deckLists = deckService.getDeckEditInfo(subscriptionId, userId);
 
-        return ResponseDto.success(HttpStatus.OK, "단어장 수정 정보 조회에 성공했습니다.", deckLists);
+        return ResponseDto.success(HttpStatus.OK, "학습 할 단어장 수정 정보 조회에 성공했습니다.", deckLists);
     }
 
+    @Operation(summary = "단어장 수정 - 단어 목록 수정", description = "단어장 수정 시 단어 목록을 수정합니다.")
     @PutMapping("my/decks/{subscriptionId}/words")
     public ResponseEntity<ResponseDto<Void>> updateDeckWords(
         @LoginUser UUID userId,
@@ -92,6 +93,13 @@ public class DeckController {
         deckService.updateDeckWords(subscriptionId, userId, request);
 
         return ResponseDto.success(HttpStatus.OK, "단어장 수정에 성공했습니다.", null);
+    }
+
+    @GetMapping("admin/decks/{deckId}/edit")
+    public ResponseEntity<ResponseDto<DeckEditResponseDto>> getAdminDeckEditWords(@PathVariable UUID deckId) {
+        DeckEditResponseDto deckList = deckService.getAdminDeckEditInfo(deckId);
+
+        return ResponseDto.success(HttpStatus.OK, "관리자 단어장 수정 정보 조회에 성공했습니다.", deckList);
     }
 
 }

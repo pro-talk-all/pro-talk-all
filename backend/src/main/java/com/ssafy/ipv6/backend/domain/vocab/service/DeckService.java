@@ -32,4 +32,7 @@ public interface DeckService {
 
     //구독한 단어장 수정
     void updateDeckWords(UUID subscriptionId, UUID userId, DeckUpdateRequestDto request);
+
+    //관리자가 단어장 수정 시 단어 목록 조회
+    DeckEditResponseDto getAdminDeckEditInfo(UUID deckId);
 }

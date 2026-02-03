@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -370,5 +371,40 @@ public class DeckServiceImpl implements DeckService {
                 }
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    public DeckEditResponseDto getAdminDeckEditInfo(UUID deckId) {
+
+        //단어장 유무 확인
+        deckRepository.findById(deckId)
+            .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //해당 단어장에 포함된 단어 조회
+        List<DeckWordMapEntity> deckWordMaps = deckWordMapRepository.findAllByDeck_DeckId(deckId);
+
+        Set<Long> inDeckWordIds = deckWordMaps.stream()
+            .map(map -> map.getWord().getWordId())
+            .collect(Collectors.toSet());
+
+        //전체 단어 조회
+        List<WordEntity> allWords = wordRepository.findAll();
+
+        List<WordSearchResponseDto> inDeck = new ArrayList<>();
+        List<WordSearchResponseDto> notInDeck = new ArrayList<>();
+
+        //inDeck / notInDeck 분리
+        for(WordEntity word : allWords) {
+            if(inDeckWordIds.contains(word.getWordId())) {
+                inDeck.add(WordSearchResponseDto.fromEntity(word));
+            } else {
+                notInDeck.add(WordSearchResponseDto.fromEntity(word));
+            }
+        }
+
+        return DeckEditResponseDto.builder()
+            .inDeck(inDeck)
+            .notInDeck(notInDeck)
+            .build();
     }
 }
