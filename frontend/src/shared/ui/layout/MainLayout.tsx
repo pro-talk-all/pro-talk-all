@@ -14,7 +14,6 @@ import { learningStatisticsApi } from '@/features/learningRecord/api/learningSta
 interface MainLayoutProps {
     userName: string;
     progress: number;
-    onLogout: () => void;
 }
 
 
@@ -22,7 +21,6 @@ interface MainLayoutProps {
 export const MainLayout = ({
     userName: propUserName,
     progress,
-    onLogout
 }: MainLayoutProps) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -31,6 +29,7 @@ export const MainLayout = ({
     const userInfo = useAuthStore((state) => state.userInfo);
     const isLoading = useAuthStore((state) => state.isLoading);
     const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+    const logout = useAuthStore((state) => state.logout);
 
     // Chat Store
     const connect = useChatStore((state) => state.connect);
@@ -174,7 +173,7 @@ export const MainLayout = ({
                                 if (page === 'chat') navigate('/app/admin/chat');
                                 else navigate(`/app/${page}`);
                             }}
-                            onLogout={onLogout}
+                            onLogout={logout}
                         />
                     ) : (
                         <SidebarUser
@@ -185,7 +184,7 @@ export const MainLayout = ({
                                 setIsSidebarOpen(false);
                                 handleNavigate(page);
                             }}
-                            onLogout={onLogout}
+                            onLogout={logout}
                         />
                     )}
                 </div>
