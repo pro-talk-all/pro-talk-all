@@ -1,15 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Calendar as CalendarIcon } from 'lucide-react';
 import { DatePickerPopup } from "@/shared/ui/date-picker-popup";
 import { useAuthStore } from "@/features/auth/model/useAuthStore";
 import { simulationApi } from "@/features/simulation/api/simulationApi";
 import type { SimulationResultResponseDto } from "@/features/simulation/api/simulationApi";
-import { SimulationCard, Pagination, UserInfoSection } from './components';
+import { SimulationCard, UserInfoSection } from './components';
 
-export const MyPage : React.FC = () =>{
-    // 사용자 정보
+export default function MyPage(){
+    // 사용자 정보 (Zustand Store에서 사용자 정보 가져오기 - 로그인 시 로드)
     const userInfo = useAuthStore((state) => state.userInfo);
-    const userName = userInfo?.name || '사용자';
 
     const [simulationRecords, setSimulationRecords] = useState<SimulationResultResponseDto[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
@@ -20,7 +19,10 @@ export const MyPage : React.FC = () =>{
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
     const datePickerRef = useRef<HTMLDivElement>(null);
 
-    // 데이터 조회
+    const handleEditClick = () => setIsPasswordModalOpen(true);
+    const handlePasswordConfirmed = () => setIsEditModalOpen(true);
+
+    // 시뮬레이션 데이터 조회 (여기서 백엔드API 호출)
     useEffect(() => {
         const fetchHistory = async () => {
             try {
@@ -31,13 +33,6 @@ export const MyPage : React.FC = () =>{
 
                 const response = await simulationApi.getSimulationHistory(userInfo.userId);
 
-                if (response && Array.isArray(response)) {
-                    const startIndex = (currentPage - 1) * 5;
-                    const endIndex = startIndex + 5;
-                    const paginatedRecords = response.slice(startIndex, endIndex);
-                    setSimulationRecords(paginatedRecords);
-                    setTotalPages(Math.ceil(response.length / 5));
-                }
             } catch (error) {
                 console.error("Failed to fetch simulation history:", error);
             }
@@ -57,65 +52,64 @@ export const MyPage : React.FC = () =>{
         return `${year}.${month}.${day}`;
     };
 
+    if (!userInfo) return <div>로그인 정보가 없습니다.</div>;
+
     return (
-        <div className="bg-background-light w-full h-full p-6 flex flex-col gap-8 overflow-y-auto font-sans rounded-[10px]">
-            {/* 회원 정보 섹션 */}
-            <UserInfoSection userName={userName} />
+      <div className="w-full">
 
-            {/* 내 시뮬레이션 기록 섹션 */}
-            <section className="flex-1 flex flex-col">
-                {/* 섹션 헤더 */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
-                    <h3 className="text-lg font-bold text-gray-900">내 시뮬레이션 기록</h3>
-                    <div className="flex items-center gap-2">
-                        {/* 날짜 선택 버튼 */}
-                        <div ref={datePickerRef} className="relative">
-                            <button
-                                onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
-                                className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm flex items-center gap-2 hover:border-gray-300 transition-colors"
-                            >
-                                <CalendarIcon className="w-4 h-4 text-gray-400" />
-                                <span className="text-gray-700 font-medium">{formatDate(selectedDate)}</span>
-                                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isDatePickerOpen ? 'rotate-180' : ''}`} />
-                            </button>
-                            {/* 날짜 선택 팝업 */}
-                            {isDatePickerOpen && (
-                                <DatePickerPopup
-                                    selected={selectedDate}
-                                    onSelect={(date) => {
-                                        setSelectedDate(date);
-                                        // TODO: 선택된 날짜의 시뮬레이션 기록 조회
-                                    }}
-                                    onClose={() => setIsDatePickerOpen(false)}
-                                />
-                            )}
-                        </div>
-                        {/* 전체 버튼 */}
-                        <button
-                            onClick={() => setSelectedDate(undefined)}
-                            className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm font-medium hover:bg-gray-50 transition-colors"
-                        >
-                            전체
-                        </button>
-                    </div>
-                </div>
-
-                {/* 시뮬레이션 기록 리스트 */}
-                <div className="space-y-3 flex-1">
-                    {simulationRecords.map((record) => (
-                        <SimulationCard key={record.simulAttemptId} record={record} />
-                    ))}
-                </div>
-
-                {/* 페이지네이션 */}
-                <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                />
-            </section>
+        {/* 상단 타이틀 */}
+        <div className="flex justify-between items-start mb-8">
+          <h1 className="text-2xl font-bold text-gray-900">회원 정보</h1>
         </div>
+
+        {/* 회원 정보 섹션 */}
+        <UserInfoSection userInfo={ userInfo } />
+
+        {/* 내 시뮬레이션 기록 섹션 */}
+        <section className="flex-1 flex flex-col mt-12">
+            {/* 섹션 헤더 */}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+              <h1 className="text-2xl font-bold text-gray-900">내 시뮬레이션 기록</h1>
+                <div className="flex items-center gap-2">
+                    {/* 날짜 선택 버튼 */}
+                    <div ref={datePickerRef} className="relative">
+                        <button
+                            onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+                            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm flex items-center gap-2 hover:border-gray-300 transition-colors"
+                        >
+                            <CalendarIcon className="w-4 h-4 text-gray-400" />
+                            <span className="text-gray-700 font-medium">{formatDate(selectedDate)}</span>
+                            <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isDatePickerOpen ? 'rotate-180' : ''}`} />
+                        </button>
+                        {/* 날짜 선택 팝업 */}
+                        {isDatePickerOpen && (
+                            <DatePickerPopup
+                                selected={selectedDate}
+                                onSelect={(date) => {
+                                    setSelectedDate(date);
+                                    // TODO: 선택된 날짜의 시뮬레이션 기록 조회
+                                }}
+                                onClose={() => setIsDatePickerOpen(false)}
+                            />
+                        )}
+                    </div>
+                    {/* 전체 버튼 */}
+                    <button
+                        onClick={() => setSelectedDate(undefined)}
+                        className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm font-medium hover:bg-gray-50 transition-colors"
+                    >
+                        전체
+                    </button>
+                </div>
+            </div>
+
+            {/* 시뮬레이션 기록 리스트 */}
+            <div className="flex-1 overflow-y-auto max-h-[420px] space-y-3 mt-4 p-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
+                {simulationRecords.map((record) => (
+                    <SimulationCard key={record.simulAttemptId} record={record} />
+                ))}
+            </div>
+        </section>
+      </div>
     );
 };
-
-export default MyPage;

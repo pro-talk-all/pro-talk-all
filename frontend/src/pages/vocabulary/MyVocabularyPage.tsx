@@ -83,22 +83,25 @@ export function MyVocabularyPage() {
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-end mb-8">
+      <div className="flex justify-between items-start mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 mb-10">나의 단어장</h1>
           <p className="text-gray-600">공부할 단어장을 선택하세요.</p>
         </div>
-        <button
-          onClick={handleGoToAllVocab}
-          className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-colors border border-gray-200 cursor-pointer"
-        >
-          추가하기
-        </button>
+        <div className="flex gap-3">
+          <button
+            onClick={handleGoToAllVocab}
+            className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-colors border border-gray-200 cursor-pointer"
+          >
+            추가하기
+          </button>
+        </div>
+
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 pb-10 ">
         {vocabularies.map((vocab) => (
-          <VocabularyCard key={vocab.id} data={vocab} onClick={handleClick}/>
+          <VocabularyCard key={vocab.id} data={vocab} onClick={handleClick} />
         ))}
         <AddVocabularyCard onClick={handleGoToAllVocab} />
       </div>

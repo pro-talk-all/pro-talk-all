@@ -41,10 +41,10 @@ function PentagonChart({ data, labels }: PentagonChartProps) {
     };
 
     // 그리드 라인 생성
-    const gridLines: React.ReactNode[] = [];
+    const gridLines = [];
     for (let level = 1; level <= levels; level++) {
         const radius = (maxRadius / levels) * level;
-        const points: string[] = [];
+        const points = [];
         for (let i = 0; i < 5; i++) {
             const { x, y } = getPoint(i, radius);
             points.push(`${x},${y}`);
@@ -62,7 +62,7 @@ function PentagonChart({ data, labels }: PentagonChartProps) {
     }
 
     // 축 라인 생성
-    const axisLines: React.ReactNode[] = [];
+    const axisLines = [];
     for (let i = 0; i < 5; i++) {
         const { x, y } = getPoint(i, maxRadius);
         axisLines.push(
@@ -281,13 +281,13 @@ export const LearningRecordPage: React.FC = () => {
 
     return (
         <div className="bg-background-light w-full h-full p-6 flex flex-col gap-4 overflow-y-auto font-sans rounded-[10px]">
-            {/* 상단 섹션: 38% 높이 */}
-            <section className="w-full h-[38%] min-h-[280px] flex gap-4">
+            {/* 상단 섹션: 38% 높이, 반응형 - 작은 화면에서 세로 스택 */}
+            <section className="w-full lg:h-[38%] lg:min-h-[280px] flex flex-col lg:flex-row gap-4">
 
                 {/* 1. 왼쪽: 연속 학습 & 매너 온도 (세로 스택) */}
-                <div className="w-[30%] min-w-[260px] flex flex-col gap-4">
+                <div className="w-full lg:w-[30%] lg:min-w-[260px] flex flex-col sm:flex-row lg:flex-col gap-4">
                     {/* 연속 학습 카드 */}
-                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-5 flex flex-col justify-center">
+                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-5 flex flex-col justify-center min-h-[120px]">
                         <div className="flex items-start justify-between mb-2">
                             <span className="text-2xl">🔥</span>
                         </div>
@@ -300,7 +300,7 @@ export const LearningRecordPage: React.FC = () => {
                     </div>
 
                     {/* 매너 온도 카드 */}
-                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 relative flex flex-col z-10">
+                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 relative flex flex-col z-10 min-h-[120px]">
                         <div className="p-5 z-20">
                             <div className="flex items-center gap-1 mb-4 relative z-30" ref={mannerTooltipRef}>
                                 <span className="text-sm text-gray-500 font-medium">현재 매너 온도</span>
@@ -330,7 +330,7 @@ export const LearningRecordPage: React.FC = () => {
                 </div>
 
                 {/* 2. 우측: GitHub 스타일 연간 캘린더 */}
-                <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-center overflow-hidden">
+                <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-center overflow-hidden min-h-[200px]">
                     <YearlyCalendar
                         year={new Date().getFullYear()}
                         studiedDates={studiedDates}
@@ -339,10 +339,10 @@ export const LearningRecordPage: React.FC = () => {
                 </div>
             </section>
 
-            {/* 하단 섹션: 나머지 높이 (약 60%) */}
-            <section className="flex-1 flex flex-col gap-3 min-h-[480px]">
+            {/* 하단 섹션: 나머지 높이 (약 60%), 반응형 */}
+            <section className="flex-1 flex flex-col gap-3 lg:min-h-[480px]">
                 {/* 섹션 헤더 */}
-                <div className="flex justify-between items-center h-8 shrink-0">
+                <div className="flex flex-wrap justify-between items-center gap-2 shrink-0">
                     <h2 className="text-lg font-bold text-gray-900">사용자 분석 기록</h2>
                     <div className="flex gap-2">
                         <div className="relative" ref={datePickerRef}>
@@ -368,31 +368,31 @@ export const LearningRecordPage: React.FC = () => {
                     </div>
                 </div>
 
-                {/* 하단 컨텐츠 그리드 */}
-                <div className="flex w-full gap-4 flex-1 min-h-0">
+                {/* 하단 컨텐츠 그리드 - 반응형 */}
+                <div className="flex flex-col lg:flex-row w-full gap-4 flex-1 min-h-0">
 
                     {/* 왼쪽: 통계 + 차트 */}
-                    <div className="flex flex-col gap-4 w-[60%] h-full">
+                    <div className="flex flex-col gap-4 w-full lg:w-[60%]">
                         {/* 통계 카드 2개 */}
-                        <div className="grid grid-cols-2 gap-4 h-20 shrink-0">
-                            <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 flex flex-col justify-center">
+                        <div className="grid grid-cols-2 gap-4 shrink-0">
+                            <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
                                 <p className="text-xs text-gray-500 mb-1">학습한 단어</p>
                                 <div className="text-2xl font-bold text-gray-900">{learnedWords}개</div>
                             </div>
-                            <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 flex flex-col justify-center">
+                            <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
                                 <p className="text-xs text-gray-500 mb-1">완료한 시뮬레이션</p>
                                 <div className="text-2xl font-bold text-gray-900">{completedSimulations}개</div>
                             </div>
                         </div>
 
                         {/* 5각형 레이더 차트 (남은 높이 꽉 채움) */}
-                        <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 flex items-center justify-center relative min-h-0 p-4">
+                        <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 flex items-center justify-center relative min-h-[280px] lg:min-h-0 p-4">
                             <PentagonChart data={chartData} labels={chartLabels} />
                         </div>
                     </div>
 
                     {/* 오른쪽: 스킬 상세 리스트 (남은 높이 꽉 채움) */}
-                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 w-[40%] h-full flex flex-col p-5 gap-0 overflow-y-auto">
+                    <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 w-full lg:w-[40%] flex flex-col p-5 gap-0 overflow-y-auto min-h-[300px] lg:min-h-0">
                         {skills.map((skill, index) => (
                             <div key={index} className="flex items-center gap-4 py-3 border-b border-gray-100 last:border-0 last:pb-0 first:pt-0">
                                 <CircularProgress score={skill.score} size={48} />
