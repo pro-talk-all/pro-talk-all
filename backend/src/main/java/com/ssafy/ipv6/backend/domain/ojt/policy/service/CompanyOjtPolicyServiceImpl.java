@@ -31,8 +31,7 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
         UUID companyId = loginUser.getCompanyId();
         authService.validateCompanyAdmin(loginUser, companyId);
 
-        List<CompanyOjtPolicyEntity> policyEntities =
-            companyOjtPolicyRepository.findByCompanyId(companyId);
+        List<CompanyOjtPolicyEntity> policyEntities = companyOjtPolicyRepository.findByCompanyId(companyId);
 
         return CompanyOjtPolicyListResponseDto.from(companyId, policyEntities);
     }
@@ -45,11 +44,20 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
         authService.validateCompanyAdmin(loginUser, companyId);
 
         // 같은 버전의 정책이 있는지 확인
-        CompanyOjtPolicyEntity companyOjtPolicyEntity;
-        if(companyOjtPolicyRepository.findByVersionAndCompanyId(request.getVersion(), companyId) != null) {
+        if (companyOjtPolicyRepository.findByVersionAndCompanyId(request.getVersion(), companyId) != null) {
             throw new CustomException(ErrorCode.DUPLICATE_OJT_POLICY_VERSION);
         }
 
-        companyOjtPolicyRepository.save(CompanyOjtPolicyEntity.fromCompanyOjtPolicyEntity(request, companyId));
+        // 기존 정책들 비활성화
+        List<CompanyOjtPolicyEntity> existingPolicies = companyOjtPolicyRepository.findByCompanyId(companyId);
+        for (CompanyOjtPolicyEntity policy : existingPolicies) {
+            policy.deactivate();
+        }
+        companyOjtPolicyRepository.saveAll(existingPolicies);
+
+        // 새 정책 저장 및 활성화
+        CompanyOjtPolicyEntity newPolicy = CompanyOjtPolicyEntity.fromCompanyOjtPolicyEntity(request, companyId);
+        newPolicy.activate();
+        companyOjtPolicyRepository.save(newPolicy);
     }
 }

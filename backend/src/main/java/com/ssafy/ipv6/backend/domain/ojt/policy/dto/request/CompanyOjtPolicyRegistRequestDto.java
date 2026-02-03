@@ -1,34 +1,36 @@
 package com.ssafy.ipv6.backend.domain.ojt.policy.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.sql.Date;
 
 @Getter
 @AllArgsConstructor
+@NoArgsConstructor
 public class CompanyOjtPolicyRegistRequestDto {
 
-    @NotBlank
+    @NotNull
     private Integer year;
 
-    @NotBlank
+    @NotNull
     private String version;
 
-    @NotBlank
+    @NotNull
     private Integer reqDecCount;
 
-    @NotBlank
+    @NotNull
     private Integer reqSimulCount;
 
-    @NotBlank
+    @NotNull
     private Integer minScore;
 
-    @NotBlank
+    @NotNull
     private Date effectiveFrom;
 
-    @NotBlank
+    @NotNull
     private Date effectiveTo;
 
 }

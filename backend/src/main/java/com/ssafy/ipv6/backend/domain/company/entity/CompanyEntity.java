@@ -1,6 +1,5 @@
 package com.ssafy.ipv6.backend.domain.company.entity;
 
-
 import com.ssafy.ipv6.backend.domain.company.dto.request.CompanyRegistRequestDto;
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -43,10 +42,10 @@ public class CompanyEntity extends BaseEntity {
 
     public static CompanyEntity from(CompanyRegistRequestDto request) {
         return CompanyEntity.builder()
-            .companyName(request.getCompanyName())
-            .cultureFit(request.getCultureFit())
-            .accessCode(request.getAccessCode())
-            .build();
+                .companyName(request.getCompanyName())
+                .cultureFit(request.getCultureFit())
+                .accessCode(request.getAccessCode())
+                .build();
     }
 
     public static CompanyEntity create(CompanyRegistRequestDto request) {
@@ -55,5 +54,9 @@ public class CompanyEntity extends BaseEntity {
         company.cultureFit = request.getCultureFit();
         company.accessCode = request.getAccessCode();
         return company;
+    }
+
+    public void updateCultureFit(String cultureFit) {
+        this.cultureFit = cultureFit;
     }
 }

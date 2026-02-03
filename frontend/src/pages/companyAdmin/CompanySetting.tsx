@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { PolicyRegisterModal } from "@/features/companySetting/PolicyRegisterModal";
 import { CultureFitModal } from "@/features/companySetting/CultureFitModal";
+import { policyApi, type PolicyEntity } from "@/features/companySetting/api/policyApi";
 
 export interface CompanyPolicy {
-  id: number;
+  id: string;
   year: number;
   version: string;
   requiredWordCount: number;
@@ -13,63 +15,107 @@ export interface CompanyPolicy {
   endDate: string;
   isActive: boolean;
 }
-// 더미데이터
-const MOCK_POLICIES: CompanyPolicy[] = [
-  {
-    id: 1,
-    year: 2026,
-    version: "v1.1",
-    requiredWordCount: 100,
-    requiredSimulationCount: 10,
-    minScore: 90,
-    startDate: "2026-01-01",
-    endDate: "2026-06-30",
-    isActive: true,
-  },
-  {
-    id: 2,
-    year: 2025,
-    version: "v10.1",
-    requiredWordCount: 80,
-    requiredSimulationCount: 8,
-    minScore: 85,
-    startDate: "2025-01-01",
-    endDate: "2025-06-30",
-    isActive: false,
-  },
-  {
-    id: 3,
-    year: 2025,
-    version: "v9.1",
-    requiredWordCount: 70,
-    requiredSimulationCount: 7,
-    minScore: 80,
-    startDate: "2025-07-01",
-    endDate: "2025-12-31",
-    isActive: false,
-  },
-];
+
+// PolicyEntity -> CompanyPolicy 변환 함수
+const transformPolicy = (policy: PolicyEntity): CompanyPolicy => ({
+  id: policy.policyId,
+  year: policy.year,
+  version: policy.version,
+  requiredWordCount: policy.reqDecCount,
+  requiredSimulationCount: policy.reqSimulCount,
+  minScore: policy.minScore,
+  startDate: policy.effectiveFrom,
+  endDate: policy.effectiveTo,
+  isActive: policy.isActive,
+});
 
 export function CompanySetting() {
-  const [policies] = useState<CompanyPolicy[]>(MOCK_POLICIES);
+  const [policies, setPolicies] = useState<CompanyPolicy[]>([]);
+  const [cultureFit, setCultureFit] = useState<string>('');
+  const [loading, setLoading] = useState(true);
   const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
   const [isCultureFitModalOpen, setIsCultureFitModalOpen] = useState(false);
 
-  const activePolicy = policies.find((p) => p.isActive);
-  const previousPolicies = policies.filter((p) => !p.isActive);
+  // 활성 정책이 있으면 사용, 없으면 가장 최근(첫 번째) 정책을 현재 정책으로 표시
+  const activePolicy = policies.find((p) => p.isActive) || policies[0] || null;
+  const previousPolicies = policies.filter((p) => p !== activePolicy);
 
-  const handlePolicySubmit = (newPolicy: Omit<CompanyPolicy, "id" | "isActive">) => {
-    const nextId = Math.max(...policies.map(p => p.id)) + 1;
-    setPolicies(prev => [
-      ...prev.map(p => ({ ...p, isActive: false })), // 기존 활성화 정책 비활성화
-      { id: nextId, isActive: true, ...newPolicy }
-    ]);
+  // 정책 목록 조회
+  const fetchPolicies = async () => {
+    try {
+      setLoading(true);
+      const response = await policyApi.getPolicies();
+      const transformedPolicies = response.policies
+        .map(transformPolicy)
+        // 버전 기준 내림차순 정렬 (가장 높은 버전이 맨 앞)
+        .sort((a, b) => {
+          const versionA = parseFloat(a.version.replace('v', ''));
+          const versionB = parseFloat(b.version.replace('v', ''));
+          return versionB - versionA;
+        });
+      setPolicies(transformedPolicies);
+    } catch (error) {
+      console.error("정책 목록 조회 실패:", error);
+      toast.error("정책 목록을 불러오는데 실패했습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleCultureFitSubmit = (text: string) => {
-    console.log("컬쳐핏 등록 내용:", text);
-    // API호출 해야함
+  // 컬쳐핏 조회
+  const fetchCultureFit = async () => {
+    try {
+      const data = await policyApi.getCultureFit();
+      setCultureFit(data);
+    } catch (error) {
+      console.error('컬쳐핏 조회 실패:', error);
+    }
   };
+
+  useEffect(() => {
+    fetchPolicies();
+    fetchCultureFit();
+  }, []);
+
+  // 정책 등록 핸들러
+  const handlePolicySubmit = async (newPolicy: Omit<CompanyPolicy, "id" | "isActive">) => {
+    try {
+      await policyApi.registerPolicy({
+        year: newPolicy.year,
+        version: newPolicy.version,
+        reqDecCount: newPolicy.requiredWordCount,
+        reqSimulCount: newPolicy.requiredSimulationCount,
+        minScore: newPolicy.minScore,
+        effectiveFrom: newPolicy.startDate,
+        effectiveTo: newPolicy.endDate,
+      });
+      toast.success("정책이 등록되었습니다.");
+      // 목록 다시 조회
+      await fetchPolicies();
+    } catch (error) {
+      console.error("정책 등록 실패:", error);
+      toast.error("정책 등록에 실패했습니다.");
+    }
+  };
+
+  const handleCultureFitSubmit = async (text: string) => {
+    try {
+      await policyApi.updateCultureFit(text);
+      toast.success('컬쳐핏이 저장되었습니다.');
+      await fetchCultureFit();
+    } catch (error) {
+      console.error('컬쳐핏 저장 실패:', error);
+      toast.error('컬쳐핏 저장에 실패했습니다.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="w-full flex items-center justify-center p-6">
+        <div className="text-gray-500">정책 정보를 불러오는 중...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full flex flex-col gap-8 p-6">
@@ -90,7 +136,7 @@ export function CompanySetting() {
           </button>
 
           {/* 정책 세부 정보 */}
-          {activePolicy && (
+          {activePolicy ? (
             <ul className="space-y-3 text-sm text-gray-700">
               <li className="flex justify-between"><span>연도 / 버전</span><span className="font-bold">{activePolicy.year} {activePolicy.version}</span></li>
               <li className="flex justify-between"><span>필수 단어 수</span><span className="font-bold">{activePolicy.requiredWordCount}</span></li>
@@ -99,6 +145,8 @@ export function CompanySetting() {
               <li className="flex justify-between"><span>시작일</span><span className="font-bold">{activePolicy.startDate}</span></li>
               <li className="flex justify-between"><span>종료일</span><span className="font-bold">{activePolicy.endDate}</span></li>
             </ul>
+          ) : (
+            <p className="text-gray-500 text-sm">등록된 활성 정책이 없습니다.</p>
           )}
         </div>
 
@@ -113,9 +161,11 @@ export function CompanySetting() {
           </button>
 
           {/* 컬쳐핏 내용 */}
-          <p className="text-gray-700 text-sm">
-            기업 컬쳐핏 관련 정보가 여기에 표시됩니다.
-          </p>
+          {cultureFit ? (
+            <p className="text-gray-700 text-sm whitespace-pre-wrap">{cultureFit}</p>
+          ) : (
+            <p className="text-gray-500 text-sm">등록된 컬쳐핏이 없습니다.</p>
+          )}
         </div>
       </div>
 
@@ -135,19 +185,23 @@ export function CompanySetting() {
 
         {/* 정책 리스트 */}
         <div className="max-h-[300px] overflow-y-auto space-y-2">
-          {previousPolicies.map((policy) => (
-            <div
-              key={policy.id}
-              className="grid grid-cols-6 gap-4 text-sm text-gray-700 bg-gray-100 rounded-xl p-4 items-center"
-            >
-              <span>{policy.year} {policy.version}</span>
-              <span>{policy.requiredWordCount}</span>
-              <span>{policy.requiredSimulationCount}</span>
-              <span>{policy.minScore}</span>
-              <span>{policy.startDate}</span>
-              <span>{policy.endDate}</span>
-            </div>
-          ))}
+          {previousPolicies.length > 0 ? (
+            previousPolicies.map((policy) => (
+              <div
+                key={policy.id}
+                className="grid grid-cols-6 gap-4 text-sm text-gray-700 bg-gray-100 rounded-xl p-4 items-center"
+              >
+                <span>{policy.year} {policy.version}</span>
+                <span>{policy.requiredWordCount}</span>
+                <span>{policy.requiredSimulationCount}</span>
+                <span>{policy.minScore}</span>
+                <span>{policy.startDate}</span>
+                <span>{policy.endDate}</span>
+              </div>
+            ))
+          ) : (
+            <p className="text-gray-500 text-sm py-4 text-center">이전 정책이 없습니다.</p>
+          )}
         </div>
       </div>
 

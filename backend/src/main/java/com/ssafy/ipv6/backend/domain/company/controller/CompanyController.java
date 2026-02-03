@@ -112,4 +112,20 @@ public class CompanyController {
 
         return ResponseDto.success(HttpStatus.OK, "직원 제거가 성공적으로 처리되었습니다.", null);
     }
+
+    @Operation(summary = "컬쳐핏 조회", description = "기업 관리자가 자사의 컬쳐핏을 조회합니다.")
+    @GetMapping("/culture-fit")
+    public ResponseEntity<ResponseDto<String>> getCultureFit(@LoginUser LoginUserDto loginUser) {
+        String cultureFit = companyService.getCultureFit(loginUser);
+        return ResponseDto.success(HttpStatus.OK, "컬쳐핏 조회에 성공했습니다.", cultureFit);
+    }
+
+    @Operation(summary = "컬쳐핏 수정", description = "기업 관리자가 자사의 컬쳐핏을 수정합니다.")
+    @PatchMapping("/culture-fit")
+    public ResponseEntity<ResponseDto<Void>> updateCultureFit(
+            @LoginUser LoginUserDto loginUser,
+            @RequestBody String cultureFit) {
+        companyService.updateCultureFit(loginUser, cultureFit);
+        return ResponseDto.success(HttpStatus.OK, "컬쳐핏 수정이 성공적으로 처리되었습니다.", null);
+    }
 }
