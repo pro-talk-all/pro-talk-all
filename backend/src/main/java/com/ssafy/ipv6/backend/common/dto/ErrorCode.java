@@ -29,6 +29,7 @@ public enum ErrorCode {
     FORBIDDEN_ACCESS(HttpStatus.FORBIDDEN, "FORBIDDEN_ACCESS", "권한 없음 (본인 또는 관리자가 아님)"),
     ACCOUNT_NOT_APPROVED(HttpStatus.FORBIDDEN, "ACCOUNT_NOT_APPROVED", "승인되지 않은 계정"),
     AI_FORBIDDEN(HttpStatus.FORBIDDEN, "AI_FORBIDDEN", "AI 서비스 접근 권한이 없거나 호출 할도를 초과했습니다."),
+    DECK_EDIT_FORBIDDEN(HttpStatus.FORBIDDEN, "DECK_EDIT_FORBIDDEN", "기업 단어장은 수정할 수 없습니다."),
 
     // 404 Not Found
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "사용자를 찾을 수 없음"),

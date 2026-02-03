@@ -35,6 +35,7 @@ export interface ScenarioDetailResponseDto {
     simulQuestion: string;
     correctAnswer: string;
     requirements?: string[];
+    instruction?: string[];
 }
 
 export interface SimulationRequestDto {

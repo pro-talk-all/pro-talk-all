@@ -1,6 +1,8 @@
 package com.ssafy.ipv6.backend.domain.vocab.controller;
 
+import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.dto.ResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordListResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchListResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.service.WordService;
@@ -12,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @Tag(name = "Word", description = "단어 API")
@@ -28,5 +31,16 @@ public class WordController {
         List<WordSearchResponseDto> words = wordService.search(keyword);
 
         return ResponseDto.success(HttpStatus.OK, "단어 조회에 성공했습니다.", WordSearchListResponseDto.from(words));
+    }
+
+    @Operation(summary = "단어장 학습을 위한 단어 조회", description = "구독한 단어장의 학습용 단어 목록을 조회합니다.")
+    @GetMapping("/my/decks/{subscriptionId}/words")
+    public ResponseEntity<ResponseDto<StudyWordListResponseDto>> searchDeckStudyWords(
+        @LoginUser UUID userId,
+        @PathVariable UUID subscriptionId
+    ) {
+       StudyWordListResponseDto words = wordService.getStudyWords(userId, subscriptionId);
+
+       return ResponseDto.success(HttpStatus.OK, "학습 단어 조회에 성공했습니다.", words);
     }
 }
