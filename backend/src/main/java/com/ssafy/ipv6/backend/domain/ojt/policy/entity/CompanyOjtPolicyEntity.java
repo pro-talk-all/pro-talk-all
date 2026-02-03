@@ -52,32 +52,40 @@ public class CompanyOjtPolicyEntity extends BaseEntity {
     private UUID companyId;
 
     @Builder(access = AccessLevel.PRIVATE)
-    private CompanyOjtPolicyEntity(UUID policyId, Integer year, String version, Integer reqDecCount, Integer reqSimulCount,
-                                   Integer minScore, Date effectiveFrom, Date effectiveTo, UUID companyId)
-    {
-       this.policyId = policyId;
-       this.year = year;
-       this.version = version;
-       this.reqDecCount = reqDecCount;
-       this.reqSimulCount = reqSimulCount;
-       this.minScore = minScore;
-       this.effectiveFrom = effectiveFrom;
-       this.effectiveTo = effectiveTo;
-       this.isActive = false;
-       this.companyId = companyId;
+    private CompanyOjtPolicyEntity(UUID policyId, Integer year, String version, Integer reqDecCount,
+            Integer reqSimulCount,
+            Integer minScore, Date effectiveFrom, Date effectiveTo, UUID companyId) {
+        this.policyId = policyId;
+        this.year = year;
+        this.version = version;
+        this.reqDecCount = reqDecCount;
+        this.reqSimulCount = reqSimulCount;
+        this.minScore = minScore;
+        this.effectiveFrom = effectiveFrom;
+        this.effectiveTo = effectiveTo;
+        this.isActive = false;
+        this.companyId = companyId;
     }
 
-    public static CompanyOjtPolicyEntity fromCompanyOjtPolicyEntity(CompanyOjtPolicyRegistRequestDto request, UUID companyId)
-    {
+    public void activate() {
+        this.isActive = true;
+    }
+
+    public void deactivate() {
+        this.isActive = false;
+    }
+
+    public static CompanyOjtPolicyEntity fromCompanyOjtPolicyEntity(CompanyOjtPolicyRegistRequestDto request,
+            UUID companyId) {
         return CompanyOjtPolicyEntity.builder()
-            .year(request.getYear())
-            .version(request.getVersion())
-            .reqDecCount(request.getReqDecCount())
-            .reqSimulCount(request.getReqSimulCount())
-            .minScore(request.getMinScore())
-            .effectiveFrom(request.getEffectiveFrom())
-            .effectiveTo(request.getEffectiveTo())
-            .companyId(companyId)
-            .build();
+                .year(request.getYear())
+                .version(request.getVersion())
+                .reqDecCount(request.getReqDecCount())
+                .reqSimulCount(request.getReqSimulCount())
+                .minScore(request.getMinScore())
+                .effectiveFrom(request.getEffectiveFrom())
+                .effectiveTo(request.getEffectiveTo())
+                .companyId(companyId)
+                .build();
     }
 }

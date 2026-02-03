@@ -60,7 +60,7 @@ public class CompanyServiceImpl implements CompanyService {
     public CompanyDetailResponseDto getCompanyDetail(UUID companyId) {
 
         CompanyEntity companyEntity = companyRepository.findByCompanyId(companyId)
-            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
         List<RankEntity> ranks = rankRepository.findByCompany_CompanyId(companyId);
 
@@ -85,7 +85,7 @@ public class CompanyServiceImpl implements CompanyService {
     public EmployeeDetailResponseDto getEmployeeDetail(LoginUserDto loginUser, UUID userId) {
         // 1. 직원 조회
         UserEntity employee = userRepository.findByUserId(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         // 2. 권한 검증 (요청자와 대상자가 같은 회사 소속인지 확인)
         if (employee.getCompany() == null || !employee.getCompany().getCompanyId().equals(loginUser.getCompanyId())) {
@@ -104,7 +104,7 @@ public class CompanyServiceImpl implements CompanyService {
         authService.validateCompanyAdmin(loginUser, companyId);
 
         UserEntity user = userRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         if (user.getCompany() == null || !user.getCompany().getCompanyId().equals(companyId)) {
             throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
@@ -124,7 +124,7 @@ public class CompanyServiceImpl implements CompanyService {
         authService.validateCompanyAdmin(loginUser, companyId);
 
         UserEntity user = userRepository.findByUserId(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         if (user.getCompany() == null || !user.getCompany().getCompanyId().equals(companyId)) {
             throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
@@ -133,5 +133,29 @@ public class CompanyServiceImpl implements CompanyService {
         user.removeFromCompany();
 
         userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void updateCultureFit(LoginUserDto loginUser, String cultureFit) {
+        UUID companyId = loginUser.getCompanyId();
+        authService.validateCompanyAdmin(loginUser, companyId);
+
+        CompanyEntity company = companyRepository.findByCompanyId(companyId)
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+
+        company.updateCultureFit(cultureFit);
+        companyRepository.save(company);
+    }
+
+    @Override
+    public String getCultureFit(LoginUserDto loginUser) {
+        UUID companyId = loginUser.getCompanyId();
+        authService.validateCompanyAdmin(loginUser, companyId);
+
+        CompanyEntity company = companyRepository.findByCompanyId(companyId)
+                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+
+        return company.getCultureFit();
     }
 }
