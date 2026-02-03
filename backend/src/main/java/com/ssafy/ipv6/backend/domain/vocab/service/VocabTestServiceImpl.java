@@ -8,6 +8,7 @@ import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.VocabTestRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestSubmitResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.*;
 import com.ssafy.ipv6.backend.domain.vocab.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -98,14 +99,14 @@ public class VocabTestServiceImpl implements VocabTestService {
      */
     @Transactional
     @Override
-    public void submitTestResult(LoginUserDto user, UUID deckId, VocabTestRequestDto dto){
+    public VocabTestSubmitResponseDto submitTestResult(LoginUserDto user, UUID deckId, VocabTestRequestDto dto) {
         // 유효성 검사
         DeckEntity deck = checkDeckValidation(deckId, user.getCompanyId());
         checkAccessAuthority(deck, user);
 
         // 테스트 시도 레코드 생성 (테스트 문제 entity 에 필요)
         UserEntity userEntity = userRepository.findByUserId(user.getUserId())
-            .orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         // 단어장 통과 기준 조회
         boolean isPassed = deck.getDeckReqStudyCount() <= dto.getCorrectCount();
@@ -125,18 +126,39 @@ public class VocabTestServiceImpl implements VocabTestService {
         List<TestUserAnswerEntity> answerEntities = dto.getUserAnswers().stream()
             .map(answer -> {
                 TestQuestionEntity question = vocabTestRepository.getReferenceById(answer.getTestQuestionId());
+                boolean isCorrect = Objects.equals(answer.getUserAnswer(), question.getCorrectAnswer());
 
                 return TestUserAnswerEntity.builder()
                     .testUserAnswer(answer.getUserAnswer())
                     .testAttempt(after)
                     .testQuestion(question)
+                    .isCorrect(isCorrect)
                     .build();
 
             }).toList();
 
         // 테스트 응답 기록 한번에 저장
-        vocabTestUserAnswerRepository.saveAll(answerEntities);
+        List<TestUserAnswerEntity> savedEntities = vocabTestUserAnswerRepository.saveAll(answerEntities);
+        // 틀린 단어 리스트 추출
+        List<VocabTestSubmitResponseDto.WrongVocabDto> wrongVocabs = savedEntities.stream()
+            .filter(answer -> !answer.isCorrect()) // 틀린 것만 필터링
+            .map(answer -> {
+                WordEntity w = answer.getTestQuestion().getWord();
+                return VocabTestSubmitResponseDto.WrongVocabDto.builder()
+                    .word(w.getWordTerm())
+                    .meaning(w.getWordDescription())
+                    .build();
+            })
+            .toList();
+
+        // 최종 Response DTO 생성
+        return VocabTestSubmitResponseDto.builder()
+            .correctCount(after.getCorrectCount())
+            .totalCount(after.getDeck().getWordsCount())
+            .wrongVocabs(wrongVocabs)
+            .build();
     }
+
 
     /*
     유효성 검사 공통 로직
