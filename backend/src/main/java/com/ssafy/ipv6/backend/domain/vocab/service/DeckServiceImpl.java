@@ -228,7 +228,27 @@ public class DeckServiceImpl implements DeckService {
      */
     @Transactional(readOnly = true)
     public DeckSearchListResponseDto searchSubscribedDecks(UUID userId) {
-        List<DeckSearchResponseDto> decks = deckRepository.findSubscribedDecks(userId);
+
+        List<DeckSearchResponseDto> decks =
+            deckRepository.findSubscribedDecks(userId)
+                .stream()
+                .map(p -> new DeckSearchResponseDto(
+                    p.getSubscriptionId(),
+                    p.getDeckId(),
+                    p.getDeckTitle(),
+                    p.getDeckType(),
+                    p.getOwnerName(),
+                    p.getDeckReqStudyCount(),
+                    p.getCorrectCount() == null ? 0 : p.getCorrectCount().intValue(),
+                    p.getTotalWordCount(),
+                    p.getMyWordCount(),
+                    null,
+                    p.getCreateDate(),
+                    p.getMyDeckVersion(),
+                    p.getHasUpdate()
+                ))
+                .toList();
+
         return DeckSearchListResponseDto.from(decks);
     }
 
@@ -327,18 +347,44 @@ public class DeckServiceImpl implements DeckService {
             throw new CustomException(ErrorCode.DECK_EDIT_FORBIDDEN);
         }
 
-        //단어 추가
-        for(Long wordId : request.getAddWordIds()) {
+        //요청 단어 검증
+        List<Long> requestWordIds = request.getWordIds();
+        if(requestWordIds == null || requestWordIds.isEmpty()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        //중복 방지
+        Set<Long> requestedWordIds = new HashSet<>(requestWordIds);
+        if(requestedWordIds.size() != requestWordIds.size()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        //현재 ACTIVE 단어 조회
+        Set<Long> existingWordIds =
+            userWordCardRepository.findActiveWordIdsBySubscription(subscriptionId);
+
+        //diff 계산
+        Set<Long> addWordIds = requestedWordIds.stream()
+            .filter(id -> !existingWordIds.contains(id))
+            .collect(Collectors.toSet());
+
+        Set<Long> removeWordIds = existingWordIds.stream()
+            .filter(id -> !requestedWordIds.contains(id))
+            .collect(Collectors.toSet());
+
+        //단어 추가 처리
+        for (Long wordId : addWordIds) {
             WordEntity word = wordRepository.findById(wordId)
-                .orElseThrow(() -> new CustomException(ErrorCode.WORD_NOT_FOUND)); //단어 검증
+                .orElseThrow(() -> new CustomException(ErrorCode.WORD_NOT_FOUND));
 
             Optional<UserWordCardEntity> existing =
-                userWordCardRepository.findByUserDeckSubscription_SubscriptionIdAndWord_WordId(
-                    subscriptionId, wordId
-                );
+                userWordCardRepository
+                    .findByUserDeckSubscription_SubscriptionIdAndWord_WordId(
+                        subscriptionId, wordId
+                    );
 
-            if(existing.isPresent()) {
-                //SUSPENDED -> ACTIVE 복구
+            if (existing.isPresent()) {
+                //SUSPENDED → ACTIVE 복구
                 existing.get().activate();
             } else {
                 //신규 추가
@@ -348,26 +394,29 @@ public class DeckServiceImpl implements DeckService {
             }
         }
 
-        //단어 삭제
-        if(!request.getRemoveWordIds().isEmpty()) {
-            if(deck.getDeckType() == DeckType.PRIVATE) {
-                //PRIVATE 단어장일 경우 -> Hard Delete
-                userWordCardRepository.deleteAllByUserDeckSubscriptionAndWord_WordIdIn(
-                    subscription, request.getRemoveWordIds()
-                );
-            } else {
-                //OFFICIAL / SHARED 단어장일 경우
-                List<UserWordCardEntity> cards =
-                    userWordCardRepository.findAllByUserDeckSubscription_SubscriptionIdAndWord_WordIdIn(
-                        subscriptionId, request.getRemoveWordIds()
+        //단어 제거 처리
+        if (!removeWordIds.isEmpty()) {
+            List<Long> removeWordIdList = new ArrayList<>(removeWordIds);
+            if (deck.getDeckType() == DeckType.PRIVATE) {
+                //PRIVATE → Hard Delete
+                userWordCardRepository
+                    .deleteAllByUserDeckSubscriptionAndWord_WordIdIn(
+                        subscription, removeWordIdList
                     );
+            } else {
+                //OFFICIAL
+                List<UserWordCardEntity> cards =
+                    userWordCardRepository
+                        .findAllByUserDeckSubscription_SubscriptionIdAndWord_WordIdIn(
+                            subscriptionId, removeWordIdList
+                        );
 
-                for(UserWordCardEntity card : cards) {
-                    if(card.isCustomAdded()) {
-                        //사용자가 직접 추가한 단어(is_custom_added = true) -> Hard Delete
+                for (UserWordCardEntity card : cards) {
+                    if (card.isCustomAdded()) {
+                        //사용자가 직접 추가한 단어 → Hard Delete
                         userWordCardRepository.delete(card);
                     } else {
-                        //원래 단어장에 있던 단어 -> Soft Delete
+                        //원래 단어장 단어 → Soft Delete
                         card.suspend();
                     }
                 }
