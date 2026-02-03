@@ -19,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -468,8 +467,8 @@ public class DeckServiceImpl implements DeckService {
 
     /**
      * 관리자가 단어장 수정
-     * @param deckId
-     * @param request
+     * @param deckId 단어장 정보
+     * @param request 수정할 단어장 단어 목록 정보
      */
     @Transactional
     public void updateAdminDeck(UUID deckId, AdminDeckUpdateRequestDto request) {
@@ -568,6 +567,12 @@ public class DeckServiceImpl implements DeckService {
         }
     }
 
+    /**
+     * 사용자가 구독한 단어장 조회 시도 시 동기화
+     * @param userId 사용자 정보
+     * @param subscriptionId 구독한 단어장 정보
+     * @return 동기화 여부
+     */
     @Transactional
     public boolean syncMyDeck(UUID userId, UUID subscriptionId) {
         UserDeckSubscriptionEntity subscription =
@@ -633,5 +638,29 @@ public class DeckServiceImpl implements DeckService {
         subscription.syncToVersion(deck.getDeckVersion());
 
         return true;
+    }
+
+    /**
+     * 관리자 단어장 목록을 조회
+     * @param loginUser 관리자 정보
+     * @return 관리자 단어장 목록
+     */
+    @Transactional(readOnly = true)
+    public DeckSearchListResponseDto searchAdminDecks(LoginUserDto loginUser) {
+        //서비스 관리자일 경우
+        if(loginUser.getRole() == UserRole.SERVICEADMIN) {
+            return DeckSearchListResponseDto.from(
+                deckRepository.findOfficialDecksByServiceAdmin()
+            );
+        }
+
+        //기업 관리자일 경우
+        if(loginUser.getRole() == UserRole.COMPANYADMIN) {
+            return DeckSearchListResponseDto.from(
+                deckRepository.findSharedDecksByCompany(loginUser.getCompanyId())
+            );
+        }
+
+        throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
     }
 }

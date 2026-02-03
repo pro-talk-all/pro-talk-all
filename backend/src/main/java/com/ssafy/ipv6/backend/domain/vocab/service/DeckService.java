@@ -42,4 +42,7 @@ public interface DeckService {
 
     //구독한 단어장 조회 시 동기화
     boolean syncMyDeck(UUID userId, UUID subscriptionId);
+
+    //관리자 단어장 목록 조회
+    DeckSearchListResponseDto searchAdminDecks(LoginUserDto loginUser);
 }

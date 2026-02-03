@@ -89,4 +89,36 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     List<DeckSearchResponseDto> findSubscribedDecks(
         @Param("userId") UUID userId
     );
+
+    //서비스 관리자 단어장 목록 조회
+    @Query("""
+    SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
+        null, d.deckId, d.deckTitle, d.deckType,
+        'ProTalkAll',
+        null, 0,
+        d.wordsCount,
+        null,
+        null, d.createdAt, null, null
+    )
+    FROM DeckEntity d
+    WHERE d.deckType = 'OFFICIAL'
+    """)
+    List<DeckSearchResponseDto> findOfficialDecksByServiceAdmin();
+
+    //기업 관리자 단어장 목록 조회
+    @Query("""
+    SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
+        null, d.deckId, d.deckTitle, d.deckType,
+        c.companyName,
+        d.deckReqStudyCount, 0,
+        d.wordsCount,
+        null,
+        null, d.createdAt, null, null
+    )
+    FROM DeckEntity d
+        JOIN CompanyEntity c ON d.ownerCompanyId = c.companyId
+    WHERE d.deckType = 'SHARED'
+      AND d.ownerCompanyId = :companyId
+    """)
+    List<DeckSearchResponseDto> findSharedDecksByCompany(UUID companyId);
 }
