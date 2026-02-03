@@ -43,6 +43,10 @@ public class VocabTestServiceImpl implements VocabTestService {
 
         // 해당 단어장의 단어 리스트 조회
         List<DeckWordMapEntity> deckWordMaps = deckWordMapRepository.findAllByDeck_DeckId(deckId);
+        System.out.println("======================");
+        System.out.println(deckWordMaps.size());
+        System.out.println(deckWordMaps.get(0).getWord());
+        System.out.println("======================");
 
         // 조회를 위해 단어 ID만 담은 리스트 생성
         List<Long> wordIdList = deckWordMaps.stream()
@@ -52,6 +56,10 @@ public class VocabTestServiceImpl implements VocabTestService {
         // 해당 단어 ID로 단어 테스트 문제를 조회 (test 정보, 문항, 선택지 등)
         List<TestQuestionEntity> testData = vocabTestRepository.findByWord_WordIdIn(wordIdList);
 
+        System.out.println("======================");
+        System.out.println(testData.size());
+        System.out.println(testData.get(0).getTestQuestion());
+        System.out.println("======================");
         // count 가 있으면 랜덤 추출, 없으면 전체 반환
         List<TestQuestionEntity> finalData = processRandomSelection(testData, count);
 

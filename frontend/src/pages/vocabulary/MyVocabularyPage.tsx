@@ -8,19 +8,21 @@ import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary
 
 // Map backend DTO to frontend Vocabulary type
 const mapDeckToVocabulary = (deck: DeckSearchResponseDto): Vocabulary => {
-  const progress = {
-    current: deck.correctCount || 0,
-    total: deck.totalWordCount,
-  };
+  const current = deck.correctCount || 0;
+  const total = deck.totalWordCount || 0;
 
   return {
+    subId: deck.subscriptionId,
     id: deck.deckId,
     title: deck.deckTitle,
     creator: deck.ownerName,
+    wordCount: total,
     status: deck.passed ? 'completed' : 'learning',
-    progress,
-    score: deck.passed ? Math.round((progress.current / progress.total) * 100) : undefined,
-    wordCount: deck.totalWordCount,
+    progress: { current, total },
+    score: deck.passed ? Math.round(((deck.correctCount || 0) / deck.totalWordCount) * 100) : undefined,
+
+    isCompany: deck.deckType === 'COMPANY',
+    completionCriteria: deck.deckReqStudyCount,
   };
 };
 

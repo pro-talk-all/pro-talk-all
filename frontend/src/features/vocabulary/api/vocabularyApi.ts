@@ -6,6 +6,7 @@ import type { ResponseDto } from '@/shared/types/response.types';
 // ============================================
 
 export interface DeckSearchResponseDto {
+    subscriptionId: string;
     deckId: string; // UUID
     deckTitle: string;
     deckType: string; // COMPANY, SERVICE, etc.
