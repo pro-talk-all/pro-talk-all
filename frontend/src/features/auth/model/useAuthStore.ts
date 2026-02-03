@@ -35,7 +35,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         }
         setAccessToken(null);
         set({ isAuthenticated: false, userInfo: null });
-        // Optional: window.location.href = '/';
+        window.location.href = '/'; // 로그아웃 후 홈 페이지로 리디렉션
     },
 
     initAuth: async () => {

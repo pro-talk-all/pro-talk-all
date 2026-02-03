@@ -158,7 +158,7 @@ export const MailSimulation = () => {
                         <div>
                             <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-lg">요구사항</h3>
                             <ul className="text-gray-600 dark:text-gray-300 text-sm space-y-1">
-                                {scenario.requirements?.map((req, index) => (
+                                {scenario.instruction?.map((req, index) => (
                                     <li key={index}>{req}</li>
                                 ))}
                             </ul>

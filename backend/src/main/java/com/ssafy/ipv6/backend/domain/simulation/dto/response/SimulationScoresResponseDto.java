@@ -11,11 +11,11 @@ import lombok.Getter;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class SimulationScoresResponseDto {
 
-    private Integer scoreComprehension;
-    private Integer scoreAccuracy;
-    private Integer scoreEtiquette;
-    private Integer scoreExpression;
-    private Integer scoreClarity;
+    private int scoreComprehension;
+    private int scoreAccuracy;
+    private int scoreEtiquette;
+    private int scoreExpression;
+    private int scoreClarity;
 
     public static SimulationScoresResponseDto from(FeedbackResponseDto.EvaluationDetails evaluation){
         return SimulationScoresResponseDto.builder()

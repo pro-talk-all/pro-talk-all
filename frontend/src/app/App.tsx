@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import { Toaster } from '@/shared/ui/sonner'
+import PublicOnlyRoute from './PublicOnlyRoute';
 
 import { useEffect } from 'react';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
@@ -71,10 +72,13 @@ function App() {
       <Route path="/" element={<LandingLayout />}>
           <Route index element={<HomePage />} />
       </Route>
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<SignUp />} />
-      <Route path="/find-id" element={<FindId />} />
-      <Route path="/find-password" element={<FindPassword />} />
+      {/* 로그인, 회원가입 등 비로그인 사용자 전용 라우트 */}
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/find-id" element={<FindId />} />
+        <Route path="/find-password" element={<FindPassword />} />
+      </Route>
 
       {/* 메인 레이아웃 영역 */}
       <Route
