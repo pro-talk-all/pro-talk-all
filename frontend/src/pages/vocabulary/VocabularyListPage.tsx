@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
 import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
 import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
+import { BackButton } from "@/shared/ui/back-button";
+import { CreateButton } from "@/shared/ui/create-button";
 
 // Map backend DTO to frontend Vocabulary type
 const mapDeckToVocabulary = (deck: DeckSearchResponseDto, isSubscribed: boolean = false): Vocabulary => {
@@ -152,9 +154,12 @@ export function VocabularyListPage() {
   return (
     <div className="w-full">
       <div className="flex justify-between items-start mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-10">전체 단어장</h1>
-          <p className="text-gray-600">나의 단어장에 새로운 단어장을 추가해 보세요.</p>
+        <div className="flex items-start gap-3">
+          <BackButton />
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-10">전체 단어장</h1>
+            <p className="text-gray-600">나의 단어장에 새로운 단어장을 추가해 보세요.</p>
+          </div>
         </div>
 
         <div className="flex gap-3">
@@ -165,23 +170,14 @@ export function VocabularyListPage() {
               placeholder="단어장 제목 검색"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-white border border-gray-400 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64 shadow-sm transition-all"
+              className="pl-10 pr-4 py-2 bg-white border border-gray-400 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64 transition-all"
             />
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
+          <CreateButton />
 
-          {/* 돌아가기 버튼 */}
-          <button
-            onClick={handleGoBack}
-            className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition-all shadow-md cursor-pointer flex items-center gap-2"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            돌아가기
-          </button>
         </div>
       </div>
 

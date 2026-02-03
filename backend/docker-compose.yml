@@ -7,10 +7,10 @@ services:
     ports:
       - "3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ssafy123
       MYSQL_DATABASE: protalkcol
-      MYSQL_USER: root
-      MYSQL_PASSWORD: rbqhd0202@
+      MYSQL_USER: ssafy
+      MYSQL_PASSWORD: ssafy123
       TZ: Asia/Seoul
     volumes:
       - mysql-data:/var/lib/mysql

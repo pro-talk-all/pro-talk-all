@@ -28,7 +28,17 @@ export default {
             },
             boxShadow: {
                 'custom': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
-            }
+            },
+            keyframes: {
+              checkPop: {
+                '0%': { transform: 'scale(0)', opacity: '0' },
+                '60%': { transform: 'scale(1.2)', opacity: '1' },
+                '100%': { transform: 'scale(1)' },
+              },
+            },
+            animation: {
+              'check-pop': 'checkPop 0.6s ease-out forwards',
+            },
 
         },
     },

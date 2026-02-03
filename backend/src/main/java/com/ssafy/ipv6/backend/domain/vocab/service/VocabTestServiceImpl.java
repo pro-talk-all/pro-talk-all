@@ -110,8 +110,6 @@ public class VocabTestServiceImpl implements VocabTestService {
         // 단어장 통과 기준 조회
         boolean isPassed = deck.getDeckReqStudyCount() <= dto.getCorrectCount();
 
-        // 이미 통과한 경우 다시 fail 되는 일이 없도록 검사하는 로직 추가
-
         // 시도 기록 생성
         TestAttemptEntity entity = TestAttemptEntity.builder()
             .user(userEntity)
