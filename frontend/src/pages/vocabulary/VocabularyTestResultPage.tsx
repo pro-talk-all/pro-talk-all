@@ -57,9 +57,9 @@ export function VocabularyTestResultPage() {
 
         {/* 상단 타이틀 */}
 
-        <div className="mb-10 flex justify-between items-start gap-4 mb-1">
-          <h1 className="text-2xl font-black text-gray-900">테스트 결과</h1>
+        <div className="mb-10 flex items-start gap-3">
           <BackButton />
+          <h1 className="text-2xl font-black text-gray-900">테스트 결과</h1>
         </div>
 
         {/* 점수 & 총평 */}
