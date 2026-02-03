@@ -1,30 +1,87 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import api from '@/shared/api/axiosInstance';
+import { useAuthStore } from '@/features/auth/model/useAuthStore';
 
-interface MemberEditModalProps {
+interface UserEditModalProps {
   isOpen: boolean;
   onClose: () => void;
   userName: string;
   phoneNumber: string;
 }
 
-export const UserEditModal: React.FC<MemberEditModalProps> = ({
-                                                                  isOpen,
-                                                                  onClose,
-                                                                  userName,
-                                                                  phoneNumber,
-                                                                }) => {
+export function UserEditModal({ isOpen, onClose, userName, phoneNumber, }: UserEditModalProps){
+
+  const userInfo = useAuthStore((state) => state.userInfo);
+  const setUserInfo = useAuthStore((state) => state.setUserInfo);
+
   const [name, setName] = useState(userName);
   const [phone, setPhone] = useState(phoneNumber);
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  // 모달 열릴 때마다 초기값 리셋
+  useEffect(() => {
+    if (isOpen) {
+      setName(userName);
+      setPhone(phoneNumber);
+      setPassword('');
+      setPasswordConfirm('');
+    }
+  }, [isOpen, userName, phoneNumber]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = () => {
-    // TODO: 유효성 검사 후 API 호출
-    console.log({ name, phone, password, passwordConfirm });
-    onClose();
+  const handleSubmit = async () => {
+
+    // 유효성 검사
+    if (!name.trim()) {
+      alert("이름을 입력해주세요.");
+      return;
+    }
+
+    // 비밀번호 변경 시도 검사
+    if (password && password !== passwordConfirm) {
+      alert("새 비밀번호가 일치하지 않습니다.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try{
+      // 요청 데이터 구성
+      const payload: any = {
+        name: name,
+        phoneNumber: phone,
+      };
+
+      if (password) {
+        payload.password = password;
+      }
+
+      // API 호출
+      if (!userInfo?.userId) return;
+
+      const response = await api.put('/users/', payload);
+
+      if (response.data.code === 'SUCCESS' || response.status === 200) {
+        // 기존 userInfo에 변경된 내용만 덮어쓰기
+        setUserInfo({
+          ...userInfo,
+          name: name,
+          phoneNumber: phone,
+        });
+
+        onClose();
+      }
+    } catch (error) {
+      console.error("회원 수정 실패:", error);
+
+    } finally {
+      setIsLoading(false);
+    }
+
   };
 
   return (
