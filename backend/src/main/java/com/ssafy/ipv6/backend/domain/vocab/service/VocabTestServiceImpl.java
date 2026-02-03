@@ -4,21 +4,17 @@ import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
+import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
+import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
+import com.ssafy.ipv6.backend.domain.vocab.dto.request.VocabTestRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestResponseDto;
-import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
-import com.ssafy.ipv6.backend.domain.vocab.entity.DeckWordMapEntity;
-import com.ssafy.ipv6.backend.domain.vocab.entity.TestQuestionEntity;
-import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
-import com.ssafy.ipv6.backend.domain.vocab.repository.DeckWordMapRepository;
-import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestRepository;
+import com.ssafy.ipv6.backend.domain.vocab.entity.*;
+import com.ssafy.ipv6.backend.domain.vocab.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -28,13 +24,20 @@ public class VocabTestServiceImpl implements VocabTestService {
     private final DeckWordMapRepository deckWordMapRepository;
     private final VocabTestRepository vocabTestRepository;
     private final CompanyRepository companyRepository;
+    private final UserDeckSubscriptionRepository userDeckSubscriptionRepository;
+    private final VocabTestAttemptRepository vocabTestAttemptRepository;
+    private final UserRepository userRepository;
+    private final VocabTestUserAnswerRepository vocabTestUserAnswerRepository;
 
+    /*
+     테스트 조회
+     */
     @Override
     @Transactional(readOnly = true)
     public VocabTestResponseDto getTestList(UUID deckId, LoginUserDto user, Integer count) {
         // 단어장, 회사 유효성 검사 (404)
         DeckEntity deck = checkDeckValidation(deckId, user.getCompanyId());
-        // deckId, companyId 유효성 검사, 권한 없음 (403)
+        // deckId, companyId 유효성 검사, 구독 여부 검사, 권한 없음 (403)
         checkAccessAuthority(deck, user);
 
         // 해당 단어장의 단어 리스트 조회
@@ -45,8 +48,9 @@ public class VocabTestServiceImpl implements VocabTestService {
             .map(word -> word.getWord().getWordId())
             .toList();
 
-        // 해당 단어 ID로 단어 테스트 데이터를 조회 (test 정보, 문항, 선택지 등)
+        // 해당 단어 ID로 단어 테스트 문제를 조회 (test 정보, 문항, 선택지 등)
         List<TestQuestionEntity> testData = vocabTestRepository.findByWord_WordIdIn(wordIdList);
+
         // count 가 있으면 랜덤 추출, 없으면 전체 반환
         List<TestQuestionEntity> finalData = processRandomSelection(testData, count);
 
@@ -90,6 +94,51 @@ public class VocabTestServiceImpl implements VocabTestService {
     }
 
     /*
+    테스트 결과를 시도 기록에 추가, 사용자 응답 추가
+     */
+    @Transactional
+    @Override
+    public void submitTestResult(LoginUserDto user, UUID deckId, VocabTestRequestDto dto){
+        // 유효성 검사
+        DeckEntity deck = checkDeckValidation(deckId, user.getCompanyId());
+        checkAccessAuthority(deck, user);
+
+        // 테스트 시도 레코드 생성 (테스트 문제 entity 에 필요)
+        UserEntity userEntity = userRepository.findByUserId(user.getUserId())
+            .orElseThrow(()-> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        // 단어장 통과 기준 조회
+        boolean isPassed = deck.getDeckReqStudyCount() <= dto.getCorrectCount();
+
+        // 시도 기록 생성
+        TestAttemptEntity entity = TestAttemptEntity.builder()
+            .user(userEntity)
+            .deck(deck)
+            .correctCount(dto.getCorrectCount())
+            .isPassed(isPassed)
+            .build();
+
+        // 테스트 시도 기록 등록
+        TestAttemptEntity after = vocabTestAttemptRepository.save(entity);
+
+        // 사용자 응답 추가
+        List<TestUserAnswerEntity> answerEntities = dto.getUserAnswers().stream()
+            .map(answer -> {
+                TestQuestionEntity question = vocabTestRepository.getReferenceById(answer.getTestQuestionId());
+
+                return TestUserAnswerEntity.builder()
+                    .testUserAnswer(answer.getUserAnswer())
+                    .testAttempt(after)
+                    .testQuestion(question)
+                    .build();
+
+            }).toList();
+
+        // 테스트 응답 기록 한번에 저장
+        vocabTestUserAnswerRepository.saveAll(answerEntities);
+    }
+
+    /*
     유효성 검사 공통 로직
      */
 
@@ -108,6 +157,11 @@ public class VocabTestServiceImpl implements VocabTestService {
 
     // 접근 권한 검사
     public void checkAccessAuthority(DeckEntity deck, LoginUserDto user){
+        String role = user.getRole().name();
+        // 관리자는 패스
+        if ("SERVICEADMIN".equals(role) || "COMPANYADMIN".equals(role)) {
+            return;
+        }
         String deckType = deck.getDeckType().name();
         // deckId, companyId 유효성 검사, 권한 없음 403
         if (deckType.equals("SHARED")){ // 기업 단어장, ownerCompanyId 필수
@@ -119,5 +173,9 @@ public class VocabTestServiceImpl implements VocabTestService {
                 throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
             }
         }
+
+        // 단어장 구독 여부 확인
+        userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(user.getUserId(), deck.getDeckId())
+            .orElseThrow(()-> new CustomException(ErrorCode.FORBIDDEN_ACCESS));
     }
 }

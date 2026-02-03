@@ -25,7 +25,8 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.addPathPrefix(apiPrefix, c -> c.isAnnotationPresent(RestController.class));
+        configurer.addPathPrefix(apiPrefix,
+                c -> c.isAnnotationPresent(RestController.class) && c.getPackageName().startsWith("com.ssafy.ipv6.backend"));
     }
 
     @Override
