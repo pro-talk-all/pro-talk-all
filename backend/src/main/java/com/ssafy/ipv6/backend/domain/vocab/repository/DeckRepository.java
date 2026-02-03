@@ -22,7 +22,7 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
             ELSE c.companyName
         END,
         d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0),
-        d.wordsCount, null, d.createdAt
+        d.wordsCount, null, null, d.createdAt, null, null
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
@@ -46,7 +46,7 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
                 ELSE 'ProTalkAll'
             END,
             null,
-        COALESCE(MAX(t.correctCount), 0), d.wordsCount, null, d.createdAt
+        COALESCE(MAX(t.correctCount), 0), d.wordsCount, null, null, d.createdAt, null, null
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
@@ -68,7 +68,13 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
                 ELSE c.companyName
             END,
             d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0),
-            d.wordsCount, null, d.createdAt
+            d.wordsCount,
+            (SELECT CAST(COUNT(uwc) AS int) FROM UserWordCardEntity uwc WHERE uwc.userDeckSubscription = uds AND uwc.status = 'ACTIVE'),
+            null, d.createdAt, uds.templateVersion,
+            CASE
+                WHEN d.deckVersion > uds.templateVersion THEN true
+                ELSE false
+            END
     )
     FROM UserDeckSubscriptionEntity uds
         JOIN uds.deck d
@@ -77,7 +83,8 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     WHERE uds.user.userId = :userId
         AND uds.isActive = true
     GROUP BY uds.subscriptionId, d.deckId, d.deckTitle, d.deckType,
-        d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt
+        d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt,
+        uds.templateVersion, d.deckVersion
     """)
     List<DeckSearchResponseDto> findSubscribedDecks(
         @Param("userId") UUID userId

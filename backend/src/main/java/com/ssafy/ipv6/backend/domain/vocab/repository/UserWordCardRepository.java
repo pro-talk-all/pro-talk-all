@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UserWordCardRepository extends JpaRepository<UserWordCardEntity, UUID> {
@@ -77,4 +78,14 @@ public interface UserWordCardRepository extends JpaRepository<UserWordCardEntity
     );
 
     List<UserWordCardEntity> findAllByUserDeckSubscription_SubscriptionId(UUID userDeckSubscriptionSubscriptionId);
+
+    @Query("""
+    SELECT uwc.word.wordId
+    FROM UserWordCardEntity uwc
+    WHERE uwc.userDeckSubscription.subscriptionId = :subscriptionId
+      AND uwc.status = 'ACTIVE'
+    """)
+    Set<Long> findActiveWordIdsBySubscription(@Param("subscriptionId") UUID subscriptionId);
+
+
 }
