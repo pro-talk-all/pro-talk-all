@@ -69,4 +69,21 @@ public class DeckEntity extends BaseEntity {
         this.ownerUserId = ownerUserId;
         this.ownerCompanyId = ownerCompanyId;
     }
+
+    public void update(String deckTitle, Integer deckReqStudyCount) {
+        this.deckTitle = deckTitle;
+        this.deckReqStudyCount = deckReqStudyCount;
+    }
+
+    public void updateTitle(String deckTitle) {
+        this.deckTitle = deckTitle;
+    }
+
+    public void updateWordsCount(int count) {
+        this.wordsCount = count;
+    }
+
+    public void increaseVersion() {
+        this.deckVersion++;
+    }
 }

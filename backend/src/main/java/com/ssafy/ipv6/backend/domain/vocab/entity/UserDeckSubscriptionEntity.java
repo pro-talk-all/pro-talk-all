@@ -17,7 +17,7 @@ import java.util.UUID;
 @Getter
 @EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class UserDeckSubscriptionEntity extends BaseEntity {
+public class  UserDeckSubscriptionEntity extends BaseEntity {
 
     //구독 PK
     @Id
@@ -72,5 +72,11 @@ public class UserDeckSubscriptionEntity extends BaseEntity {
     //구독 취소
     public void deactivate() {
         this.isActive = false;
+    }
+
+    //동기화
+    public void syncToVersion(Integer deckVersion) {
+        this.templateVersion = deckVersion;
+        this.lastSyncedAt = LocalDateTime.now();
     }
 }
