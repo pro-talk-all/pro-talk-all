@@ -1,12 +1,12 @@
-import type {Vocabulary} from "@features/vocabulary/types/vocabulary.types.ts";
-import {useNavigate} from "react-router-dom";
-import {useState, useEffect} from "react";
-import {VocabularyEditModal} from "@features/vocabulary/components/VocabularyEditModal.tsx";
+import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
+import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyEditModal.tsx";
 import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
 // 모달 임시 //
 
-interface  VocabularyDetailModalProps {
+interface VocabularyDetailModalProps {
   vocab: Vocabulary;
   onClose: () => void;
 }
@@ -19,23 +19,23 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
   useEffect(() => {
     const fetchWords = async () => {
-        if (!vocab.id) return;
-        try {
-            setIsLoading(true);
-            const data = await vocabularyApi.getDeckDetail(vocab.id);
-            setWords(data?.words || []);
-        } catch (err) {
-            console.error("Failed to fetch deck detail:", err);
-        } finally {
-            setIsLoading(false);
-        }
+      if (!vocab.id) return;
+      try {
+        setIsLoading(true);
+        const data = await vocabularyApi.getDeckDetail(vocab.id);
+        setWords(data?.words || []);
+      } catch (err) {
+        console.error("Failed to fetch deck detail:", err);
+      } finally {
+        setIsLoading(false);
+      }
     };
     fetchWords();
   }, [vocab.id]);
 
   //배경 클릭 시 모달 종료//
   const handleBackdropClick = (e: React.MouseEvent) => {
-    if(e.target === e.currentTarget && !isEditOpen) {
+    if (e.target === e.currentTarget && !isEditOpen) {
       onClose();
     }
   }
@@ -59,13 +59,13 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
   //테스트페이지 경로로 이동
   const handleGoToTest = () => {
-    navigate(`/app/vocabulary/test`, { state: {vocabId: vocab.id}});
+    navigate(`/app/vocabulary/test`, { state: { vocabId: vocab.id } });
     onClose();
   }
 
   //학습페이지 경로로 이동
   const handleGoToLearning = () => {
-    navigate(`/app/vocabulary/learning`, { state: {vocabId: vocab.id} });
+    navigate(`/app/vocabulary/learning`, { state: { vocabId: vocab.id } });
     onClose();
   }
 
@@ -127,40 +127,40 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
             </div>
             {/* 제작자 및 단어 수 정보 */}
             <div className="flex items-center gap-3 text-sm">
-            <span className="text-gray-500">
-              Created by <span className="font-medium text-gray-700">{vocab.creator}</span>
-            </span>
+              <span className="text-gray-500">
+                Created by <span className="font-medium text-gray-700">{vocab.creator}</span>
+              </span>
               <span className="bg-gray-100 text-gray-600 px-2.5 py-0.5 text-xs font-semibold">
-              {words.length} 단어
-            </span>
+                {words.length} 단어
+              </span>
             </div>
           </div>
 
           {/* 모달 본문 - 단어 리스트 영역 (스크롤 가능) */}
           <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
             {isLoading ? (
-                <div className="flex justify-center items-center h-full">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                </div>
+              <div className="flex justify-center items-center h-full">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              </div>
             ) : (
-                <div className="space-y-3">
+              <div className="space-y-3">
                 {words.map((item) => (
-                    <div
+                  <div
                     key={item.wordId}
                     className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-blue-100 transition-colors"
-                    >
+                  >
                     {/* 단어 */}
                     <span className="font-bold text-gray-800 text-lg">{item.wordTerm}</span>
                     {/* 뜻 */}
                     <span className="text-gray-600 text-sm font-medium">{item.wordDescription}</span>
-                    </div>
+                  </div>
                 ))}
                 {words.length === 0 && (
-                    <div className="text-center text-gray-500 py-10">
-                        단어가 없습니다.
-                    </div>
+                  <div className="text-center text-gray-500 py-10">
+                    단어가 없습니다.
+                  </div>
                 )}
-                </div>
+              </div>
             )}
           </div>
 
@@ -186,9 +186,9 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
       {isEditOpen && (
         <VocabularyEditModal
           initialWords={words.map(w => ({
-              id: w.wordId,
-              word: w.wordTerm,
-              meaning: w.wordDescription
+            id: w.wordId,
+            word: w.wordTerm,
+            meaning: w.wordDescription
           }))}
           onClose={handleCloseEdit}
           onSave={handleSaveEdit}

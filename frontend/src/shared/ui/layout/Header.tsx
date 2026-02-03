@@ -28,10 +28,10 @@ export const Header = ({ userType: initialUserType }: HeaderProps) => {
         }
     };
 
-    const handleLogout = () => {
-        logout();
-        navigate('/'); // AuthContext logout might not redirect, or we want explicit redirect
-    };
+    // const handleLogout = () => {
+    //     logout();
+    //     navigate('/'); // AuthContext logout might not redirect, or we want explicit redirect
+    // };
 
     const runRole = (role: string) => {
         switch (role) {
@@ -63,12 +63,12 @@ export const Header = ({ userType: initialUserType }: HeaderProps) => {
                         >
                             {runRole(userInfo.role)}
                         </Button>
-                        <Button
-                            onClick={handleLogout}
-                            className="text-gray-500 hover:text-gray-700 text-sm font-medium bg-transparent hover:bg-transparent"
-                        >
-                            로그아웃
-                        </Button>
+                        {/*<Button*/}
+                        {/*    onClick={handleLogout}*/}
+                        {/*    className="text-gray-500 hover:text-gray-700 text-sm font-medium bg-transparent hover:bg-transparent"*/}
+                        {/*>*/}
+                        {/*    로그아웃*/}
+                        {/*</Button>*/}
                     </>
                 ) : (
                     <>
