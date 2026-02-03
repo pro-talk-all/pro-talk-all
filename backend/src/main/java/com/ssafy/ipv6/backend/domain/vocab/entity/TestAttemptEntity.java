@@ -1,10 +1,9 @@
 package com.ssafy.ipv6.backend.domain.vocab.entity;
 
+import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,7 +15,9 @@ import java.util.UUID;
 @Table(name = "test_attempts")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class TestAttemptEntity {
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder
+public class TestAttemptEntity extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -27,7 +28,7 @@ public class TestAttemptEntity {
 
     private boolean isPassed = false; //통과여부
 
-    private LocalDateTime testAt;
+//    private LocalDateTime testAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
