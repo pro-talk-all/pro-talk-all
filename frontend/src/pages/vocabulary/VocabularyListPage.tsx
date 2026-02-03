@@ -6,6 +6,7 @@ import { VocabularyListCard } from "@features/vocabulary/components/VocabularyLi
 import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 import { BackButton } from "@/shared/ui/back-button";
 import { CreateButton } from "@/shared/ui/create-button";
+import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyEditModal";
 
 // Map backend DTO to frontend Vocabulary type
 const mapDeckToVocabulary = (deck: DeckSearchResponseDto, isSubscribed: boolean = false): Vocabulary => {
@@ -81,6 +82,12 @@ export function VocabularyListPage() {
 
   const handleCloseModal = () => {
     setSelectedVocab(null);
+  };
+
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  const handleGoCreate = () => {
+    setIsEditModalOpen(true);
   };
 
   const handleGoBack = () => {
@@ -176,7 +183,7 @@ export function VocabularyListPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
-          <CreateButton />
+          <CreateButton onClick={handleGoCreate} />
 
         </div>
       </div>
@@ -207,6 +214,16 @@ export function VocabularyListPage() {
         <VocabularyDetailModal
           vocab={selectedVocab}
           onClose={handleCloseModal}
+        />
+      )}
+
+      {isEditModalOpen && (
+        <VocabularyEditModal
+          mode="create"
+          onSave={(words) => {
+            console.log("생성 단어:", words);
+          }}
+          onClose={() => setIsEditModalOpen(false)}
         />
       )}
 

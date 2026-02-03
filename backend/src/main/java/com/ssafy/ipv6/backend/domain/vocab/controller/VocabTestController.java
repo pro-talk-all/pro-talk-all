@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @RestController
 @Tag(name = "VocabTest", description = "단어장 테스트 API")
-@RequestMapping("/api/v1/vocab/decks")
+@RequestMapping("/vocab/decks")
 @RequiredArgsConstructor
 public class VocabTestController {
 

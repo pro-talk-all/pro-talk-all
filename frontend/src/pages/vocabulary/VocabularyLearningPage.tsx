@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { VocabularyLearningCard } from "@features/vocabulary/components/VocabularyLearningCard.tsx";
 import { BackButton } from "@/shared/ui/back-button";
 import { PrevButton } from "@/shared/ui/prev-button";
 import { NextButton } from "@/shared/ui/next-button";
 import { ProgressBar } from "@/shared/ui/progress-bar";
+import { wordApi } from "@/features/vocabulary/api/wordApi";
+import type { WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
+import type { StudyWordResponseDto } from "@/features/vocabulary/api/wordApi";
 
 export interface WordItem {
   id: number;
@@ -13,20 +16,45 @@ export interface WordItem {
   example?: string;
 }
 
-const DUMMY_LEARNING_WORDS: WordItem[] = Array.from({ length: 10 }, (_, i) => ({
-  id: i,
-  word: `단어 테스트 ${i + 1}`,
-  meaning: `단어 뜻에 대한 설명입니다 입니다 입니다. ${i + 1}`,
-  example: `해당 단어에 대한 예시문 입니다 해당 단어에 대한 예시문 입니다`,
-}));
-
 export function VocabularyLearningPage() {
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  const words: WordItem[] = location.state?.words || DUMMY_LEARNING_WORDS;
+  const vocabId = location.state?.vocabId;
+
+  const [words, setWords] = useState<WordItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLearningWords = async () => {
+      if (!vocabId) {
+        alert("잘못된 접근입니다.");
+        navigate(-1);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        const data = await wordApi.getStudyWords(vocabId);
+
+        const mappedWords = data.words.map((w: StudyWordResponseDto) => ({
+          id: w.wordId,
+          word: w.wordTerm,
+          meaning: w.wordDescription,
+          example: w.wordExampleSentence, // 예시 문장 연결
+        }));
+
+        setWords(mappedWords);
+      } catch (err) {
+        console.error("학습 단어 로드 실패:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchLearningWords();
+  }, [vocabId, navigate]);
 
   //학습 완료 여부 확인
   const isFinished = currentIndex >= words.length;

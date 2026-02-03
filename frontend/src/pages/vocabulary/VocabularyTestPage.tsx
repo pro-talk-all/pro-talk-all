@@ -1,39 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { TestQuestion } from "@features/vocabulary/types/vocabularyTest.types.ts";
+import { vocabTestApi, type TestItemDto } from "@/features/vocabulary/api/vocabTestApi";
 import { BackButton } from "@/shared/ui/back-button";
 import { PrevButton } from "@/shared/ui/prev-button";
 import { NextButton } from "@/shared/ui/next-button";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 
-// 더미데이터 //
-const DUMMY_QUESTIONS: TestQuestion[] = Array.from({ length: 5 }, (_, i) => ({
-  id: i + 1,
-  questionTitle: "테스트 문제입니다 ~~ ",
-  content: `문제 샘플 ${i + 1} \n 문제샘플 ${i + 1} \n 문제샘플 ${i + 1}`,
-  options: [
-    { id: 1, text: "오답 보기" },
-    { id: 2, text: "정답인 보기" },
-    { id: 3, text: "오답 보기" },
-    { id: 4, text: "오답 보기" },
-  ],
-  correctOptionId: 2,
-}));
-
 export function VocabularyTestPage() {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const vocabTitle = location.state?.vocabTitle || "일반 단어장";
 
-  const [questions] = useState<TestQuestion[]>(DUMMY_QUESTIONS);
+  const deckId = location.state?.deckId;
+  const vocabTitle = location.state?.vocabTitle
+
+  const [questions, setQuestions] = useState<TestItemDto[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // 사용자가 선택한 정답들을 저장하는 state (index: 문제번호, value: 선택한 optionId)
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchQuestions = async () => {
+      if (!deckId) {
+        alert("단어장 정보가 없습니다.");
+        navigate(-1);
+        return;
+      }
+      try {
+        setIsLoading(true);
+        const data = await vocabTestApi.getTestQuestions(deckId);
+        setQuestions(data.items || []);
+      } catch (err) {
+        console.error("테스트 로드 실패:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchQuestions();
+  }, [deckId, navigate]);
 
   const currentQuestion = questions[currentIndex];
-  const isFinished = currentIndex >= questions.length;
+  const isFinished = questions.length > 0 && currentIndex >= questions.length;
+
   const progress = isFinished ? 100 : ((currentIndex + 1) / questions.length) * 100;
 
   const handleNext = () => {
@@ -44,19 +54,47 @@ export function VocabularyTestPage() {
     if (currentIndex > 0) setCurrentIndex(prev => prev - 1);
   }
 
-  const handleSelectOption = (optionId: number) => {
-    setUserAnswers(prev => ({ ...prev, [currentIndex]: optionId }));
+  const handleSelectOption = (choiceNum: number) => {
+    setUserAnswers(prev => ({ ...prev, [currentIndex]: choiceNum }));
   };
 
-  const handleGoToResult = () => {
-    navigate("/app/vocabulary/test-result", {
-      state: {
-        questions: questions,
-        userAnswers: userAnswers,
-        vocabTitle: vocabTitle
-      }
+  const handleGoToResult = async () => {
+    // 1. 채점 로직
+    let correctCount = 0;
+    questions.forEach((q, idx) => {
+      if (userAnswers[idx] === q.correctAnswer) correctCount++;
     });
+
+    const result: VocabTestRequestDto = {
+      correctCount,
+      totalCount: questions.length,
+      userAnswers: questions.map((q, idx) => ({
+        testQuestionId: q.testQuestionId,
+        userAnswer: userAnswers[idx] ?? 0   // 선택 안 했을 경우 대비
+      }))
+    };
+
+    try {
+      // 2. 백엔드 제출
+      await vocabTestApi.submitTestResult(deckId, result);
+
+      // 3. 결과 페이지로 이동
+      navigate("/app/vocabulary/test-result", {
+        state: {
+          questions,
+          userAnswers,
+          vocabTitle,
+          deckId // 다시 하기 기능을 위해 전달
+        }
+      });
+    } catch (err) {
+      console.error("결과 제출 실패:", err);
+      alert("결과 저장 중 오류가 발생했습니다.");
+    }
   };
+
+  if (isLoading) return <div className="h-full flex items-center justify-center">로딩 중...</div>;
+  if (questions.length === 0) return <div className="h-full flex items-center justify-center">문제가 없습니다.</div>;
 
   if (isFinished) {
     return (
@@ -106,38 +144,22 @@ export function VocabularyTestPage() {
                 Q{currentIndex + 1}
               </span>
               <h2 className="text-lg text-gray-500 mb-3">
-                {currentQuestion.questionTitle}
+                {currentQuestion.testQuestion}
               </h2>
               <p className="text-5xl font-black text-gray-900 whitespace-pre-line">
-                {currentQuestion.content}
+                {currentQuestion.testQuestionContent}
               </p>
             </div>
 
             {/* 보기 영역 */}
             <div className="grid grid-cols-2 gap-4">
-              {currentQuestion.options.map((option, idx) => (
+              {currentQuestion.choices.map((choice) => (
                 <button
-                  key={option.id}
-                  onClick={() => handleSelectOption(option.id)}
-                  className={`w-full py-6 px-8 rounded-2xl border-2 transition-all flex items-center gap-4 group
-                    ${userAnswers[currentIndex] === option.id ? "border-blue-600 bg-blue-50"
-                      : "border-white bg-white hover:border-blue-200"}
-                  `}
+                  key={choice.testChoiceNum}
+                  onClick={() => handleSelectOption(choice.testChoiceNum)}
+                  className={`... ${userAnswers[currentIndex] === choice.testChoiceNum ? "border-blue-600 bg-blue-50" : "bg-white"}`}
                 >
-                  <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm
-                      ${userAnswers[currentIndex] === option.id
-                        ? "bg-blue-600 text-white"
-                        : "bg-green-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-600"}
-                    `}
-                  >
-                    {idx + 1}
-                  </span>
-                  <span
-                    className={`text-lg font-bold ${userAnswers[currentIndex] === option.id ? "text-blue-700" : "text-gray-700"}`}
-                  >
-                    {option.text}
-                  </span>
+                  {choice.testChoiceContent}
                 </button>
               ))}
             </div>
