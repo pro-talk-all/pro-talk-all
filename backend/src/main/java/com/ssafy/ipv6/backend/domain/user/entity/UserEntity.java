@@ -112,9 +112,10 @@ public class UserEntity extends BaseEntity {
             .build();
     }
 
-    public void updateProfile(UserUpdateRequestDto request) {
+    public void updateProfile(UserUpdateRequestDto request, String encodedPassword) {
         this.name = request.getName();
         this.phoneNumber = request.getPhoneNumber();
+        this.password = encodedPassword;
     }
 
     public void approve() {
