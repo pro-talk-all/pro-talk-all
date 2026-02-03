@@ -8,7 +8,7 @@ spring:
   # Database Configuration
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${MYSQL_DATABASE:protalkcol}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${MYSQL_DATABASE:protalkcol}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&rewriteBatchedStatements=true&profileSQL=false&logger=Slf4JLogger
     username: ${DB_USERNAME:ssafy}
     password: ${DB_PASSWORD:ssafy123}
 
@@ -20,6 +20,9 @@ spring:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.MySQL8Dialect
+        jdbc:
+          batch_size: 5000
+          order_inserts: true
     show-sql: true
     defer-datasource-initialization: true
 
@@ -65,3 +68,7 @@ gms:
     url: ${GMS_API_URL}
     feedback:
       url: ${GMS_API_URL_FEEDBACK}
+
+krdict:
+  api:
+    key: ${KRDICT_API_KEY}

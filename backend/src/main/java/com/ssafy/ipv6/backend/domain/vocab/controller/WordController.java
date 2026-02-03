@@ -5,6 +5,7 @@ import com.ssafy.ipv6.backend.common.dto.ResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordListResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchListResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.service.WordImportService;
 import com.ssafy.ipv6.backend.domain.vocab.service.WordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +25,7 @@ import java.util.UUID;
 public class WordController {
 
     private final WordService wordService;
+    private final WordImportService wordImportService;
 
     @Operation(summary = "단어 조회", description = "단어장 생성 전 모든 단어를 조회하거나 단어 검색 결과를 조회합니다.")
     @GetMapping("/words")
@@ -46,18 +48,14 @@ public class WordController {
     }
 
     @PostMapping("/openapi/kli/words")
-    public ResponseEntity<ResponseDto<Void>> getLanguages(@LoginUser LoginUser loginUser) {
-        if(loginUser.)
+    public ResponseEntity<ResponseDto<Void>> getLanguages() {
         wordService.getLanguages();
-
         return ResponseDto.success(HttpStatus.OK, "언어 정보 조회에 성공했습니다.", null);
     }
 
-    @Operation(summary = "단어 추가를 위한 언어 정보 나눔터 온용어 조회", description = "단어 추가를 위한 언어 정보 나눔터 온용어 조회합니다.")
-    @PostMapping("/openapi/krdict/words")
-    public ResponseEntity<ResponseDto<List<LanguageResponseDto>>> getLanguages() {
-        List<LanguageResponseDto> languages = wordService.getLanguages();
-
-        return ResponseDto.success(HttpStatus.OK, "언어 정보 조회에 성공했습니다.", languages);
+    @PostMapping("/openapi/krdict/import")
+    public ResponseEntity<ResponseDto<Void>> importWordsFromKrDict() {
+        wordImportService.importWords();
+        return ResponseDto.success(HttpStatus.CREATED, "단어 가져오기 작업이 시작되었습니다.", null);
     }
 }
