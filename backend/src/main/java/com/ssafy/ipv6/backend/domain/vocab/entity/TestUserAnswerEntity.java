@@ -21,6 +21,8 @@ public class TestUserAnswerEntity extends BaseEntity {
 
     @Column(nullable = false)
     private Integer testUserAnswer; // 사용자가 선택한 정답 번호
+    
+    private boolean isCorrect; // 정답 여부
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_attempt_id", nullable = false)

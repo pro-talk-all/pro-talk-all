@@ -6,6 +6,7 @@ import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
+import com.ssafy.ipv6.backend.domain.vocab.dto.request.AdminDeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
@@ -18,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -373,11 +375,16 @@ public class DeckServiceImpl implements DeckService {
         }
     }
 
+    /**
+     * 관리자 단어장 수정 시 단어 목록 조회
+     * @param deckId 단어장 정보
+     * @return 단어 목록을 포함한 단어장 정보
+     */
     @Transactional(readOnly = true)
     public DeckEditResponseDto getAdminDeckEditInfo(UUID deckId) {
 
         //단어장 유무 확인
-        deckRepository.findById(deckId)
+        DeckEntity deck = deckRepository.findById(deckId)
             .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
 
         //해당 단어장에 포함된 단어 조회
@@ -403,8 +410,179 @@ public class DeckServiceImpl implements DeckService {
         }
 
         return DeckEditResponseDto.builder()
+            .deckTitle(deck.getDeckTitle())
+            .deckReqStudyCount(deck.getDeckReqStudyCount())
             .inDeck(inDeck)
             .notInDeck(notInDeck)
             .build();
+    }
+
+    /**
+     * 관리자가 단어장 수정
+     * @param deckId
+     * @param request
+     */
+    @Transactional
+    public void updateAdminDeck(UUID deckId, AdminDeckUpdateRequestDto request) {
+        //단어장 조회
+        DeckEntity deck = deckRepository.findById(deckId)
+            .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //OFFICIAL의 경우 필수단어개수가 있다면 에러
+        if (deck.getDeckType() == DeckType.OFFICIAL &&
+            request.getDeckReqStudyCount() != null) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        /* 변경 여부 판단 */
+        boolean isMetaChanged;
+
+        if (deck.getDeckType() == DeckType.OFFICIAL) {
+            //OFFICIAL은 title만
+            isMetaChanged =
+                !Objects.equals(deck.getDeckTitle(), request.getDeckTitle());
+        } else {
+            //SHARED/PRIVATE
+            isMetaChanged =
+                !Objects.equals(deck.getDeckTitle(), request.getDeckTitle()) ||
+                    !Objects.equals(deck.getDeckReqStudyCount(), request.getDeckReqStudyCount());
+        }
+
+        //단어 ID 검증
+        List<Long> requestWordIds = request.getWordIds();
+        if (requestWordIds == null || requestWordIds.isEmpty()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        //중복 검사
+        if (requestWordIds.size() != new HashSet<>(requestWordIds).size()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
+        //기존 단어 조회
+        List<DeckWordMapEntity> deckWordMaps = deckWordMapRepository.findAllByDeck_DeckId(deckId);
+
+        Set<Long> existingWordIds = deckWordMaps.stream()
+            .map(m -> m.getWord().getWordId())
+            .collect(Collectors.toSet());
+
+        Set<Long> requestedWordIds = new HashSet<>(requestWordIds);
+
+        //diff 계산
+        Set<Long> removeWordIds = existingWordIds.stream()
+            .filter(id -> !requestedWordIds.contains(id))
+            .collect(Collectors.toSet());
+
+        Set<Long> addWordIds = requestedWordIds.stream()
+            .filter(id -> !existingWordIds.contains(id))
+            .collect(Collectors.toSet());
+
+        boolean isWordChanged = !removeWordIds.isEmpty() || !addWordIds.isEmpty();
+
+        /* 실제 변경 단계 */
+        if (isMetaChanged) {
+            if (deck.getDeckType() == DeckType.OFFICIAL) {
+                deck.updateTitle(request.getDeckTitle());
+            } else {
+                deck.update(
+                    request.getDeckTitle(),
+                    request.getDeckReqStudyCount()
+                );
+            }
+        }
+
+        //삭제
+        if (!removeWordIds.isEmpty()) {
+            deckWordMapRepository.deleteAllByDeck_DeckIdAndWord_WordIdIn(
+                deckId,
+                removeWordIds
+            );
+        }
+
+        //추가
+        for (Long wordId : addWordIds) {
+            WordEntity word = wordRepository.findById(wordId)
+                .orElseThrow(() -> new CustomException(ErrorCode.WORD_NOT_FOUND));
+
+            deckWordMapRepository.save(
+                DeckWordMapEntity.builder()
+                    .deck(deck)
+                    .word(word)
+                    .build()
+            );
+        }
+
+        /* 버전/카운트 반영 */
+        if (isMetaChanged || isWordChanged) {
+            deck.updateWordsCount(requestedWordIds.size());
+            deck.increaseVersion();
+        }
+    }
+
+    @Transactional
+    public boolean syncMyDeck(UUID userId, UUID subscriptionId) {
+        UserDeckSubscriptionEntity subscription =
+            userDeckSubscriptionRepository.findBySubscriptionIdAndUser_UserIdAndIsActiveTrue(subscriptionId, userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
+
+        DeckEntity deck = subscription.getDeck();
+
+        //이미 최신이라면
+        if(deck.getDeckVersion().equals(subscription.getTemplateVersion())) {
+            return false;
+        }
+
+        //아니라면 동기화 진행
+        //단어장 단어
+        List<DeckWordMapEntity> deckWordMaps =
+            deckWordMapRepository.findAllByDeck_DeckId(deck.getDeckId());
+
+        Set<Long> templateWordIds = deckWordMaps.stream()
+            .map(m -> m.getWord().getWordId())
+            .collect(Collectors.toSet());
+
+        //사용자 단어
+        List<UserWordCardEntity> userCards =
+            userWordCardRepository.findAllByUserDeckSubscription_SubscriptionId(subscriptionId);
+
+        Map<Long, UserWordCardEntity> userCardMap = userCards.stream()
+            .collect(Collectors.toMap(
+                card -> card.getWord().getWordId(),
+                card -> card
+            ));
+
+        Set<Long> userWordIds = userCardMap.keySet();
+
+        //diff
+        Set<Long> addWordIds = templateWordIds.stream()
+            .filter(id -> !userWordIds.contains(id))
+            .collect(Collectors.toSet());
+
+        Set<Long> removeWordIds = userWordIds.stream()
+            .filter(id -> !templateWordIds.contains(id))
+            .collect(Collectors.toSet());
+
+        //추가
+        for (Long wordId : addWordIds) {
+            WordEntity word = wordRepository.findById(wordId)
+                .orElseThrow(() -> new CustomException(ErrorCode.WORD_NOT_FOUND));
+
+            userWordCardRepository.save(
+                UserWordCardEntity.create(subscription, word, false)
+            );
+        }
+
+        //제거 (Soft delete, 커스텀 제외)
+        for (Long wordId : removeWordIds) {
+            UserWordCardEntity card = userCardMap.get(wordId);
+            if (!card.isCustomAdded()) {
+                card.suspend();
+            }
+        }
+
+        //동기화 완료 처리
+        subscription.syncToVersion(deck.getDeckVersion());
+
+        return true;
     }
 }

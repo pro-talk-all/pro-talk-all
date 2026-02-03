@@ -13,4 +13,7 @@ public interface DeckWordMapRepository extends JpaRepository<DeckWordMapEntity, 
 
     //PRIVATE 단어장 구독취소로 인한 삭제
     void deleteAllByDeck_DeckId(UUID deckId);
+
+    //관리자 단어장 수정 시 diff 기반 삭제
+    void deleteAllByDeck_DeckIdAndWord_WordIdIn(UUID deckId, Iterable<Long> wordIds);
 }

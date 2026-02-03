@@ -75,4 +75,6 @@ public interface UserWordCardRepository extends JpaRepository<UserWordCardEntity
     List<StudyWordResponseDto> findStudyWordsBySubscription(
         @Param("subscriptionId") UUID subscriptionId
     );
+
+    List<UserWordCardEntity> findAllByUserDeckSubscription_SubscriptionId(UUID userDeckSubscriptionSubscriptionId);
 }
