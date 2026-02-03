@@ -3,6 +3,7 @@ package com.ssafy.ipv6.backend.domain.vocab.controller;
 import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.dto.ResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.request.AdminDeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
@@ -95,11 +96,37 @@ public class DeckController {
         return ResponseDto.success(HttpStatus.OK, "단어장 수정에 성공했습니다.", null);
     }
 
+    @Operation(summary = "관리자 단어장 수정 화면 진입 시 단어 목록 조회", description = "관리자 단어장 수정 화면 진입 시 단어 목록을 조회합니다.")
     @GetMapping("admin/decks/{deckId}/edit")
     public ResponseEntity<ResponseDto<DeckEditResponseDto>> getAdminDeckEditWords(@PathVariable UUID deckId) {
         DeckEditResponseDto deckList = deckService.getAdminDeckEditInfo(deckId);
 
         return ResponseDto.success(HttpStatus.OK, "관리자 단어장 수정 정보 조회에 성공했습니다.", deckList);
+    }
+
+    @Operation(summary = "관리자 단어장 수정", description = "관리자가 단어장을 수정합니다.")
+    @PutMapping("/admin/decks/{deckId}")
+    public ResponseEntity<ResponseDto<Void>> updateAdminDeck(
+        @PathVariable UUID deckId,
+        @RequestBody AdminDeckUpdateRequestDto request
+    ) {
+      deckService.updateAdminDeck(deckId, request);
+      return ResponseDto.success(HttpStatus.OK, "관리자 단어장 수정에 성공했습니다.", null);
+    }
+
+    @Operation(summary = "구독한 단어장 동기화", description = "사용자가 구독한 단어장을 조회 전 동기화합니다.")
+    @PostMapping("/my/decks/{subscriptionId}/sync")
+    public ResponseEntity<ResponseDto<Void>> syncMyDeck(
+        @LoginUser UUID userId,
+        @PathVariable UUID subscriptionId
+    ) {
+        boolean synced = deckService.syncMyDeck(userId, subscriptionId);
+
+        if(!synced) { //이미 최신이라면
+            return ResponseDto.success(HttpStatus.NO_CONTENT, "동기화 내용이 없습니다.", null);
+        }
+
+        return ResponseDto.success(HttpStatus.OK, "단어장 동기화가 완료되었습니다.", null);
     }
 
 }

@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.domain.vocab.service;
 
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.request.AdminDeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
@@ -35,4 +36,10 @@ public interface DeckService {
 
     //관리자가 단어장 수정 시 단어 목록 조회
     DeckEditResponseDto getAdminDeckEditInfo(UUID deckId);
+
+    //관리자가 단어장 수정
+    void updateAdminDeck(UUID deckId, AdminDeckUpdateRequestDto request);
+
+    //구독한 단어장 조회 시 동기화
+    boolean syncMyDeck(UUID userId, UUID subscriptionId);
 }

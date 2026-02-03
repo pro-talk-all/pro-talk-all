@@ -5,6 +5,7 @@ import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.dto.ResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.VocabTestRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestSubmitResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.service.VocabTestService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -45,11 +46,11 @@ public class VocabTestController {
 
     @Operation(summary = "단어 테스트 데이터 제출", description = "단어장의 테스트 데이터를 제출합니다.")
     @PostMapping("/{deckId}/test")
-    public ResponseEntity<ResponseDto<String>> submitTestResult(@PathVariable("deckId") UUID deckId,
+    public ResponseEntity<ResponseDto<VocabTestSubmitResponseDto>> submitTestResult(@PathVariable("deckId") UUID deckId,
                                               @LoginUser LoginUserDto user,
                                               @RequestBody@Valid VocabTestRequestDto dto){
-        vocabTestService.submitTestResult(user, deckId, dto);
-        return ResponseDto.success(HttpStatus.CREATED, "단어장 테스트 데이터를 성공적으로 등록했습니다.");
+        VocabTestSubmitResponseDto result = vocabTestService.submitTestResult(user, deckId, dto);
+        return ResponseDto.success(HttpStatus.CREATED, "단어장 테스트 데이터를 성공적으로 등록했습니다.", result);
     }
 }
 
