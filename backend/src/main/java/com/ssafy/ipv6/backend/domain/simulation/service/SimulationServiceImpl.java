@@ -117,6 +117,13 @@ public class SimulationServiceImpl implements SimulationService {
         // 시뮬레이션 기록 저장
         simulationRepository.save(attempt);
 
+        System.out.println("totalComment: " + aiResponse.getTotalComment());
+        System.out.println("accuracy: " + aiResponse.getEvaluation().getScoreAccuracy());
+        System.out.println("clarity: " + aiResponse.getEvaluation().getScoreClarity());
+        System.out.println("comprehension: " + aiResponse.getEvaluation().getScoreComprehension());
+        System.out.println("expression: " + aiResponse.getEvaluation().getScoreExpression());
+        System.out.println("etiquette: " + aiResponse.getEvaluation().getScoreEtiquette());
+
         // 통계 정보 업데이트
         learningStatisticsService.applySimulationResult(userId,
                 SimulationScoresResponseDto.from(aiResponse.getEvaluation()));

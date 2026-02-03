@@ -78,6 +78,13 @@ public class LearningStatisticsServiceImpl implements LearningStatisticsService{
             .orElseGet(() -> learningStatisticsRepository.save(
                 LearningStatisticsEntity.builder()
                     .userId(userId)
+                    .scoreComprehension(0)
+                    .scoreClarity(0)
+                    .scoreEtiquette(0)
+                    .scoreExpression(0)
+                    .scoreAccuracy(0)
+                    .totalSimulCount(0)
+                    .totalVocabCount(0)
                     .build()
             ));
 

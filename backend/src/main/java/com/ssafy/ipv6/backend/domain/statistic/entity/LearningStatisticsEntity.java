@@ -59,19 +59,26 @@ public class LearningStatisticsEntity {
         this.scoreEtiquette = calculateAvg(this.scoreEtiquette, eti);
         this.scoreExpression = calculateAvg(this.scoreExpression, exp);
         this.scoreClarity = calculateAvg(this.scoreClarity, clar);
-
     }
 
     public void incrementSimulCount() {
+        if (this.totalSimulCount == null) {
+            this.totalSimulCount = 0;
+        }
         this.totalSimulCount++;
     }
 
     public void incrementVocabCount() {
+        if (this.totalVocabCount == null) {
+            this.totalVocabCount = 0;
+        }
         this.totalVocabCount++;
     }
 
-    private int calculateAvg(int current, int newVal) {
-        return (int) Math.round(((double) current * totalSimulCount + newVal) / (totalSimulCount + 1));
+    private int calculateAvg(Integer current, int newVal) {
+        int currentVal = (current == null) ? 0 : current;
+        int count = (this.totalSimulCount == null) ? 0 : this.totalSimulCount;
+        return (int) Math.round(((double) currentVal * count + newVal) / (count + 1));
     }
 
 }
