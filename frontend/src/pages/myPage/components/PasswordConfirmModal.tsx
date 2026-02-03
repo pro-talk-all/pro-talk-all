@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyRound, X } from 'lucide-react';
-import axios from 'axios';
+import api from '@/shared/api/axiosInstance';
 
 interface PasswordConfirmModal {
   isOpen: boolean;
@@ -27,8 +27,9 @@ export function PasswordConfirmModal({ isOpen, onClose, onConfirm }: PasswordCon
     setIsLoading(true);
 
     try {
-      const response = await axios.post('/api/v1/users/verify-password', { password });
-      if(response.data.code === 'SUCCESS') {
+      const response = await api.post('/users/verify-password', { password });
+      if(response.data.code === 'SUCCESS' || response.status === 200) {
+        setPassword('');
         onConfirm();
         onClose();
       } else {

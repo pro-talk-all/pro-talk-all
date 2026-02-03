@@ -179,7 +179,7 @@ export const MainLayout = ({
                     ) : (
                         <SidebarUser
                             userName={userInfo?.name || propUserName}
-                            temperature={mannerTemperature}
+                            temperature={userInfo.mannerTemp}
                             currentPage={currentPage}
                             onNavigate={(page) => {
                                 setIsSidebarOpen(false);
