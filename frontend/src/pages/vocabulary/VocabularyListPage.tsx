@@ -5,7 +5,7 @@ import { VocabularyDetailModal } from "@features/vocabulary/components/Vocabular
 import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
 import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 import { BackButton } from "@/shared/ui/back-button";
-
+import { CreateButton } from "@/shared/ui/create-button";
 
 // Map backend DTO to frontend Vocabulary type
 const mapDeckToVocabulary = (deck: DeckSearchResponseDto, isSubscribed: boolean = false): Vocabulary => {
@@ -154,9 +154,12 @@ export function VocabularyListPage() {
   return (
     <div className="w-full">
       <div className="flex justify-between items-start mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-10">전체 단어장</h1>
-          <p className="text-gray-600">나의 단어장에 새로운 단어장을 추가해 보세요.</p>
+        <div className="flex items-start gap-3">
+          <BackButton />
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-10">전체 단어장</h1>
+            <p className="text-gray-600">나의 단어장에 새로운 단어장을 추가해 보세요.</p>
+          </div>
         </div>
 
         <div className="flex gap-3">
@@ -173,9 +176,8 @@ export function VocabularyListPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
+          <CreateButton />
 
-          {/* 돌아가기 버튼 */}
-          <BackButton />
         </div>
       </div>
 

@@ -79,12 +79,12 @@ export function VocabularyTestPage() {
     <div className="h-full flex flex-col relative">
 
       {/* 헤더 영역 */}
-      <div className="mb-10">
-        <div className="flex justify-between items-start gap-4 mb-1">
-          <h1 className="text-2xl font-black text-gray-900">단어 테스트</h1>
-          <BackButton />
+      <div className="flex items-start gap-3 mb-1">
+        <BackButton />
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-10">단어 테스트</h1>
+          <p className="text-gray-500 font-medium">{vocabTitle}</p>
         </div>
-        <p className="text-gray-500 font-medium">{vocabTitle}</p>
       </div>
 
       {/* 문제 영역 */}

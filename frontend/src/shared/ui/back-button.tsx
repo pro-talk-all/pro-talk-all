@@ -12,11 +12,10 @@ export const BackButton = ({ onClick }: BackButtonProps) => {
     <button
       onClick={() => navigate(-1)}
       className="flex items-center gap-1 text-gray-600 hover:text-gray-900
-                text-sm font-medium bg-gray-100 px-3 py-1.5 rounded-lg
+                text-sm font-medium bg-gray-100 px-2 py-2 rounded-lg
                 border border-gray-200 transition-colors"
     >
       <ArrowLeft className="w-4 h-4" />
-      돌아가기
     </button>
   );
 

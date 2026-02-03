@@ -191,7 +191,7 @@ export const MainLayout = ({
                 </div>
 
                 {/* 메인 콘텐츠 */}
-                <main className="flex-1 p-2.5 pt-5 pr-5 pl-5 lg:pl-2.5 w-full">
+                <main className="flex-1 p-2.5 pt-5 pr-5 pl-5 lg:pl-2.5 w-full pb-5">
                     <div className="relative mx-auto h-full bg-[#EFEFEF] rounded-2xl border border-1 border-[#D9D9D9] overflow-hidden">
                         <div className=" pointer-events-none absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#EFEFEF] to-transparent z-10" />
                         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[#EFEFEF] to-transparent z-10" />
