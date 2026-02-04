@@ -1,7 +1,6 @@
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useState, useEffect } from "react";
-import { wordApi } from "@/features/vocabulary/api/wordApi";
-import { type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
+import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
 interface VocabularyListDetailModalProps {
   vocab: Vocabulary;
@@ -23,16 +22,11 @@ export function VocabularyListDetailModal({
 
   useEffect(() => {
     const fetchWords = async () => {
-      // 리스트 페이지에서는 subId가 없을 수 있으므로 deckId를 기반으로 단어를 가져오는 API가 필요할 수 있습니다.
-      // 여기서는 기존 flow를 유지하되, subId가 없는 경우를 대비해 처리합니다.
+      if (!vocab.id) return;
       try {
         setIsLoading(true);
-        // 전체 리스트에서는 구독 전이라도 단어 목록을 볼 수 있어야 하므로
-        // 백엔드에 deckId로 단어 목록을 가져오는 API가 있다면 그것을 사용해야 합니다.
-        // 현재는 기존 wordApi를 활용합니다.
-        const targetId = vocab.subId || vocab.id;
-        const data = await wordApi.getStudyWords(targetId);
-        setWords(data?.words || []);
+        const data = await vocabularyApi.getDeckWords(vocab.id);
+        setWords(data || []);
       } catch (err) {
         console.error("Failed to fetch word list:", err);
       } finally {
@@ -40,7 +34,7 @@ export function VocabularyListDetailModal({
       }
     };
     fetchWords();
-  }, [vocab.subId, vocab.id]);
+  }, [vocab.id]);
 
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) {

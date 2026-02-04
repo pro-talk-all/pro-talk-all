@@ -5,6 +5,7 @@ import { BackButton } from "@/shared/ui/back-button";
 import { PrevButton } from "@/shared/ui/prev-button";
 import { NextButton } from "@/shared/ui/next-button";
 import { ProgressBar } from "@/shared/ui/progress-bar";
+import { toast } from "sonner"; // Import toast
 
 export function VocabularyTestPage() {
 
@@ -12,7 +13,7 @@ export function VocabularyTestPage() {
   const location = useLocation();
 
   const deckId = location.state?.deckId;
-  const vocabTitle = location.state?.vocabTitle
+  const vocabTitle = location.state?.vocabTitle;
 
   const [questions, setQuestions] = useState<TestItemDto[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -25,7 +26,7 @@ export function VocabularyTestPage() {
     const fetchQuestions = async () => {
       if (!deckId) {
         alert("단어장 정보가 없습니다.");
-        navigate(-1);
+        navigate('/app/vocabulary'); // Changed navigate(-1) to /app/vocabulary
         return;
       }
       try {
@@ -67,7 +68,6 @@ export function VocabularyTestPage() {
 
     const submitData: VocabTestRequestDto = {
       correctCount: questions.filter((q, idx) => userAnswers[idx] === q.correctAnswer).length,
-      totalCount: questions.length,
       userAnswers: questions.map((q, idx) => ({
         testQuestionId: q.testQuestionId,
         userAnswer: userAnswers[idx] ?? 0
@@ -206,5 +206,6 @@ export function VocabularyTestPage() {
     </div>
   );
 };
+
 
 

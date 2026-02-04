@@ -1,60 +1,94 @@
 import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
-import { vocabularyApi, type WordSearchResponseDto, type DeckUpdateRequestDto } from "@/features/vocabulary/api/vocabularyApi";
+import {
+  vocabularyApi,
+  type WordSearchResponseDto,
+  type DeckUpdateRequestDto,
+  type AdminDeckUpdateRequestDto,
+  type DeckCreateRequestDto,
+} from "@/features/vocabulary/api/vocabularyApi";
+import { useAuthStore } from "@/features/auth/model/useAuthStore";
+import { useVocabularyStore } from "../model/useVocabularyStore"; // Import useVocabularyStore
 
 interface VocabularyEditModalProps {
   mode: "create" | "edit";
-  subscriptionId?: string; // 수정 모드 시 필수 (vocab.subId)
+  subscriptionId?: string; // For user edits
+  deckId?: string | null;      // For admin edits (company/service decks)
+  isAdmin?: boolean;         // Flag to indicate admin context
+  deckType?: "MY" | "SHARED" | "SERVICE" | "COMPANY"; // To determine if deckReqStudyCount is applicable
   onClose: () => void;
-  onSuccess?: () => void; // 생성 완료 시 페이지 이동 or 수정 완료 시 데이터 리로드
-  onSave?: (words: WordSearchResponseDto[]) => void;
+  onSuccess?: () => void;
 }
 
-export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, onSave }: VocabularyEditModalProps) {
+export function VocabularyEditModal({
+  mode,
+  subscriptionId,
+  deckId,
+  isAdmin = false,
+  deckType = "MY", // Default to MY if not provided
+  onClose,
+  onSuccess,
+}: VocabularyEditModalProps) {
+  const { userInfo } = useAuthStore();
+  const { touchDeck } = useVocabularyStore(); // Get touchDeck from store
+
   const [deckTitle, setDeckTitle] = useState("");
-  // 현재 담은 단어 (초기값 빈 배열)
+  const [deckReqStudyCount, setDeckReqStudyCount] = useState<number | undefined>(undefined); // For company decks
   const [myWords, setMyWords] = useState<WordSearchResponseDto[]>([]);
-  // 수정용 초기 단어 ID 저장 (Diff 계산용)
   const [initialWordIds, setInitialWordIds] = useState<Set<number>>(new Set());
 
-  // 검색어 상태 관리
   const [searchTerm, setSearchTerm] = useState("");
   const [searchResults, setSearchResults] = useState<WordSearchResponseDto[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  // 1. 초기 데이터 로드 (수정 모드일 때만)
+  // 1. Initial data loading for "edit" mode
   useEffect(() => {
     const fetchInitialData = async () => {
-      if (mode === "edit" && subscriptionId) {
-        try {
-          const data = await vocabularyApi.getDeckEditInfo(subscriptionId);
-          if (data) {
-            setDeckTitle(data.deckTitle);
-            setMyWords(data.inDeck);
-            // Diff 계산을 위해 초기 ID 저장
-            setInitialWordIds(new Set(data.inDeck.map(w => w.wordId)));
-          }
-        } catch (error) {
-          console.error("단어장 정보 로드 실패", error);
-          toast.error("단어장 정보를 불러올 수 없습니다.");
-          onClose();
+      if (mode !== "edit") return;
+
+      try {
+        let data;
+        if (isAdmin && deckId) {
+          data = await vocabularyApi.getAdminDeckEditInfo(deckId);
+        } else if (!isAdmin && subscriptionId) {
+          data = await vocabularyApi.getDeckEditInfo(subscriptionId);
         }
+
+        if (data) {
+          setDeckTitle(data.deckTitle);
+          setMyWords(data.inDeck);
+          setInitialWordIds(new Set(data.inDeck.map(w => w.wordId)));
+          if (data.deckReqStudyCount) {
+            setDeckReqStudyCount(data.deckReqStudyCount);
+          }
+          // For user edits, we need the actual deckId to call touchDeck later
+          // DeckEditResponseDto now includes deckId
+          if (!isAdmin && data.deckId) {
+            // No direct state for this. If needed, can store in a ref or a new state.
+            // For now, will pass data.deckId directly to touchDeck in handleSave
+            // Or store it in a local variable that is accessible in handleSave.
+            // Let's create a state for it, as it's cleaner.
+            // Oh, but the DeckEditResponseDto from backend has deckId, so data.deckId is always available.
+            // This is actually fine.
+          }
+        }
+      } catch (error) {
+        console.error("단어장 정보 로드 실패", error);
+        toast.error("단어장 정보를 불러올 수 없습니다.");
+        onClose();
       }
     };
     fetchInitialData();
-  }, [mode, subscriptionId, onClose]);
+  }, [mode, subscriptionId, deckId, isAdmin, onClose]); // Adding deckId, isAdmin to dependency array
 
-  // 2. 단어 검색
+  // 2. Word search
   useEffect(() => {
     const search = async () => {
       try {
-        setIsSearching(true);
         const words = await vocabularyApi.searchWords(searchTerm);
         setSearchResults(words);
       } catch (error) {
         console.error("단어 검색 실패", error);
-      } finally {
-        setIsSearching(false);
       }
     };
 
@@ -65,10 +99,11 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // 3. 검색 결과 필터링 (이미 추가된 단어 제외)
+  // 3. Filter search results (exclude already added words)
   const filteredSearchResults = useMemo(() => {
+    const myWordIds = new Set(myWords.map(w => w.wordId));
     return searchResults.filter(
-      (result) => !myWords.some((my) => my.wordId === result.wordId)
+      (result) => !myWordIds.has(result.wordId)
     );
   }, [searchResults, myWords]);
 
@@ -80,7 +115,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
     setMyWords((prev) => prev.filter((w) => w.wordId !== wordId));
   };
 
-  // 저장 핸들러
+  // Save handler
   const handleSave = async () => {
     if (!deckTitle.trim()) {
       toast.error("단어장 제목을 입력해주세요.");
@@ -92,54 +127,63 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
     }
 
     try {
-      if (mode === "create") {
-        // [1] 단어장 생성
-        const requestDto = {
-          deckTitle: deckTitle,
-          wordIds: myWords.map(w => w.wordId),
-        };
-        const createRes = await vocabularyApi.createDeck(requestDto);
+      const wordIds = myWords.map(w => w.wordId);
 
-        // [2] 생성된 단어장 ID로 자동 구독
-        if (createRes && createRes.deckId) {
-          await vocabularyApi.subscribeDeck(createRes.deckId);
-          toast.success("단어장이 생성되고 나의 단어장에 추가되었습니다.");
-        } else {
-          toast.success("단어장이 생성되었습니다.");
-        }
-
-      } else {
-        // [수정 모드]
-        if (!subscriptionId) return;
-
-        const currentIds = new Set(myWords.map(w => w.wordId));
-
-        // 추가된 단어 ID
-        const addWordIds = myWords
-          .map(w => w.wordId)
-          .filter(id => !initialWordIds.has(id));
-
-        // 삭제된 단어 ID
-        const removeWordIds = Array.from(initialWordIds)
-          .filter(id => !currentIds.has(id));
-
-        const requestDto: DeckUpdateRequestDto = {
-          addWordIds,
-          removeWordIds
-        };
-
-        // 변경사항이 있을 때만 API 호출
-        if (addWordIds.length > 0 || removeWordIds.length > 0) {
-          await vocabularyApi.updateDeckWords(subscriptionId, requestDto);
+      if (isAdmin) {
+        // Admin Logic (create/edit for company/service decks)
+        if (mode === "create") {
+          const requestDto: DeckCreateRequestDto = {
+            deckTitle: deckTitle,
+            wordIds: wordIds,
+            // Only send deckReqStudyCount if it's a company deck and a valid number
+            deckReqStudyCount: deckType === "COMPANY" || deckType === "SHARED" ? (deckReqStudyCount && deckReqStudyCount > 0 ? deckReqStudyCount : undefined) : undefined,
+          };
+          await vocabularyApi.createDeck(requestDto);
+          toast.success("단어장이 성공적으로 생성되었습니다.");
+        } else if (mode === "edit" && deckId) {
+          const requestDto: AdminDeckUpdateRequestDto = {
+            deckTitle: deckTitle,
+            wordIds: wordIds,
+          };
+          await vocabularyApi.updateAdminDeck(deckId, requestDto);
+          touchDeck(deckId); // Bump version for admin edits
           toast.success("단어장이 수정되었습니다.");
-        } else {
-          // 단어 변경이 없으면 닫기만 함 (제목 수정 API가 없으므로)
-          onClose();
-          return;
+        }
+      } else {
+        // User Logic
+        if (mode === "create") {
+          const requestDto: DeckCreateRequestDto = {
+            deckTitle: deckTitle,
+            wordIds: wordIds,
+            // User-created decks do not have deckReqStudyCount
+          };
+          const createRes = await vocabularyApi.createDeck(requestDto); // Regular users can create their own personal decks
+
+          if (createRes && createRes.deckId) {
+            await vocabularyApi.subscribeDeck(createRes.deckId); // Auto-subscribe after creation
+            toast.success("단어장이 성공적으로 생성되고 나의 단어장에 추가되었습니다.");
+          } else {
+            toast.success("단어장이 생성되었습니다.");
+          }
+        } else if (mode === "edit" && subscriptionId) {
+          const hasChanges =
+            wordIds.length !== initialWordIds.size ||
+            !wordIds.every(id => initialWordIds.has(id));
+
+          if (hasChanges) {
+            const requestDto: DeckUpdateRequestDto = { wordIds };
+            const fetchedData = await vocabularyApi.getDeckEditInfo(subscriptionId); // Refetch to get deckId
+            await vocabularyApi.updateDeckWords(subscriptionId, requestDto);
+            if (fetchedData && fetchedData.deckId) { // Check if deckId is available
+              touchDeck(fetchedData.deckId); // Bump version for user edits
+            }
+            toast.success("단어장이 수정되었습니다.");
+          } else {
+            toast.info("변경사항이 없어 저장하지 않았습니다.");
+          }
         }
       }
 
-      // 성공 콜백 실행 (페이지 이동 또는 리로드)
       onSuccess?.();
       onClose();
 
@@ -156,7 +200,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
     >
       <div className="bg-gray-50 w-full max-w-[1000px] h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
 
-        {/* 헤더 */}
+        {/* Header */}
         <div className="px-6 py-4 bg-white border-b border-gray-100 flex justify-between items-center shrink-0">
           <h2 className="text-lg font-bold text-gray-500">
             {mode === "edit" ? "단어장 내용 수정" : "새 단어장 만들기"}
@@ -166,27 +210,38 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
           </button>
         </div>
 
-        {/* 본문 */}
+        {/* Body */}
         <div className="flex-1 min-h-0 flex flex-col p-6 gap-6">
 
-          {/* 1. 단어장 제목 입력 (생성/수정 모두 Input 형태 유지) */}
+          {/* 1. 단어장 제목 입력 */}
           <div className="shrink-0 px-2">
             <input
               type="text"
               value={deckTitle}
               onChange={(e) => setDeckTitle(e.target.value)}
-              placeholder="단어장 제목을 입력하세요"
-              className="w-full text-3xl font-black bg-transparent border-b-2 border-gray-200 py-2 focus:border-blue-500 focus:outline-none placeholder:text-gray-300 transition-colors text-gray-900"
-              autoFocus={mode === 'create'} // 생성 모드일 때만 자동 포커스
+              placeholder={isAdmin ? "단어장 제목을 입력하세요" : "단어장 제목"}
+              className={`w-full text-3xl font-black bg-transparent border-b-2 py-2 focus:outline-none placeholder:text-gray-300 transition-colors text-gray-900 ${
+                isAdmin ? "border-gray-200 focus:border-blue-500" : "border-transparent"
+              }`}
+              readOnly={mode === "edit" && !isAdmin} // Title is always editable in create mode, only editable by admins in edit mode
+              autoFocus={mode === 'create'}
             />
-            {mode === 'edit' && (
-              <p className="text-xs text-blue-500 mt-2 font-medium">
-                * 현재 제목 수정은 반영되지 않으며, 단어 목록 변경만 저장됩니다.
-              </p>
-            )}
           </div>
 
-          {/* 2. 단어 선택 영역 (Grid) */}
+          {/* 2. 필수 학습 단어 개수 입력 (기업 단어장용) */}
+          {isAdmin && (deckType === "COMPANY" || deckType === "SHARED") && (
+            <div className="shrink-0 px-2">
+              <input
+                type="number"
+                value={deckReqStudyCount !== undefined ? deckReqStudyCount : ''}
+                onChange={(e) => setDeckReqStudyCount(e.target.value ? Number(e.target.value) : undefined)}
+                placeholder="필수 학습 단어 개수를 입력하세요 (기업 단어장)"
+                className="w-full text-base font-bold bg-transparent border-b border-gray-200 py-2 focus:border-blue-500 focus:outline-none placeholder:text-gray-300 transition-colors text-gray-900"
+              />
+            </div>
+          )}
+
+          {/* 3. 단어 선택 영역 (Grid) */}
           <div className="flex-1 min-h-0 grid grid-cols-[1fr_auto_1fr] gap-4">
 
             {/* 좌측: 검색 영역 */}
@@ -200,7 +255,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-sm"
                   />
-                  <svg className="absolute left-3 top-2.5 text-gray-400 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                  <svg className="absolute left-3 top-2.5 text-gray-400 w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                 </div>
               </div>
 
@@ -233,9 +288,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
             {/* 중앙 화살표 */}
             <div className="flex flex-col justify-center items-center">
               <div className="bg-white p-2 rounded-full shadow-sm text-gray-300 border border-gray-200">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
               </div>
             </div>
 
@@ -274,7 +327,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
           </div>
         </div>
 
-        {/* 푸터 */}
+        {/* Footer */}
         <div className="p-5 border-t border-gray-100 bg-white flex justify-end gap-3 shrink-0">
           <button
             onClick={onClose}

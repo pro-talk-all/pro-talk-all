@@ -5,8 +5,9 @@ interface VocabularyListCardProps {
   data: Vocabulary;
   onClick: (id: string) => void;
   isSubscribed?: boolean;
-  onSubscribe?: () => void;
-  onUnsubscribe?: () => void;
+  onSubscribe?: (id: string) => void;
+  onUnsubscribe?: (id: string) => void;
+  isCompany?: boolean;
 }
 
 export const VocabularyListCard = ({
@@ -14,16 +15,17 @@ export const VocabularyListCard = ({
   onClick,
   isSubscribed = false,
   onSubscribe,
-  onUnsubscribe
+  onUnsubscribe,
+  isCompany = false,
 }: VocabularyListCardProps) => {
-  const { id, title, creator, wordCount, isCompany } = data;
+  const { id, subId, title, creator, wordCount } = data;
 
   const handleButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click event
     if (isSubscribed && onUnsubscribe) {
-      onUnsubscribe();
+      onUnsubscribe(id);
     } else if (!isSubscribed && onSubscribe) {
-      onSubscribe();
+      onSubscribe(id);
     }
   };
 

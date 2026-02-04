@@ -23,7 +23,6 @@ export interface ChoiceDto {
 
 export interface VocabTestRequestDto {
   correctCount: number;
-  totalCount: number;
   userAnswers: Array<{
     testQuestionId: number;   // Long → number (JS에서는 문제없음)
     userAnswer: number;

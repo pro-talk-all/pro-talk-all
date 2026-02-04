@@ -23,8 +23,8 @@ export function VocabularyTestResultPage() {
 
   if (!serverResult) return <div>결과 데이터가 없습니다.</div>;
 
-  const { correctCount, totalCount, wrongVocabList } = serverResult;
-  const wrongVocabs = wrongVocabList || [];
+  const { correctCount, totalCount } = serverResult;
+  const wrongVocabs = serverResult.wrongVocabs || [];
   const score = Math.round((correctCount / totalCount) * 100);
 
   // 피드백 메세지
@@ -101,10 +101,16 @@ export function VocabularyTestResultPage() {
       </div>
 
       {/* 하단 버튼 */}
-      <div className="mt-10 flex gap-4">
+      <div className="mt-10 flex w-full max-w-md items-center justify-center gap-4">
+        <button
+          onClick={() => navigate('/app/vocabulary')}
+          className="flex-1 py-4 px-8 bg-gray-200 text-gray-700 rounded-2xl font-bold hover:bg-gray-300 transition-colors"
+        >
+          목록으로
+        </button>
         <button
           onClick={() => navigate(`/app/vocabulary/test`, { state: { deckId, vocabTitle } })}
-          className="w-full max-w-[420px] mt-8 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all"
+          className="flex-1 py-4 px-8 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all"
         >
           다시 테스트하기
         </button>

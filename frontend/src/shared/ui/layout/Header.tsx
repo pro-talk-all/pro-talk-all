@@ -33,11 +33,17 @@ export const Header = ({ userType: initialUserType }: HeaderProps) => {
     //     navigate('/'); // AuthContext logout might not redirect, or we want explicit redirect
     // };
 
-    const runRole = (role: string) => {
-        switch (role) {
+    const runRole = () => { // Removed role parameter as userInfo is already in scope
+        if (!userInfo) return '회원'; // Default case if userInfo is null
+
+        switch (userInfo.role) {
             case 'SERVICEADMIN': return '관리자';
             case 'COMPANYADMIN': return '기업 관리자';
-            case 'USER': return '일반 회원';
+            case 'USER':
+                if (userInfo.company) {
+                    return '기업 회원';
+                }
+                return '일반 회원';
             default: return '회원';
         }
     }
@@ -61,7 +67,7 @@ export const Header = ({ userType: initialUserType }: HeaderProps) => {
                             variant="ghost"
                             className="px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-bold hover:bg-blue-200 transition-colors h-auto"
                         >
-                            {runRole(userInfo.role)}
+                            {runRole()}
                         </Button>
                         {/*<Button*/}
                         {/*    onClick={handleLogout}*/}

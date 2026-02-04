@@ -71,7 +71,7 @@ export function VocabularyLearningPage() {
       const endTime = Date.now();
       const duration = Math.round((endTime - startTimeRef.current) / 1000); // 초 단위
 
-      learningStatisticsApi.logDeckStudy(vocabId, duration)
+      learningStatisticsApi.logDeckStudy(deckId, duration)
         .then(() => console.log(`Studied deck ${vocabId} for ${duration} seconds`))
         .catch(err => console.error("Failed to log study:", err));
 
@@ -95,7 +95,7 @@ export function VocabularyLearningPage() {
 
   const handleGoToTest = () => {
     navigate(`/app/vocabulary/test`, {
-      state: { deckId, vocabTitle }
+      state: { deckId: vocabId, vocabTitle }
     });
   };
 
@@ -103,7 +103,7 @@ export function VocabularyLearningPage() {
     <div className="h-full flex flex-col relative">
       {/* 페이지 타이틀 */}
       <div className="flex items-start gap-3 mb-8">
-        <BackButton onClick={() => navigate(-1)} />
+        <BackButton onClick={() => navigate('/app/vocabulary')} />
         <h1 className="text-2xl font-black text-gray-900">단어 학습</h1>
       </div>
 

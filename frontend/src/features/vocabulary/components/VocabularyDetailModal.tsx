@@ -63,15 +63,23 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
 
   //테스트페이지 경로로 이동
-  const handleGoToTest = () => {
-    navigate(`/app/vocabulary/test`, {
-      state: {
-        deckId: vocab.id,
-        vocabTitle: vocab.title
-      }
-    });
-    onClose();
-  }
+  const handleGoToTest = async () => {
+    try {
+
+      await vocabularyApi.syncMyDeck(vocab.subId);
+
+      navigate(`/app/vocabulary/test`, {
+        state: {
+          deckId: vocab.id,          // 테스트는 여전히 deckId 사용
+          vocabTitle: vocab.title,
+        }
+      });
+      onClose();
+    } catch (err) {
+      console.error("단어장 동기화 실패:", err);
+      alert("단어장 동기화 중 오류가 발생했습니다.");
+    }
+  };
 
   //학습페이지 경로로 이동
   const handleGoToLearning = () => {
@@ -94,7 +102,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
       >
         {/* 모달 컨테이너: 최대 높이 화면의 85%, felx-col로 내부 영역 분리 */}
         <div
-          className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200
+          className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200
           flex flex-col max-h-[80vh]"
         >
 
@@ -153,7 +161,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
           </div>
 
           {/* 모달 본문 - 단어 리스트 영역 (스크롤 가능) */}
-          <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
+          <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
             {isLoading ? (
               <div className="flex justify-center items-center h-full">
                 <LoadingSpinner size="md" />
