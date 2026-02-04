@@ -129,4 +129,11 @@ public class DeckController {
         return ResponseDto.success(HttpStatus.OK, "단어장 동기화가 완료되었습니다.", null);
     }
 
+    @GetMapping("/admin/decks")
+    public ResponseEntity<ResponseDto<DeckSearchListResponseDto>> searchAdminDecks(
+        @LoginUser LoginUserDto loginUser
+    ) {
+        return ResponseDto.success(HttpStatus.OK, "관리자 단어장 목록 조회에 성공했습니다.", deckService.searchAdminDecks(loginUser));
+    }
+
 }
