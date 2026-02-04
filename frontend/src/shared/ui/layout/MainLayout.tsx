@@ -10,6 +10,7 @@ import { FloatingScreenShare } from '@/features/chat/ui/FloatingScreenShare';
 import { FloatingChat } from '@/features/chat/ui/FloatingChat';
 import { SidebarCompanyAdmin } from './SidebarCompanyAdmin';
 import { learningStatisticsApi } from '@/features/learningRecord/api/learningStatisticsApi';
+import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 
 interface MainLayoutProps {
     userName: string;
@@ -110,14 +111,14 @@ export const MainLayout = ({
     const isAdmin = userInfo?.role === 'SERVICEADMIN' || userInfo?.role === 'COMPANYADMIN';
     const showAdminSidebar = isAdmin || location.pathname.includes('dashboard') || location.pathname.includes('admin') || location.pathname.includes('company') || location.pathname.includes('employee');
 
-    if (isLoading) {
-        return <div className="h-screen w-screen flex items-center justify-center bg-[#f3f4f6]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-        </div>;
-    }
-
     // Sidebar open state for mobile
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+    if (isLoading) {
+        return <div className="h-screen w-screen flex items-center justify-center bg-[#f3f4f6]">
+            <LoadingSpinner size="lg" />
+        </div>;
+    }
 
     return (
         <div className="h-screen w-screen flex flex-col bg-[#f3f4f6] overflow-hidden">
@@ -178,7 +179,7 @@ export const MainLayout = ({
                     ) : (
                         <SidebarUser
                             userName={userInfo?.name || propUserName}
-                            temperature={userInfo.mannerTemp}
+                            temperature={userInfo?.mannerTemp}
                             currentPage={currentPage}
                             onNavigate={(page) => {
                                 setIsSidebarOpen(false);

@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.domain.statistic.dto.response;
 
 import com.ssafy.ipv6.backend.domain.statistic.entity.LearningStatisticsEntity;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,8 +19,10 @@ public class LearningStatisticsResponseDto {
     private Integer scoreClarity;
     private Integer totalVocabCount;
     private Integer totalSimulCount;
+    private Integer streakDays;
+    private List<DailyStudyLogResponseDto> studiedLogs;
 
-    public static LearningStatisticsResponseDto from(LearningStatisticsEntity learningStatisticsEntity) {
+    public static LearningStatisticsResponseDto from(LearningStatisticsEntity learningStatisticsEntity, Integer streakDays, List<DailyStudyLogResponseDto> studiedLogs) {
         return LearningStatisticsResponseDto.builder()
                 .scoreComprehension(learningStatisticsEntity.getScoreComprehension())
                 .scoreAccuracy(learningStatisticsEntity.getScoreAccuracy())
@@ -28,6 +31,8 @@ public class LearningStatisticsResponseDto {
                 .scoreClarity(learningStatisticsEntity.getScoreClarity())
                 .totalVocabCount(learningStatisticsEntity.getTotalVocabCount())
                 .totalSimulCount(learningStatisticsEntity.getTotalSimulCount())
+                .streakDays(streakDays)
+                .studiedLogs(studiedLogs)
                 .build();
     }
 

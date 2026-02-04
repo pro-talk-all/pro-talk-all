@@ -3,6 +3,8 @@ package com.ssafy.ipv6.backend.domain.vocab.entity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -15,6 +17,8 @@ import java.time.LocalDateTime;
 @Table(name = "deck_study_log")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Builder
 public class DeckStudyLogEntity {
 
     @Id

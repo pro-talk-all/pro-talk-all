@@ -5,13 +5,13 @@ import { PasswordConfirmModal } from './PasswordConfirmModal';
 import type { UserInfo } from "@/features/auth/model/types";
 
 interface UserInfoSectionProps {
-    userInfo: UserInfo;
+  userInfo: UserInfo;
 }
 
 export const UserInfoSection = ({ userInfo }: UserInfoSectionProps) => {
 
-  const [ isEditModalOpen, setIsEditModalOpen ] = useState(false);
-  const [ isPasswordModalOpen, setIsPasswordModalOpen ] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
   const handleEditClick = () => setIsPasswordModalOpen(true);
   const handlePasswordConfirmed = () => setIsEditModalOpen(true);
@@ -47,8 +47,8 @@ export const UserInfoSection = ({ userInfo }: UserInfoSectionProps) => {
           <div className="flex flex-col justify-center">
             <span className="text-2xl font-bold text-gray-900">{userInfo.name}</span>
             <span className="text-sm text-primary mt-1">
-                            매너온도 {userInfo.mannerTemp ?? 36.5}℃
-                        </span>
+              매너온도 {userInfo.mannerTemp ?? 36.5}℃
+            </span>
           </div>
         </div>
 
@@ -119,5 +119,5 @@ export const UserInfoSection = ({ userInfo }: UserInfoSectionProps) => {
         )}
       </div>
     </section>
-    );
+  );
 };

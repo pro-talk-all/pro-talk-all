@@ -3,6 +3,7 @@ import { EmployeeDetailModal } from './EmployeeDetailModal';
 import { StatCard } from './dashboard/StatCard';
 import { EmployeeRow } from './dashboard/EmployeeRow';
 import { useDashboard } from './dashboard/useDashboard';
+import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 
 export function DashBoard() {
   const {
@@ -22,7 +23,7 @@ export function DashBoard() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <LoadingSpinner size="lg" />
       </div>
     );
   }

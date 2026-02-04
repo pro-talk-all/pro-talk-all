@@ -12,4 +12,6 @@ public interface LearningStatisticsService {
 
     void applySimulationResult(UUID userId, SimulationScoresResponseDto response);
     void applyDeckResult(UUID userId, Long vocabId);
+    void logDeckStudy(UUID userId, UUID deckId, Integer duration);
+    void updateDailyCorrectCount(UUID userId, int correctCount);
 }
