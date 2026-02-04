@@ -10,6 +10,7 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckCreateResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckEditResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchListResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchListResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.service.DeckService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -129,11 +130,20 @@ public class DeckController {
         return ResponseDto.success(HttpStatus.OK, "단어장 동기화가 완료되었습니다.", null);
     }
 
+    @Operation(summary = "관리자 단어장 목록 조회", description = "관리자가 단어장 목록을 조회합니다.")
     @GetMapping("/admin/decks")
     public ResponseEntity<ResponseDto<DeckSearchListResponseDto>> searchAdminDecks(
         @LoginUser LoginUserDto loginUser
     ) {
         return ResponseDto.success(HttpStatus.OK, "관리자 단어장 목록 조회에 성공했습니다.", deckService.searchAdminDecks(loginUser));
+    }
+
+    @Operation(summary = "학습 가능 단어장 단어 목록 조회", description = "학습 가능 단어장 단어 목록을 조회합니다.")
+    @GetMapping("/decks/{deckId}")
+    public ResponseEntity<ResponseDto<WordSearchListResponseDto>> searchDeckWords(
+        @PathVariable UUID deckId
+    ) {
+        return ResponseDto.success(HttpStatus.OK, "학습 가능 단어장 단어 목록 조회에 성공했습니다.", deckService.getWords(deckId));
     }
 
 }
