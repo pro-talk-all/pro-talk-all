@@ -119,7 +119,9 @@ public class VocabTestServiceImpl implements VocabTestService {
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         // 단어장 통과 기준 조회
-        boolean isPassed = deck.getDeckReqStudyCount() <= dto.getCorrectCount();
+        // NullPointerException 방지를 위해 deckReqStudyCount가 null일 경우 0으로 처리
+        int deckReqStudyCountValue = (deck.getDeckReqStudyCount() != null) ? deck.getDeckReqStudyCount().intValue() : 0;
+        boolean isPassed = deckReqStudyCountValue <= dto.getCorrectCount();
 
         // 시도 기록 생성
         TestAttemptEntity entity = TestAttemptEntity.builder()
