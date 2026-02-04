@@ -35,6 +35,14 @@ export interface WrongVocabDto {
   meaning: string;
 }
 
+export interface VocabTestSubmitResponseDto {
+  submissionId?: number;
+  totalCount: number;
+  correctCount: number;
+  pass: boolean;
+  wrongVocabList?: WrongVocabDto[];
+}
+
 // API
 
 export const vocabTestApi = {

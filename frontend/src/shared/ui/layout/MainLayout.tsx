@@ -11,10 +11,10 @@ import { FloatingChat } from '@/features/chat/ui/FloatingChat';
 import { SidebarCompanyAdmin } from './SidebarCompanyAdmin';
 import { learningStatisticsApi } from '@/features/learningRecord/api/learningStatisticsApi';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
-
 interface MainLayoutProps {
     userName: string;
     progress: number;
+    onLogout?: () => void;
 }
 
 

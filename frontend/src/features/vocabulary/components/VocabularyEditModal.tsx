@@ -7,10 +7,10 @@ interface VocabularyEditModalProps {
   subscriptionId?: string; // 수정 모드 시 필수 (vocab.subId)
   onClose: () => void;
   onSuccess?: () => void; // 생성 완료 시 페이지 이동 or 수정 완료 시 데이터 리로드
+  onSave?: (words: WordSearchResponseDto[]) => void;
 }
 
-export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess }: VocabularyEditModalProps) {
-
+export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, onSave }: VocabularyEditModalProps) {
   const [deckTitle, setDeckTitle] = useState("");
   // 현재 담은 단어 (초기값 빈 배열)
   const [myWords, setMyWords] = useState<WordSearchResponseDto[]>([]);
