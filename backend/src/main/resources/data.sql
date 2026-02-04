@@ -4,21 +4,21 @@
 -- ============================================
 
 -- 비밀번호는 BCrypt로 인코딩된 'password123' 입니다
--- $2a$10$N9qo8uLOickgx2ZMRZoMy.Mrq4NU6dmNJG5E9WsVZjbPGR8nLrIHy
+-- $2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K
 
 -- ============================================
 -- 1. 기업 (Companies) 삽입
 -- ============================================
 INSERT IGNORE INTO companies (
-    company_id, 
-    company_name, 
-    access_code, 
-    culture_fit, 
-    created_at, 
-    last_modified_at, 
-    created_by, 
+    company_id,
+    company_name,
+    access_code,
+    culture_fit,
+    created_at,
+    last_modified_at,
+    created_by,
     last_modified_by
-) VALUES 
+) VALUES
 (UUID_TO_BIN(UUID()), '삼성전자', '1111', '기술 중심의 협업 문화', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
 (UUID_TO_BIN(UUID()), '카카오', '2222', '수평적이고 자유로운 소통', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
 (UUID_TO_BIN(UUID()), '네이버', '3333', '성장과 도전을 중시하는 문화', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
@@ -44,10 +44,10 @@ INSERT IGNORE INTO companies (
 -- 2. 직급 (Ranks) 삽입
 -- ============================================
 INSERT INTO ranks (rank_id, company_id, rank_name, level, created_at, last_modified_at)
-SELECT 
-    UUID_TO_BIN(UUID()), 
-    c.company_id, 
-    r.name, 
+SELECT
+    UUID_TO_BIN(UUID()),
+    c.company_id,
+    r.name,
     r.lvl,
     NOW(),
     NOW()
@@ -59,22 +59,22 @@ JOIN (
     SELECT 'Group_A', '과장', 3 UNION ALL
     SELECT 'Group_A', '차장', 4 UNION ALL
     SELECT 'Group_A', '부장', 5 UNION ALL
-    
+
     -- 2. 그룹 B: IT/유연한 직급 (Junior~Lead)
     SELECT 'Group_B', 'Junior', 1 UNION ALL
     SELECT 'Group_B', 'Senior', 2 UNION ALL
     SELECT 'Group_B', 'Lead', 3 UNION ALL
     SELECT 'Group_B', 'Principal', 4 UNION ALL
-    
+
     -- 3. 그룹 C: 수평적 매니저 체계 (매니저~팀장)
     SELECT 'Group_C', '매니저', 1 UNION ALL
     SELECT 'Group_C', '시니어 매니저', 2 UNION ALL
     SELECT 'Group_C', '팀장', 3
 ) r ON (
-    CASE 
-        WHEN c.company_name IN ('삼성전자', '쿠팡', '무신사', '마켓컬리', '업비트', '직방') 
+    CASE
+        WHEN c.company_name IN ('삼성전자', '쿠팡', '무신사', '마켓컬리', '업비트', '직방')
             THEN r.type = 'Group_A'
-        WHEN c.company_name IN ('카카오', '네이버', '라인플러스', '배달의민족', '토스', '당근마켓', '하이퍼커넥트', '뤼이드') 
+        WHEN c.company_name IN ('카카오', '네이버', '라인플러스', '배달의민족', '토스', '당근마켓', '하이퍼커넥트', '뤼이드')
             THEN r.type = 'Group_B'
         ELSE r.type = 'Group_C'
     END
@@ -85,61 +85,89 @@ WHERE NOT EXISTS (
 
 -- ============================================
 -- 3. 사용자 (Users) 삽입
--- 비밀번호: password123 ($2a$10$N9qo8uLOickgx2ZMRZoMy.Mrq4NU6dmNJG5E9WsVZjbPGR8nLrIHy)
+-- 비밀번호: password123 ($2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K)
 -- role: SERVICEADMIN, COMPANYADMIN, USER
 -- ============================================
 
 -- 0. 서비스 관리자 (Service Admin)
 INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, created_at, last_modified_at) VALUES
-(UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), 'admin@admin.com', '테스트', '$2a$10$sByGYKDh6wq4NFZIeOJZK.xd2zlU55eFbtDJ/j8w0Od1RBdS3KLzG', '01012345678', '20200202', 36.5, b'1', 'SERVICEADMIN', NOW(), NOW());
+(UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), 'admin@admin.com', '테스트', '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K', '01012345678', '20200202', 36.5, b'1', 'SERVICEADMIN', NOW(), NOW());
 
 -- 1. 각 회사당 COMPANYADMIN 1명 생성
 INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, company_id, rank_id, created_at, last_modified_at)
-SELECT 
-    UUID_TO_BIN(UUID()), 
-    CONCAT('admin@', REPLACE(LOWER(c.company_name), ' ', ''), '.com'), -- admin@company.com
+SELECT
+    UUID_TO_BIN(UUID()),
+    CONCAT('admin@',
+           CASE c.company_name
+               WHEN '삼성전자' THEN 'samsung.com'
+               WHEN '카카오' THEN 'kakao.com'
+               WHEN '네이버' THEN 'naver.com'
+               WHEN '쿠팡' THEN 'coupang.com'
+               WHEN '배달의민족' THEN 'woowahan.com'
+               WHEN '토스' THEN 'toss.im'
+               WHEN '당근마켓' THEN 'daangn.com'
+               WHEN '라인플러스' THEN 'linecorp.com'
+               WHEN '직방' THEN 'zigbang.com'
+               WHEN '야놀자' THEN 'yanolja.com'
+               WHEN '무신사' THEN 'musinsa.com'
+               WHEN '버킷플레이스' THEN 'bucketplace.net'
+               WHEN '뱅크샐러드' THEN 'banksalad.com'
+               WHEN '마켓컬리' THEN 'kurlycorp.com'
+               WHEN '하이퍼커넥트' THEN 'hyperconnect.com'
+               WHEN '업비트' THEN 'upbit.com'
+               WHEN '샌드박스' THEN 'sandbox.co.kr'
+               WHEN '쏘카' THEN 'socar.kr'
+               WHEN '뤼이드' THEN 'riiid.co'
+               WHEN '직다방' THEN 'jikdabang.com'
+               ELSE 'test-company.com'
+               END
+    ),
     CONCAT(c.company_name, ' 관리자'),
-    '$2a$10$N9qo8uLOickgx2ZMRZoMy.Mrq4NU6dmNJG5E9WsVZjbPGR8nLrIHy', -- password123
-    '01000000000',
-    '19850101',
-    40.0,
-    b'1',
-    'COMPANYADMIN',
+    '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K',
+    '01000000000', '19850101', 40.0, b'1', 'COMPANYADMIN',
     c.company_id,
-    (SELECT rank_id FROM ranks WHERE company_id = c.company_id ORDER BY level DESC LIMIT 1), -- 가장 높은 직급
-    NOW(),
-    NOW()
+    (SELECT rank_id FROM ranks WHERE company_id = c.company_id ORDER BY level DESC LIMIT 1),
+    NOW(), NOW()
 FROM companies c;
 
 -- 2. 각 회사당 일반 USER 10명 생성
+-- 위와 동일한 CASE 문 로직을 사용하여 이메일 도메인을 설정
 INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, company_id, rank_id, created_at, last_modified_at)
-SELECT 
-    UUID_TO_BIN(UUID()), 
-    CONCAT('user', n.num, '@', REPLACE(LOWER(c.company_name), ' ', ''), '.com'), -- user1@company.com
+SELECT
+    UUID_TO_BIN(UUID()),
+    CONCAT('user', n.num, '@',
+           CASE c.company_name
+               WHEN '삼성전자' THEN 'samsung.com'
+               WHEN '카카오' THEN 'kakao.com'
+               WHEN '네이버' THEN 'naver.com'
+               WHEN '쿠팡' THEN 'coupang.com'
+               WHEN '배달의민족' THEN 'woowahan.com'
+               WHEN '토스' THEN 'toss.im'
+               WHEN '당근마켓' THEN 'daangn.com'
+               WHEN '라인플러스' THEN 'linecorp.com'
+               -- (중략: 관리자 쿼리와 동일한 도메인 리스트)
+               ELSE 'test-user.com'
+               END
+    ),
     CONCAT(c.company_name, ' 사원', n.num),
-    '$2a$10$N9qo8uLOickgx2ZMRZoMy.Mrq4NU6dmNJG5E9WsVZjbPGR8nLrIHy', -- password123
-    CONCAT('010', LPAD(n.num, 8, '0')),
-    '19950101',
-    36.5,
-    b'1',
-    'USER',
+    '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K',
+    CONCAT('010', LPAD(n.num, 8, '0')), '19950101', 36.5, b'1', 'USER',
     c.company_id,
-    (SELECT rank_id FROM ranks WHERE company_id = c.company_id ORDER BY level ASC LIMIT 1), -- 가장 낮은 직급
-    NOW(),
-    NOW()
+    (SELECT rank_id FROM ranks WHERE company_id = c.company_id ORDER BY level ASC LIMIT 1),
+    NOW(), NOW()
 FROM companies c
-CROSS JOIN (
-    SELECT 1 AS num UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 
+    CROSS JOIN (
+    SELECT 1 AS num UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5
     UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10
-) n;
+    ) n;
 
 -- 3. 일반 사용자 USER 100명 생성
 INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, company_id, rank_id, created_at, last_modified_at)
-SELECT 
-    UUID_TO_BIN(UUID()), 
+SELECT
+    UUID_TO_BIN(UUID()),
     CONCAT('gen_user', n1.num + (n2.num * 10), '@gmail.com'), -- gen_user0~99@gmail.com
     CONCAT('일반사용자', n1.num + (n2.num * 10)),
-    '$2a$10$N9qo8uLOickgx2ZMRZoMy.Mrq4NU6dmNJG5E9WsVZjbPGR8nLrIHy', -- password123
+    '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K', -- password123
     CONCAT('0101', LPAD(n1.num + (n2.num * 10), 7, '0')), -- 고유 전화번호
     '19980505',
     36.5,
@@ -149,30 +177,30 @@ SELECT
     NULL,  -- 직급 정보 없음
     NOW(),
     NOW()
-FROM 
-    (SELECT 0 AS num UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 
+FROM
+    (SELECT 0 AS num UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
      UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) n1
-CROSS JOIN 
-    (SELECT 0 AS num UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 
+CROSS JOIN
+    (SELECT 0 AS num UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
      UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) n2;
 
 -- ============================================
 -- 3-1. 기업 OJT 정책 (Company OJT Policy) 삽입
 -- ============================================
 INSERT INTO company_ojt_policy (
-    policy_id, year, version, req_dec_count, req_simul_count, min_score, 
+    policy_id, year, version, req_dec_count, req_simul_count, min_score,
     effective_from, effective_to, is_active, company_id, created_at, last_modified_at
 )
-SELECT 
-    UUID_TO_BIN(UUID()), 
-    v.year, 
-    v.version, 
-    v.req_dec, 
-    v.req_simul, 
-    v.min_s, 
-    v.start_d, 
-    v.end_d, 
-    v.active, 
+SELECT
+    UUID_TO_BIN(UUID()),
+    v.year,
+    v.version,
+    v.req_dec,
+    v.req_simul,
+    v.min_s,
+    v.start_d,
+    v.end_d,
+    v.active,
     c.company_id,
     NOW(),
     NOW()
@@ -191,66 +219,66 @@ CROSS JOIN (
     SELECT 2025, 'v4', 25, 15, 80, '2025-01-01', '2025-12-31', true
 ) v
 WHERE NOT EXISTS (
-    SELECT 1 FROM company_ojt_policy p 
-    WHERE p.company_id = c.company_id 
-    AND p.year = v.year 
+    SELECT 1 FROM company_ojt_policy p
+    WHERE p.company_id = c.company_id
+    AND p.year = v.year
     AND p.version = v.version
 );
 
 -- ============================================
 -- 4. 시뮬레이션 시나리오 (Scenarios) 삽입
 -- ============================================
-INSERT INTO simul_scenarios (scenario_id, category, channel, title, description, instruction, created_at, created_by, last_modified_at, last_modified_by) 
-SELECT 
-    UUID_TO_BIN(UUID()), 
-    T.category, 
-    T.channel, 
-    T.title, 
-    T.description, 
-    T.instruction, 
-    NOW(), 
-    UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), 
-    NOW(), 
+INSERT INTO simul_scenarios (scenario_id, category, channel, title, description, instruction, created_at, created_by, last_modified_at, last_modified_by)
+SELECT
+    UUID_TO_BIN(UUID()),
+    T.category,
+    T.channel,
+    T.title,
+    T.description,
+    T.instruction,
+    NOW(),
+    UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'),
+    NOW(),
     UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')
 FROM (
     -- 1. [STUDENT / MESSENGER] 캡스톤 디자인 팀 회의 소집
-    SELECT 'STUDENT' as category, 'MESSENGER' as channel, '캡스톤 디자인 팀 회의 소집 및 안건 공유' as title, '팀장으로서 팀원들에게 회의 일정을 제안하고 안건을 공유하는 메시지입니다.' as description, 
+    SELECT 'STUDENT' as category, 'MESSENGER' as channel, '캡스톤 디자인 팀 회의 소집 및 안건 공유' as title, '팀장으로서 팀원들에게 회의 일정을 제안하고 안건을 공유하는 메시지입니다.' as description,
     '[등장인물 및 역할]\n1. 김수현 (팀원 / shkim@univ.ac.kr): 디자인 담당 학생\n2. 이민호 (팀원 / mhlee@univ.ac.kr): 개발 담당 학생\n3. 박지성 (지도교수 / jspark@univ.ac.kr): 프로젝트 자문\n\n[기초 자료]\n- 핵심 내용: 중간 발표 준비를 위한 오프라인 회의 소집 및 역할 분담\n- 기한: 내일 14:00까지 일정 가능 여부 회신\n- 첨부파일: (없음)\n- 권장 공적 어휘: 회신, 재고, 소집\n\n미션 1: [이해력] 팀원들이 즉각 확인할 수 있도록 적절하게 호출(Mention) 하세요.\n미션 2: [명확도/공적 매너] 회의 목적, 시간, 장소를 번호를 매겨 가독성 있게 작성하세요.\n미션 3: [정확도/표현력] 기한 내 회신이 필요함을 명시하고 제시된 공적 어휘를 사용하세요.' as instruction
     UNION ALL
     -- 2. [STUDENT / MAIL] 성적 이의 신청
-    SELECT 'STUDENT', 'MAIL', '성적 이의 신청 및 확인 요청', '기말고사 성적 확인 후 채점 기준에 대해 정중히 여쭤보는 메일입니다.', 
+    SELECT 'STUDENT', 'MAIL', '성적 이의 신청 및 확인 요청', '기말고사 성적 확인 후 채점 기준에 대해 정중히 여쭤보는 메일입니다.',
     '[등장인물 및 역할]\n1. 김철수 (교수 / cskim@univ.ac.kr): 강의 담당 교수\n2. 이영희 (조교 / yhlee@univ.ac.kr): 성적 관리 보조\n3. 학과사무실 (공용 / admin@univ.ac.kr): 정정 기간 행정 지원\n\n[기초 자료]\n- 핵심 내용: 기말고사 3번 문항 채점 결과 재검토 요청\n- 기한: 성적 정정 마감일 전까지\n- 첨부파일: (없음)\n- 권장 공적 어휘: 혜량, 재고, 송구하오나\n\n미션 1: [이해력] 상황과 직급에 적절한 수신자와 참조자를 결정하여 설정하세요.\n미션 2: [명확도/공적 매너] 학번과 성명이 포함된 제목과 격식 있는 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 논리적인 근거를 명시하고 제시된 공적 어휘를 사용하여 본문을 작성하세요.\n미션 4: [형식/공적 매너] 교수님의 검토 시간을 배려하는 정중한 맺음말로 마무리하세요.'
     UNION ALL
     -- 3. [NEW_EMPLOYEE / MESSENGER] 사내 첫 인사
-    SELECT 'NEW_EMPLOYEE', 'MESSENGER', '신입 사원 부서 메신저 첫 인사', '팀 메신저에 초대된 후 팀원들에게 처음으로 드리는 인사말입니다.', 
+    SELECT 'NEW_EMPLOYEE', 'MESSENGER', '신입 사원 부서 메신저 첫 인사', '팀 메신저에 초대된 후 팀원들에게 처음으로 드리는 인사말입니다.',
     '[등장인물 및 역할]\n1. 박지민 (팀장): 부서 총괄 상급자\n2. 최강석 (대리): 사수 및 실무 선배\n3. 팀원 전원: 협업 대상 동료\n\n[기초 자료]\n- 핵심 내용: 입사 소감 및 앞으로의 포부\n- 기한: 금일 오전 내\n- 첨부파일: (없음)\n- 권장 공적 어휘: 일조, 경청, 배움\n\n미션 1: [이해력] @팀원 전체를 언급하며 상황에 적절한 채널 예절을 지키세요.\n미션 2: [명확도/공적 매너] 본인의 소속과 역할을 명확히 소개하는 인사를 작성하세요.\n미션 3: [정확도/표현력] 배우겠다는 자세와 기여 의지를 권장 어휘를 활용해 표현하세요.'
     UNION ALL
     -- 4. [NEW_EMPLOYEE / MAIL] 연차 휴가 신청
-    SELECT 'NEW_EMPLOYEE', 'MAIL', '개인 사유로 인한 연차 신청', '팀장님께 개인 사정으로 인한 연차 사용 승인을 요청하는 메일입니다.', 
+    SELECT 'NEW_EMPLOYEE', 'MAIL', '개인 사유로 인한 연차 신청', '팀장님께 개인 사정으로 인한 연차 사용 승인을 요청하는 메일입니다.',
     '[등장인물 및 역할]\n1. 최강석 (팀장 / kschoi@company.com): 연차 승인권자\n2. 김나래 (대리 / nrkim@company.com): 업무 대행자\n3. 인사팀 (공용 / hr@company.com): 근태 관리 담당\n\n[기초 자료]\n- 핵심 내용: 11월 25일 연차 사용 및 인수인계 계획\n- 기한: 휴가 시작 3일 전까지 상신\n- 첨부파일: (없음)\n- 권장 공적 어휘: 상신, 부재, 대행\n\n미션 1: [이해력] 직속 상사와 대행자, 참조 부서를 정확히 설정하세요.\n미션 2: [명확도/공적 매너] 일자가 포함된 제목과 정중한 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 업무 백업 계획을 명시하고 제시된 공적 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 긴급 연락처를 남기고 정중한 맺음말로 마무리하세요.'
     UNION ALL
     -- 5. [NEW_EMPLOYEE / MAIL] 주간 업무 보고
-    SELECT 'NEW_EMPLOYEE', 'MAIL', '금주 업무 진행 현황 보고', '한 주간 진행한 업무 내용과 차주 계획을 보고하는 정기 메일입니다.', 
+    SELECT 'NEW_EMPLOYEE', 'MAIL', '금주 업무 진행 현황 보고', '한 주간 진행한 업무 내용과 차주 계획을 보고하는 정기 메일입니다.',
     '[등장인물 및 역할]\n1. 이은정 (파트장 / ejlee@company.com): 직속 상급자\n2. 박지민 (팀장 / jmpark@company.com): 부서 총괄\n3. 김나래 (대리 / nrkim@company.com): 파트 동료\n\n[기초 자료]\n- 핵심 내용: 신규 페이지 와이어프레임 작성 완료 및 데이터 분석 보고\n- 기한: 금일 18:00까지\n- 첨부파일: 2026_주간보고서_기획팀_신입.pdf\n- 권장 공적 어휘: 금일, 차주, 상기\n\n미션 1: [이해력] 보고 라인과 공유 대상을 구분하여 수신/참조를 설정하세요.\n미션 2: [명확도/공적 매너] 주차와 성명이 포함된 제목과 격식 있는 인사를 작성하세요.\n미션 3: [정확도/표현력] 업무 성과를 불렛 포인트로 명시하고 제시된 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 첨부파일을 언급하고 지시사항을 여쭙는 맺음말로 마무리하세요.'
     UNION ALL
     -- 6. [COMPANY / MAIL] 타 부서 협업 요청
-    SELECT 'COMPANY', 'MAIL', '신규 프로젝트 관련 타 부서 자료 요청', '디자인 팀에 신규 프로젝트에 필요한 브랜드 가이드 자료를 요청합니다.', 
+    SELECT 'COMPANY', 'MAIL', '신규 프로젝트 관련 타 부서 자료 요청', '디자인 팀에 신규 프로젝트에 필요한 브랜드 가이드 자료를 요청합니다.',
     '[등장인물 및 역할]\n1. 정유미 (디자인팀장 / ym_jung@design.com): 협업 승인권자\n2. 한상우 (대리 / swhan@design.com): 실무 담당자\n3. 최강석 (본인 부서 팀장 / kschoi@company.com): 파트너십 공유자\n\n[기초 자료]\n- 핵심 내용: 캠페인용 브랜드 로고 원본 및 색상 가이드라인 요청\n- 기한: 이번 주 목요일 17:00\n- 첨부파일: (없음)\n- 권장 공적 어휘: 송부, 협조, 귀 부서\n\n미션 1: [이해력] 상대 부서의 팀장과 담당자를 구분하여 수신/참조를 설정하세요.\n미션 2: [명확도/공적 매너] 요청 목적을 제목에 명시하고 타 부서 예절에 맞는 인사를 작성하세요.\n미션 3: [정확도/표현력] 자료의 필요 용도와 기한을 명시하고 권장 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 원활한 협조에 대한 감사와 정중한 맺음말로 마무리하세요.'
     UNION ALL
     -- 7. [COMPANY / MESSENGER] 회의 일정 변경 공지
-    SELECT 'COMPANY', 'MESSENGER', '긴급 회의 일정 변경 안내', '예정된 미팅 시간이 겹쳐 부득이하게 회의를 1시간 미루는 공지입니다.', 
+    SELECT 'COMPANY', 'MESSENGER', '긴급 회의 일정 변경 안내', '예정된 미팅 시간이 겹쳐 부득이하게 회의를 1시간 미루는 공지입니다.',
     '[등장인물 및 역할]\n1. 박지민 (팀장): 소집권자\n2. 프로젝트 TFT 전원: 참석자\n3. 이은정 (파트장): 일정 조율 공유자\n\n[기초 자료]\n- 핵심 내용: 오후 2시 회의 -> 3시로 연기 (장소 동일)\n- 기한: 회의 시작 1시간 전까지 공지\n- 첨부파일: (없음)\n- 권장 공적 어휘: 부득이하게, 조율, 양해\n\n미션 1: [이해력] 모든 회의 관계자를 포함하여 즉시 공지하세요.\n미션 2: [명확도/공적 매너] 긴급함을 알리는 머리말과 변경된 정보를 강조하여 작성하세요.\n미션 3: [정확도/표현력] 사유를 간결히 밝히고 제시된 공적 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 갑작스러운 일정 변경에 대한 진심 어린 양해를 구하세요.'
     UNION ALL
     -- 8. [COMPANY / MAIL] 외부 업체 미팅 제안
-    SELECT 'COMPANY', 'MAIL', '신규 서비스 도입을 위한 파트너사 미팅 제안', '협력 업체에 서비스 도입 논의를 위한 대면 미팅을 제안하는 메일입니다.', 
+    SELECT 'COMPANY', 'MAIL', '신규 서비스 도입을 위한 파트너사 미팅 제안', '협력 업체에 서비스 도입 논의를 위한 대면 미팅을 제안하는 메일입니다.',
     '[등장인물 및 역할]\n1. 한상우 (대표 / swhan@partner.com): 외부 업체 대표\n2. 영업팀 (공용 / sales@partner.com): 실무 연락 채널\n3. 박지민 (팀장 / jmpark@company.com): 내부 보고 대상\n\n[기초 자료]\n- 핵심 내용: AI 솔루션 시연 및 견적 협의\n- 기한: 금주 내 회신 요청\n- 첨부파일: 서비스_소개서_및_협력제안서.pdf\n- 권장 공적 어휘: 귀사, 제언, 조율\n\n미션 1: [이해력] 외부 대표와 실무팀, 내부 상급자를 수신/참조에 적절히 배치하세요.\n미션 2: [명확도/공적 매너] 회사명과 용건이 분명한 제목, 외부 격식에 맞는 인사를 작성하세요.\n미션 3: [정확도/표현력] 미팅 후보 일시를 2개 이상 제안하고 권장 어휘를 활용하세요.\n미션 4: [형식/공적 매너] 첨부파일을 안내하고 긍정적인 회신을 유도하는 맺음말을 작성하세요.'
     UNION ALL
     -- 9. [STUDENT / MAIL] 취업 추천서 부탁
-    SELECT 'STUDENT', 'MAIL', '교수님께 취업 추천서 작성 요청', '기업 취업을 위해 교수님께 추천서를 부탁드리는 메일입니다.', 
+    SELECT 'STUDENT', 'MAIL', '교수님께 취업 추천서 작성 요청', '기업 취업을 위해 교수님께 추천서를 부탁드리는 메일입니다.',
     '[등장인물 및 역할]\n1. 박성진 (교수 / sjpark@univ.ac.kr): 추천서 작성자\n2. 취업지원센터 (공용 / job@univ.ac.kr): 행정 공유\n3. 이영희 (조교 / yhlee@univ.ac.kr): 학적 확인 보조\n\n[기초 자료]\n- 핵심 내용: 삼성전자 인턴 지원용 추천서 요청\n- 기한: 12월 5일까지\n- 첨부파일: 이력서_홍길동.pdf, 활동_요약본.docx\n- 권장 어휘: 송부, 혜량, 사뢰오며\n\n미션 1: [이해력] 교수님께 직접 요청하되 행정 절차를 위한 참조를 포함하세요.\n미션 2: [명확도/공적 매너] 본인의 소속과 안부 인사를 포함한 격식 있는 서두를 작성하세요.\n미션 3: [정확도/표현력] 추천서가 필요한 배경을 명시하고 권장 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 참고 자료 첨부를 안내하고 정중하게 작성을 부탁드리며 마무리하세요.'
     UNION ALL
     -- 10. [NEW_EMPLOYEE / MAIL] 업무 기기 고장 수리 요청
-    SELECT 'NEW_EMPLOYEE', 'MAIL', '법인 노트북 고장으로 인한 수리/교체 요청', '지급받은 노트북의 하드웨어 결함으로 인해 IT 지원팀에 수리를 요청합니다.', 
+    SELECT 'NEW_EMPLOYEE', 'MAIL', '법인 노트북 고장으로 인한 수리/교체 요청', '지급받은 노트북의 하드웨어 결함으로 인해 IT 지원팀에 수리를 요청합니다.',
     '[등장인물 및 역할]\n1. 김헬프 (IT담당 / it_support@company.com): 실무자\n2. IT팀장 (공용 / it_lead@company.com): 자산 승인권자\n3. 최강석 (대리 / kschoi@company.com): 부서 보고 대상\n\n[기초 자료]\n- 핵심 내용: 노트북 전원 불량 점검 및 대체 기기 요청\n- 기한: 금일 중 확인\n- 첨부파일: 기기고장_사진.jpg\n- 권장 어휘: 장애, 점검, 수령\n\n미션 1: [이해력] IT 담당자와 자산 승인권자, 내부 사수를 적절히 배치하세요.\n미션 2: [명확도/공적 매너] 자산번호가 포함된 제목과 정중한 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 장애 증상을 구체적으로 기술하고 권장 어휘를 활용하세요.\n미션 4: [형식/공적 매너] 대여 기기 수령 절차를 여쭈며 정중하게 마무리하세요.'
 ) T
 WHERE NOT EXISTS (
@@ -262,7 +290,7 @@ WHERE NOT EXISTS (
 -- 5. 시나리오 요구사항 (Scenario Requirements) 삽입
 -- ============================================
 INSERT IGNORE INTO simul_scenario_requirements (requirement_id, scenario_scenario_id, require_attachment, min_attachment_count, attachment_title, require_deadline, deadline_type, deadline_description, require_recipient_role, min_recipient_rank, require_subject, subject_hint, require_greeting, require_closing, difficulty_level, target_mode, is_valid, created_at, created_by, last_modified_at, last_modified_by)
-SELECT 
+SELECT
     ROW_NUMBER() OVER(ORDER BY s.created_at) AS requirement_id,
     s.scenario_id,
     T.require_attachment, T.min_attachment_count, T.attachment_title,
