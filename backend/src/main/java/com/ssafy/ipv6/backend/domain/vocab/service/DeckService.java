@@ -8,6 +8,7 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckCreateResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckEditResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchListResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchListResponseDto;
 
 import java.util.UUID;
 
@@ -45,4 +46,7 @@ public interface DeckService {
 
     //관리자 단어장 목록 조회
     DeckSearchListResponseDto searchAdminDecks(LoginUserDto loginUser);
+
+    //단어장의 단어 목록 조회
+    WordSearchListResponseDto getWords(UUID deckId);
 }
