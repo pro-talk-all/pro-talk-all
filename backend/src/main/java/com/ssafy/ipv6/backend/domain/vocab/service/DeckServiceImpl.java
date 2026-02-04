@@ -19,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -663,5 +662,25 @@ public class DeckServiceImpl implements DeckService {
         }
 
         throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+    }
+
+    /**
+     * 학습 가능 단어장의 모든 단어 조회
+     * @return 해당 단어장의 단어 리스트
+     */
+    @Transactional(readOnly = true)
+    public WordSearchListResponseDto getWords(UUID deckId) {
+        //단어장 존재 여부 검증
+        deckRepository.findById(deckId)
+            .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
+
+        //단어 조회
+        List<WordSearchResponseDto> words = deckWordMapRepository.findAllByDeck_DeckId(deckId)
+            .stream()
+            .map(DeckWordMapEntity::getWord)
+            .map(WordSearchResponseDto::fromEntity)
+            .toList();
+
+        return WordSearchListResponseDto.from(words);
     }
 }
