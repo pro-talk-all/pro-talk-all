@@ -9,7 +9,12 @@ interface SimulationCardProps {
 
 export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => {
     // 카테고리 스타일
-    const categoryLabel = simulation.category === 'boss' ? '직장 상사' : '교수님';
+    const categoryLabelMap: Record<string, string> = {
+        STUDENT: '대학생활',
+        NEW_EMPLOYEE: '신입사원',
+        COMPANY: '회사생활',
+    };
+    const categoryLabel = categoryLabelMap[simulation.category] || simulation.category;
 
     // 원형 프로그레스 계산
     const radius = 28;

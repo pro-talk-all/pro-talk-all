@@ -19,6 +19,7 @@ public class ScenarioDetailResponseDto { // 상세 조회 응답 시 사용할 D
     private String title;
     private String description;
     private List<String> instruction; // 요구사항을 List 형식으로, 요청 시 ai로 생성
+    private String attachmentTitle;
 
     public static ScenarioDetailResponseDto fromEntity(ScenarioEntity entity){
         List<String> instructionList = List.of();
@@ -38,11 +39,18 @@ public class ScenarioDetailResponseDto { // 상세 조회 응답 시 사용할 D
                 .toList();
         }
 
+        String attachmentTitle = null;
+        if (entity.getRequirements() != null && !entity.getRequirements().isEmpty()) {
+            // 첫 번째 요구사항의 attachmentTitle을 가져옵니다
+             attachmentTitle = entity.getRequirements().get(0).getAttachmentTitle();
+        }
+
         return ScenarioDetailResponseDto.builder()
             .scenarioId(entity.getScenarioId())
             .title(entity.getTitle())
             .description(entity.getDescription())
             .instruction(instructionList)
+            .attachmentTitle(attachmentTitle)
             .build();
     }
 

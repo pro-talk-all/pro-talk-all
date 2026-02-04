@@ -33,6 +33,9 @@ public class SimulationAttemptEntity {
     private String userSubject; // 제목(메일전용)
 
     @Column(columnDefinition = "TEXT")
+    private String userRecipients; // 받는 사람 직접 입력 (메일전용)
+
+    @Column(columnDefinition = "TEXT")
     private String userCc; // 참조
 
     @Column(columnDefinition = "TEXT")
@@ -76,7 +79,9 @@ public class SimulationAttemptEntity {
     public static SimulationAttemptEntity of(SimulationRequestDto dto, UserEntity user, ScenarioEntity scenario) {
         return SimulationAttemptEntity.builder()
             .simulQuestion(dto.getSimulQuestion())
+            .simulQuestion(dto.getSimulQuestion())
             .userSubject(dto.getUserSubject())
+            .userRecipients(dto.getUserRecipients() != null ? String.join(", ", dto.getUserRecipients()) : null)
             .userCc(dto.getUserCc() != null ? String.join(", ", dto.getUserCc()) : null) // List -> String
             .userBcc(dto.getUserBcc() != null ? String.join(", ", dto.getUserBcc()) : null)
             .recipientRole(dto.getRecipientRole())

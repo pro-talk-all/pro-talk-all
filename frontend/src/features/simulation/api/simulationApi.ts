@@ -62,6 +62,9 @@ export interface SimulationResponseDto {
     content: string; // AI reply content
     improvementList: string[];
     score: number;
+    userCc?: string;
+    userBcc?: string;
+    attachmentTitle?: string;
 }
 
 export interface SimulationResultDetailResponseDto {
@@ -72,11 +75,21 @@ export interface SimulationResultDetailResponseDto {
     senderEmail: string;
     description: string;
     inputContent: string;
+    userRecipients?: string;
     userCc?: string;
     userBcc?: string;
     attachmentTitle?: string;
     requirements: string[];
     feedbackReasons: string[];
+    evaluationScore?: EvaluationScoreDto;
+}
+
+export interface EvaluationScoreDto {
+    scoreComprehension: number;
+    scoreAccuracy: number;
+    scoreEtiquette: number;
+    scoreExpression: number;
+    scoreClarity: number;
 }
 
 export interface ScenarioRequestParams {

@@ -3,7 +3,7 @@
 export interface Simulation {
     id: string;
     type: 'mail' | 'chat' | 'call'; // 시뮬레이션 종료
-    category: 'boss' | 'professor'; // 직장 상사 | 교수님
+    category: 'STUDENT' | 'NEW_EMPLOYEE' | 'COMPANY'; // 학생 | 신입사원 | 현직자
     title: string;
     description: string;
     score?: number; // 완료 시 점수
@@ -11,5 +11,5 @@ export interface Simulation {
     isInProgress: boolean;
 }
 
-export type SimulationCategory = 'all' | 'boss' | 'professor';
+export type SimulationCategory = 'all' | 'STUDENT' | 'NEW_EMPLOYEE' | 'COMPANY';
 export type SimulationType = 'mail' | 'chat' | 'call';

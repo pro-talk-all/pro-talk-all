@@ -13,6 +13,7 @@ interface EmailRecipientInputProps {
     suggestions?: Suggestion[];
     placeholder?: string;
     label?: string; // e.g., "받는 사람", "참조"
+    exclude?: string[]; // Emails to exclude from suggestions
 }
 
 export const EmailRecipientInput = ({
@@ -21,6 +22,7 @@ export const EmailRecipientInput = ({
     suggestions = [],
     placeholder = '',
     label,
+    exclude = [],
 }: EmailRecipientInputProps) => {
     const [inputValue, setInputValue] = useState('');
     const [isOpen, setIsOpen] = useState(false);
@@ -28,10 +30,13 @@ export const EmailRecipientInput = ({
     const inputRef = useRef<HTMLInputElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Filter suggestions based on input
+    // Filter suggestions based on input and exclude list
+    // If exclude is provided, use it. Otherwise fall back to value (self)
+    const emailsToExclude = exclude.length > 0 ? exclude : value;
+
     const filteredSuggestions = suggestions.filter(
         (s) =>
-            !value.includes(s.email) &&
+            !emailsToExclude.includes(s.email) &&
             (s.name.toLowerCase().includes(inputValue.toLowerCase()) ||
                 s.email.toLowerCase().includes(inputValue.toLowerCase()))
     );
@@ -140,17 +145,16 @@ export const EmailRecipientInput = ({
                 </div>
 
                 {/* Dropdown */}
-                {isOpen && inputValue && filteredSuggestions.length > 0 && (
+                {isOpen && filteredSuggestions.length > 0 && (
                     <div className="absolute top-full left-0 z-50 w-full mt-1 bg-white dark:bg-card-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden max-h-60 overflow-y-auto">
                         <ul>
                             {filteredSuggestions.map((suggestion, index) => (
                                 <li
                                     key={suggestion.email}
-                                    className={`px-4 py-2 cursor-pointer flex items-center justify-between text-sm ${
-                                        index === activeIndex
-                                            ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-100'
-                                            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
-                                    }`}
+                                    className={`px-4 py-2 cursor-pointer flex items-center justify-between text-sm ${index === activeIndex
+                                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-100'
+                                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
+                                        }`}
                                     onClick={() => addEmail(suggestion.email)}
                                     onMouseEnter={() => setActiveIndex(index)}
                                 >

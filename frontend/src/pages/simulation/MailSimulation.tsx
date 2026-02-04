@@ -3,6 +3,8 @@ import { ArrowLeft } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { simulationApi, type ScenarioDetailResponseDto, type SimulationRequestDto } from '@/features/simulation/api/simulationApi';
 import { EmailRecipientInput } from '@/features/simulation/components/EmailRecipientInput';
+import { AttachmentInput } from '@/features/simulation/components/AttachmentInput';
+import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 
 export const MailSimulation = () => {
     const navigate = useNavigate();
@@ -18,18 +20,13 @@ export const MailSimulation = () => {
     const [bcc, setBcc] = useState<string[]>([]);
     const [subject, setSubject] = useState('');
     const [content, setContent] = useState('');
+    const [attachmentFiles, setAttachmentFiles] = useState<string[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [startTime] = useState(Date.now());
 
-    // Mock Data
-    // 이거는 실제로 등록한걸 가져올지 아니면 요구사항에 적힌 사람들을 대신 가져올지 고민해봐야함.
-    const suggestions = [
-        { email: 'boss@company.com', name: '김부장' },
-        { email: 'pro@company.com', name: '이프로' },
-        { email: 'colleague@company.com', name: '박동료' },
-        { email: 'hr@company.com', name: '인사팀' },
-        // Add more based on scenario context or global employee list
-    ];
+    // Dynamic suggestions based on scenario
+    const [suggestions, setSuggestions] = useState<{ email: string; name: string }[]>([]);
+    const [attachmentSuggestions, setAttachmentSuggestions] = useState<string[]>([]);
 
     useEffect(() => {
         const fetchScenario = async () => {
@@ -44,7 +41,6 @@ export const MailSimulation = () => {
                 const data = await simulationApi.getScenarioDetail(scenarioId);
                 setScenario(data);
 
-                // Initialize fields if needed (e.g. if modifying an existing draft)
                 if (data.recipientEmail) {
                     setTo([data.recipientEmail]);
                 }
@@ -53,6 +49,41 @@ export const MailSimulation = () => {
                 }
                 if (data.bccEmail) {
                     setBcc(data.bccEmail.split(',').map(e => e.trim()));
+                }
+
+                if (data.instruction && data.instruction.length > 0) {
+                    const fullText = data.instruction.join('\n');
+
+                    // 1. Parse Email Suggestions
+                    // Pattern: "1. Name (Role / Email): Description"
+                    const extractedSuggestions: { email: string; name: string }[] = [];
+                    const characterRegex = /\d+\.\s+([가-힣\w]+)\s+\(.*?\/ ([\w.@]+)\)/g;
+
+                    let match;
+                    while ((match = characterRegex.exec(fullText)) !== null) {
+                        if (match[1] && match[2]) {
+                            extractedSuggestions.push({
+                                name: match[1],
+                                email: match[2]
+                            });
+                        }
+                    }
+                    setSuggestions(extractedSuggestions);
+
+                    // 2. Parse Attachment Suggestions
+                    // Pattern: "- 첨부파일: Filename.ext, Filename2.ext"
+                    const attachmentMatch = fullText.match(/- 첨부파일:\s*(.+)/);
+                    if (attachmentMatch && attachmentMatch[1]) {
+                        const fileString = attachmentMatch[1].trim();
+                        if (fileString !== '(없음)' && fileString !== '없음') {
+                            const files = fileString.split(',').map(f => f.trim());
+                            setAttachmentSuggestions(files);
+                        } else {
+                            setAttachmentSuggestions([]);
+                        }
+                    } else {
+                        setAttachmentSuggestions([]);
+                    }
                 }
 
             } catch (err) {
@@ -98,6 +129,7 @@ export const MailSimulation = () => {
                 inputContent: content,
                 studiedAt: new Date().toISOString(),
                 studyDuration: studyDuration,
+                attachmentTitle: attachmentFiles.join(','), // Join files with comma
             };
 
             const result = await simulationApi.submitSimulation(requestData);
@@ -173,6 +205,7 @@ export const MailSimulation = () => {
                             onChange={setTo}
                             suggestions={suggestions}
                             placeholder={scenario.recipientEmail || '이메일을 입력하세요'}
+                            exclude={[...to, ...cc, ...bcc]}
                         />
                         <EmailRecipientInput
                             label="참조"
@@ -180,6 +213,7 @@ export const MailSimulation = () => {
                             onChange={setCc}
                             suggestions={suggestions}
                             placeholder={scenario.ccEmail || '참조할 이메일을 입력하세요'}
+                            exclude={[...to, ...cc, ...bcc]}
                         />
                         <EmailRecipientInput
                             label="숨은 참조"
@@ -187,6 +221,7 @@ export const MailSimulation = () => {
                             onChange={setBcc}
                             suggestions={suggestions}
                             placeholder={scenario.bccEmail || '숨은 참조할 이메일을 입력하세요'}
+                            exclude={[...to, ...cc, ...bcc]}
                         />
 
                         <div className="grid grid-cols-[100px_1fr] items-center pt-2">
@@ -199,14 +234,15 @@ export const MailSimulation = () => {
                                 placeholder="제목을 입력하세요"
                             />
                         </div>
-                        {scenario.attachmentTitle && (
-                            <div className="grid grid-cols-[100px_1fr] items-center pt-2 pb-2">
-                                <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">첨부 파일</label>
-                                <div className="w-full border-b border-gray-400 dark:border-gray-500 py-1 flex items-center">
-                                    <span className="text-xs text-gray-600 dark:text-gray-400">{scenario.attachmentTitle}</span>
-                                </div>
-                            </div>
-                        )}
+
+                        <AttachmentInput
+                            label="첨부 파일"
+                            value={attachmentFiles}
+                            onChange={setAttachmentFiles}
+                            suggestions={attachmentSuggestions}
+                            placeholder="파일명을 입력하세요"
+                            maxItems={1}
+                        />
                     </div>
                     <div className="bg-white dark:bg-card-dark rounded-lg p-4 shadow-inner min-h-[300px]">
                         <textarea
@@ -221,9 +257,16 @@ export const MailSimulation = () => {
                     <button
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-8 py-2 rounded-lg font-bold shadow-sm transition-colors border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-8 py-2 rounded-lg font-bold shadow-sm transition-colors border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-w-[100px]"
                     >
-                        {isSubmitting ? '제출 중...' : '보내기'}
+                        {isSubmitting ? (
+                            <>
+                                <LoadingSpinner size="sm" />
+                                <span>제출 중...</span>
+                            </>
+                        ) : (
+                            '보내기'
+                        )}
                     </button>
                 </div>
             </div>
