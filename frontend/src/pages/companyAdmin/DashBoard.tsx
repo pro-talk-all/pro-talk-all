@@ -45,12 +45,31 @@ export function DashBoard() {
         </header>
 
         {/* 통계 카드 그리드 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-          <StatCard title="기업 통합 매너온도" value="0.0" unit="℃" />
-          <StatCard title="통합 수료율" value="0" unit="%" />
-          <StatCard title="총 시도 횟수" value="0" />
-          <StatCard title="참여율" value="0" unit="%" />
-        </div>
+        {(() => {
+          // 통계 계산
+          const totalEmployees = employees.length;
+          const avgMannerScore = totalEmployees > 0
+            ? (employees.reduce((sum, e) => sum + e.mannerScore, 0) / totalEmployees).toFixed(1)
+            : '0.0';
+          const completedCount = employees.filter((e) => e.completedSimulations > 0).length;
+          const completionRate = totalEmployees > 0
+            ? Math.round((completedCount / totalEmployees) * 100)
+            : 0;
+          const totalAttempts = employees.reduce((sum, e) => sum + e.completedSimulations, 0);
+          const participationRate = totalEmployees > 0
+            ? Math.round((completedCount / totalEmployees) * 100)
+            : 0;
+
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+              <StatCard title="기업 통합 매너온도" value={String(avgMannerScore)} unit="℃" />
+              <StatCard title="통합 수료율" value={String(completionRate)} unit="%" />
+              <StatCard title="총 시도 횟수" value={String(totalAttempts)} />
+              <StatCard title="참여율" value={String(participationRate)} unit="%" />
+            </div>
+          );
+        })()}
+
 
         {/* 직원 대시보드 테이블 */}
         <section>
