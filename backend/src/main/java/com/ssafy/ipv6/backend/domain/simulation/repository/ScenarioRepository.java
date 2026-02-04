@@ -23,7 +23,7 @@ public interface ScenarioRepository extends JpaRepository<ScenarioEntity, UUID> 
     // 조건에 맞는 시나리오 조회 (조건이 없을 수도 있음)
     @Query("SELECT s AS scenario, " +
             "(SELECT MAX(a.score) FROM SimulationAttemptEntity a " +
-            " WHERE a.scenario = s AND a.user.userId = :userId) AS score " +
+            " WHERE a.scenario.scenarioId = s.scenarioId AND a.user.userId = :userId) AS score " +
             "FROM ScenarioEntity s " +
             "WHERE (:#{#dto.category} IS NULL OR s.category = :#{#dto.category}) " +
             "AND (:#{#dto.channel} IS NULL OR s.channel = :#{#dto.channel}) " +

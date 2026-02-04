@@ -24,6 +24,9 @@ public class SimulationResponseDto { // 시뮬레이션 결과를 담을 DTO (�
     private String content; // AI 답장 내용
     private List<String> improvementList; // 개선사항
     private Integer score; // 점수
+    private String userCc; // 참조
+    private String userBcc; // 숨은 참조
+    private String attachmentTitle; // 첨부파일
 
     public static SimulationResponseDto fromEntity(SimulationAttemptEntity entity, String reply, List<String> improvementList) {
         return SimulationResponseDto.builder()
@@ -35,6 +38,9 @@ public class SimulationResponseDto { // 시뮬레이션 결과를 담을 DTO (�
             .createdAt(entity.getCreatedAt())
             .content(reply)
             .score(entity.getScore())
+            .userCc(entity.getUserCc())
+            .userBcc(entity.getUserBcc())
+            .attachmentTitle(entity.getAttachmentTitle())
             .improvementList(improvementList)
             .build();
     }

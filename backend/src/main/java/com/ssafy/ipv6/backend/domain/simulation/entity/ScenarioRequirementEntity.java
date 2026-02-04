@@ -21,6 +21,9 @@ public class ScenarioRequirementEntity extends BaseEntity {
 
     private boolean requireAttachment; // 첨부필수여부
 
+    @Column(length = 255)
+    private String attachmentTitle; // 첨부파일제목 (가이드)
+
     private Integer minAttachmentCount; // 최소첨부개수 (TINYINT)
 
     private boolean requireDeadline; // 기한필수여부

@@ -58,6 +58,30 @@ export const SimulationResult = () => {
                             {result.recipient}
                         </div>
                     </div>
+                    {result.userCc && (
+                        <div className="flex items-center gap-4">
+                            <span className="w-16 text-sm font-bold text-gray-800 dark:text-gray-200">참조</span>
+                            <div className="bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full text-sm text-gray-700 dark:text-gray-300">
+                                {result.userCc}
+                            </div>
+                        </div>
+                    )}
+                    {result.userBcc && (
+                        <div className="flex items-center gap-4">
+                            <span className="w-16 text-sm font-bold text-gray-800 dark:text-gray-200">숨은참조</span>
+                            <div className="bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full text-sm text-gray-700 dark:text-gray-300">
+                                {result.userBcc}
+                            </div>
+                        </div>
+                    )}
+                    {result.attachmentTitle && (
+                        <div className="flex items-center gap-4">
+                            <span className="w-16 text-sm font-bold text-gray-800 dark:text-gray-200">첨부파일</span>
+                            <div className="bg-blue-50 border border-blue-200 px-3 py-1 rounded-full text-sm text-blue-700 flex items-center gap-1">
+                                <span>📎</span> {result.attachmentTitle}
+                            </div>
+                        </div>
+                    )}
                     <div className="pl-20 text-sm text-gray-400 dark:text-gray-500">
                         {formattedDate}
                     </div>
@@ -82,8 +106,8 @@ export const SimulationResult = () => {
                         <p className="text-sm font-bold text-gray-800 dark:text-gray-200 mb-4">총평</p>
                         <p className="text-xl font-bold text-black dark:text-white">
                             {result.score >= 80 ? '훌륭합니다! 매우 잘 작성하셨어요!' :
-                             result.score >= 60 ? '잘하고 있어요! 조금만 더 노력하면 완벽해요!' :
-                             '아직 개선할 점이 많아요. 피드백을 참고해주세요!'}
+                                result.score >= 60 ? '잘하고 있어요! 조금만 더 노력하면 완벽해요!' :
+                                    '아직 개선할 점이 많아요. 피드백을 참고해주세요!'}
                         </p>
                     </div>
                 </div>

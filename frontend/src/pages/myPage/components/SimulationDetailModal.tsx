@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Mail, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 import { simulationApi, type SimulationResultDetailResponseDto } from '@/features/simulation/api/simulationApi';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 
 interface SimulationDetailModalProps {
     simulAttemptId: string;
@@ -84,8 +85,8 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
                                         </h3>
                                         <div className="space-y-3 text-sm">
                                             <div className="flex justify-between py-2 border-b border-gray-50">
-                                                <span className="text-gray-500">받는 사람</span>
-                                                <span className="font-medium text-gray-900">{detail.recipientRole} ({detail.senderEmail})</span>
+                                                <span className="text-gray-500">보내는 사람</span>
+                                                <span className="font-medium text-gray-900">{detail.recipientRole} {detail.senderEmail}</span>
                                             </div>
                                             <p className="text-gray-600 leading-relaxed bg-gray-50 p-3 rounded-lg mt-2">
                                                 {detail.description}
@@ -100,60 +101,88 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
                                             작성한 메일
                                         </h3>
                                         <div className="space-y-4">
-                                            <div className="space-y-1">
-                                                <label className="text-xs font-semibold text-gray-400 uppercase">Subject</label>
-                                                <div className="text-gray-900 font-medium border-b border-gray-100 pb-2">{detail.userSubject}</div>
+                                            <div className="bg-gray-50 rounded-lg p-4 space-y-2 border border-gray-100">
+                                                <div className="grid grid-cols-[80px_1fr] items-baseline gap-2 text-sm">
+                                                    <span className="font-semibold text-gray-500">받는사람:</span>
+                                                    <span className="text-gray-900">
+                                                        {detail.recipientRole} {detail.userRecipients || detail.senderEmail}
+                                                    </span>
+                                                </div>
+                                                {detail.userCc && (
+                                                    <div className="grid grid-cols-[80px_1fr] items-baseline gap-2 text-sm">
+                                                        <span className="font-semibold text-gray-500">참조:</span>
+                                                        <span className="text-gray-700">{detail.userCc}</span>
+                                                    </div>
+                                                )}
+                                                {detail.userBcc && (
+                                                    <div className="grid grid-cols-[80px_1fr] items-baseline gap-2 text-sm">
+                                                        <span className="font-semibold text-gray-500">숨은참조:</span>
+                                                        <span className="text-gray-700">{detail.userBcc}</span>
+                                                    </div>
+                                                )}
+                                                <div className="grid grid-cols-[80px_1fr] items-baseline gap-2 text-sm">
+                                                    <span className="font-semibold text-gray-500">제목:</span>
+                                                    <span className="font-medium text-gray-900">{detail.userSubject}</span>
+                                                </div>
+                                                {detail.attachmentTitle && (
+                                                    <div className="grid grid-cols-[80px_1fr] items-baseline gap-2 text-sm">
+                                                        <span className="font-semibold text-gray-500">첨부파일:</span>
+                                                        <span className="text-blue-600 flex items-center gap-1">
+                                                            <div className="w-4 h-4 border border-blue-200 rounded flex items-center justify-center bg-blue-50 text-[10px]">📎</div>
+                                                            {detail.attachmentTitle}
+                                                        </span>
+                                                    </div>
+                                                )}
                                             </div>
 
+                                            {/* Content */}
                                             <div className="space-y-1">
-                                                <label className="text-xs font-semibold text-gray-400 uppercase">Content</label>
-                                                <div className="bg-gray-50 rounded-lg p-4 text-gray-700 text-sm whitespace-pre-wrap leading-relaxed border border-gray-100">
+                                                <label className="text-xs font-semibold text-gray-400 uppercase ml-1">Content</label>
+                                                <div className="bg-white rounded-lg p-4 text-gray-800 text-sm whitespace-pre-wrap leading-relaxed border border-gray-200 min-h-[120px]">
                                                     {detail.inputContent}
                                                 </div>
                                             </div>
-
-                                            {(detail.userCc || detail.userBcc || detail.attachmentTitle) && (
-                                                <div className="pt-2 border-t border-gray-100 grid grid-cols-2 gap-4 text-xs">
-                                                    {detail.userCc && (
-                                                        <div>
-                                                            <span className="text-gray-400">CC: </span>
-                                                            <span className="text-gray-700">{detail.userCc}</span>
-                                                        </div>
-                                                    )}
-                                                    {detail.userBcc && (
-                                                        <div>
-                                                            <span className="text-gray-400">BCC: </span>
-                                                            <span className="text-gray-700">{detail.userBcc}</span>
-                                                        </div>
-                                                    )}
-                                                    {detail.attachmentTitle && (
-                                                        <div className="col-span-2">
-                                                            <span className="text-gray-400">첨부파일: </span>
-                                                            <span className="text-gray-700">{detail.attachmentTitle}</span>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
                                         </div>
                                     </section>
                                 </div>
 
                                 {/* Right Column: AI Analysis & Requirements */}
                                 <div className="space-y-6">
-                                    {/* Requirements Check */}
+                                    {/* Score Radar Chart */}
                                     <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
                                         <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900 mb-4">
                                             <CheckCircle2 className="w-5 h-5 text-green-500" />
-                                            요구사항 달성도
+                                            점수 상세 정보
                                         </h3>
-                                        <ul className="space-y-2">
-                                            {detail.requirements.map((req, idx) => (
-                                                <li key={idx} className="flex items-start gap-2 text-sm text-gray-700">
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-gray-300 mt-1.5 shrink-0" />
-                                                    {req}
-                                                </li>
-                                            ))}
-                                        </ul>
+                                        {detail.evaluationScore ? (
+                                            <div className="h-[250px] w-full flex items-center justify-center -ml-4">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <RadarChart cx="50%" cy="50%" outerRadius="70%" data={[
+                                                        { subject: '이해력', A: detail.evaluationScore.scoreComprehension, fullMark: 100 },
+                                                        { subject: '정확도', A: detail.evaluationScore.scoreAccuracy, fullMark: 100 },
+                                                        { subject: '공적 매너', A: detail.evaluationScore.scoreEtiquette, fullMark: 100 },
+                                                        { subject: '표현력', A: detail.evaluationScore.scoreExpression, fullMark: 100 },
+                                                        { subject: '명확도', A: detail.evaluationScore.scoreClarity, fullMark: 100 },
+                                                    ]}>
+                                                        <PolarGrid stroke="#e5e7eb" />
+                                                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#6b7280', fontSize: 12, fontWeight: 600 }} />
+                                                        <PolarRadiusAxis angle={90} domain={[0, 100]} tick={false} axisLine={false} />
+                                                        <Radar
+                                                            name="Score"
+                                                            dataKey="A"
+                                                            stroke="#4f46e5"
+                                                            strokeWidth={2}
+                                                            fill="#6366f1"
+                                                            fillOpacity={0.4}
+                                                        />
+                                                    </RadarChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center justify-center h-[200px] text-gray-400 text-sm">
+                                                상세 점수 정보가 없습니다.
+                                            </div>
+                                        )}
                                     </section>
 
                                     {/* AI Feedback */}

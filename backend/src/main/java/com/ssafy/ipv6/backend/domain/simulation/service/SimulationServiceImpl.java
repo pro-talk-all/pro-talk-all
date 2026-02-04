@@ -170,11 +170,31 @@ public class SimulationServiceImpl implements SimulationService {
         UserEntity target = entity.getUser();
         checkPermission(currentUser, target.getUserId());
 
-        SimulationAttemptEntity feedback = simulationRepository.findById(simulAttemptId)
-                .orElseThrow(() -> new CustomException(ErrorCode.ATTEMPT_NOT_FOUND));
+        List<String> feedbackReasons = List.of();
+        EvaluationScoreDto evaluationScore = null;
+        try {
+            if (entity.getAiTotalContent() != null && !entity.getAiTotalContent().isBlank()) {
+                FeedbackResponseDto aiResponse = objectMapper.readValue(entity.getAiTotalContent(), FeedbackResponseDto.class);
+                feedbackReasons = aiResponse.getImprovementList();
+                
+                FeedbackResponseDto.EvaluationDetails details = aiResponse.getEvaluation();
+                if (details != null) {
+                    evaluationScore = EvaluationScoreDto.builder()
+                        .scoreComprehension(details.getScoreComprehension())
+                        .scoreAccuracy(details.getScoreAccuracy())
+                        .scoreEtiquette(details.getScoreEtiquette())
+                        .scoreExpression(details.getScoreExpression())
+                        .scoreClarity(details.getScoreClarity())
+                        .build();
+                }
+            }
+        } catch (JsonProcessingException e) {
+            // JSON 파싱 실패 시 빈 리스트 혹은 기본 메시지 처리 (500 에러 방지)
+            System.err.println("Failed to parse AI feedback JSON: " + e.getMessage());
+        }
 
         // Entity -> DTO 변환
-        return SimulationResultDetailResponseDto.from(entity, feedback);
+        return SimulationResultDetailResponseDto.from(entity, feedbackReasons, evaluationScore);
     }
 
     // 시뮬레이션 평가 점수 조회
