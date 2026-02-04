@@ -2,6 +2,8 @@ package com.ssafy.ipv6.backend.common.auth.resolver;
 
 import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
+import com.ssafy.ipv6.backend.common.dto.ErrorCode;
+import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,9 +30,9 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
 
     @Override
     public Object resolveArgument(MethodParameter parameter,
-                                  ModelAndViewContainer mavContainer,
-                                  NativeWebRequest webRequest,
-                                  WebDataBinderFactory binderFactory) {
+            ModelAndViewContainer mavContainer,
+            NativeWebRequest webRequest,
+            WebDataBinderFactory binderFactory) {
         HttpServletRequest request = (HttpServletRequest) webRequest.getNativeRequest();
 
         // AuthInterceptor에서 저장한 userId 가져오기
@@ -44,26 +46,27 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
 
         // UUID 타입이면 userId 반환
         if (parameterType.equals(UUID.class)) {
-//            return userId;
             return UUID.fromString(userId);
         }
 
         // String 타입이면 email 반환
         if (parameterType.equals(String.class)) {
             UserEntity user = userRepository.findByUserId(UUID.fromString(userId))
-                    .orElse(null);
-            return user != null ? user.getEmail() : null;
+                    .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+            return user.getEmail();
         }
 
         // LoginUserDto 타입이면 DTO 반환
         if (parameterType.equals(LoginUserDto.class)) {
-            UserEntity user = userRepository.findByUserIdWithCompany(UUID.fromString(userId)).orElse(null);
-            return user != null ? LoginUserDto.from(user) : null;
+            UserEntity user = userRepository.findByUserIdWithCompany(UUID.fromString(userId))
+                    .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+            return LoginUserDto.from(user);
         }
 
         // UserEntity 타입이면 Entity 반환
         if (parameterType.equals(UserEntity.class)) {
-            return userRepository.findByUserIdWithCompany(UUID.fromString(userId)).orElse(null);
+            return userRepository.findByUserIdWithCompany(UUID.fromString(userId))
+                    .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
         }
 
         return null;
