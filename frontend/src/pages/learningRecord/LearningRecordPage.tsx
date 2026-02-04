@@ -42,7 +42,7 @@ function PentagonChart({ data, labels }: PentagonChartProps) {
     };
 
     // 그리드 라인 생성
-    const gridLines = [];
+    const gridLines: React.ReactElement[] = [];
     for (let level = 1; level <= levels; level++) {
         const radius = (maxRadius / levels) * level;
         const points = [];
@@ -63,7 +63,7 @@ function PentagonChart({ data, labels }: PentagonChartProps) {
     }
 
     // 축 라인 생성
-    const axisLines = [];
+    const axisLines: React.ReactElement[] = [];
     for (let i = 0; i < 5; i++) {
         const { x, y } = getPoint(i, maxRadius);
         axisLines.push(

@@ -162,7 +162,7 @@ export function VocabularyListPage() {
     <div className="w-full">
       <div className="flex justify-between items-start mb-8">
         <div className="flex items-start gap-3">
-          <BackButton />
+          <BackButton onClick={() => navigate(-1)} />
           <div>
             <h1 className="text-2xl font-bold text-gray-900 mb-10">전체 단어장</h1>
             <p className="text-gray-600">나의 단어장에 새로운 단어장을 추가해 보세요.</p>

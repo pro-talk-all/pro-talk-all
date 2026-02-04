@@ -23,7 +23,8 @@ export function VocabularyTestResultPage() {
 
   if (!serverResult) return <div>결과 데이터가 없습니다.</div>;
 
-  const { correctCount, totalCount, wrongVocabs } = serverResult;
+  const { correctCount, totalCount, wrongVocabList } = serverResult;
+  const wrongVocabs = wrongVocabList || [];
   const score = Math.round((correctCount / totalCount) * 100);
 
   // 피드백 메세지
@@ -39,7 +40,7 @@ export function VocabularyTestResultPage() {
         {/* 상단 타이틀 */}
 
         <div className="mb-10 flex items-start gap-3">
-          <BackButton />
+          <BackButton onClick={() => navigate('/app/vocabulary')} />
           <h1 className="text-2xl font-black text-gray-900">테스트 결과</h1>
         </div>
 
@@ -84,11 +85,11 @@ export function VocabularyTestResultPage() {
           {wrongVocabs.length > 0 ? (
             wrongVocabs.map((item, idx) => (
 
-                <div key={idx} className="flex justify-between items-center px-5 py-4 bg-gray-50 rounded-2xl border border-gray-100">
-                  {/* 단어와 뜻 */}
-                  <span className="text-xl font-bold text-gray-900">{item.word}</span>
-                  <span className="text-gray-500 font-medium">{item.meaning}</span>
-                </div>
+              <div key={idx} className="flex justify-between items-center px-5 py-4 bg-gray-50 rounded-2xl border border-gray-100">
+                {/* 단어와 뜻 */}
+                <span className="text-xl font-bold text-gray-900">{item.word}</span>
+                <span className="text-gray-500 font-medium">{item.meaning}</span>
+              </div>
 
             ))
           ) : (

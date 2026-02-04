@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { vocabTestApi, type TestItemDto } from "@/features/vocabulary/api/vocabTestApi";
+import { vocabTestApi, type TestItemDto, type VocabTestRequestDto } from "@/features/vocabulary/api/vocabTestApi";
 import { BackButton } from "@/shared/ui/back-button";
 import { PrevButton } from "@/shared/ui/prev-button";
 import { NextButton } from "@/shared/ui/next-button";
@@ -67,6 +67,7 @@ export function VocabularyTestPage() {
 
     const submitData: VocabTestRequestDto = {
       correctCount: questions.filter((q, idx) => userAnswers[idx] === q.correctAnswer).length,
+      totalCount: questions.length,
       userAnswers: questions.map((q, idx) => ({
         testQuestionId: q.testQuestionId,
         userAnswer: userAnswers[idx] ?? 0
@@ -119,7 +120,7 @@ export function VocabularyTestPage() {
 
       {/* 헤더 영역 */}
       <div className="flex items-start gap-3 mb-1">
-        <BackButton />
+        <BackButton onClick={() => navigate(-1)} />
         <div>
           <h1 className="text-2xl font-bold text-gray-900 mb-10">단어 테스트</h1>
           <p className="text-gray-500 font-medium">{vocabTitle}</p>
@@ -142,8 +143,8 @@ export function VocabularyTestPage() {
             {/* 문제 카드 */}
             <div className="bg-white px-10 py-12 rounded-2xl shadow-sm border border-gray-100 text-center relative overflow-hidden">
               <span className="inline-block px-4 py-1.5 bg-blue-50 text-blue-600 font-black text-xs uppercase tracking-widest rounded-full mb-6">
-                    Question {currentIndex + 1}
-                </span>
+                Question {currentIndex + 1}
+              </span>
               <h2 className="text-xl text-gray-400 font-medium mb-4 leading-relaxed">
                 {currentQuestion.testQuestion}
               </h2>
@@ -162,9 +163,9 @@ export function VocabularyTestPage() {
                     className={`
                       group relative flex items-center p-5 rounded-2xl border-2 transition-all duration-200 text-left
                       ${isSelected
-                      ? "border-blue-600 bg-blue-50"
-                      : "border-white bg-white hover:border-blue-200"
-                    }
+                        ? "border-blue-600 bg-blue-50"
+                        : "border-white bg-white hover:border-blue-200"
+                      }
                     `}
                   >
                     {/* 번호 인디케이터 */}

@@ -93,6 +93,12 @@ export function VocabularyLearningPage() {
     }
   };
 
+  const handleGoToTest = () => {
+    navigate(`/app/vocabulary/test`, {
+      state: { deckId, vocabTitle }
+    });
+  };
+
   return (
     <div className="h-full flex flex-col relative">
       {/* 페이지 타이틀 */}
