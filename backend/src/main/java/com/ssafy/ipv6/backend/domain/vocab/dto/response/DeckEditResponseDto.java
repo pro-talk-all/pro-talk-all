@@ -1,5 +1,6 @@
 package com.ssafy.ipv6.backend.domain.vocab.dto.response;
 
+import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
 import lombok.*;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.List;
 public class DeckEditResponseDto {
 
     private String deckTitle;
+    private DeckType deckType;
     private Integer deckReqStudyCount;
 
     private List<WordSearchResponseDto> inDeck; //단어장에 이미 존재하는 단어
