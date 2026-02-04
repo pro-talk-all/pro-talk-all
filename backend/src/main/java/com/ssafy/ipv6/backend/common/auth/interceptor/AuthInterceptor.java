@@ -41,7 +41,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             for (String path : EXCLUDED_GET_PATHS) {
                 // Check if the request URI starts with an excluded path.
                 // This covers /api/v1/companies, /api/v1/companies/, /api/v1/companies/{id} etc.
-                if (requestURI.startsWith(path)) {
+                if (requestURI.equals(path)) {
                     return true;
                 }
             }

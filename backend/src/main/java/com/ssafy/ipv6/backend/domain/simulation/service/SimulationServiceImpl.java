@@ -9,6 +9,7 @@ import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto
 import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
 import com.ssafy.ipv6.backend.domain.simulation.entity.EvaluationScoreEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioRequirementEntity;
+import com.ssafy.ipv6.backend.domain.simulation.repository.EvaluationScoreRespository;
 import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
@@ -36,6 +37,7 @@ public class SimulationServiceImpl implements SimulationService {
     private final SimulationRepository simulationRepository;
     private final UserRepository userRepository;
     private final SimulationScoreRepository simulationScoreRepository;
+    private final EvaluationScoreRespository evaluationScoreRespository;
     private final AiService aiService;
     private final LearningStatisticsService learningStatisticsService;
     private final ObjectMapper objectMapper;
@@ -115,7 +117,7 @@ public class SimulationServiceImpl implements SimulationService {
         }
 
         // 시뮬레이션 기록 저장
-        simulationRepository.save(attempt);
+        SimulationAttemptEntity simulationAttemptEntity =  simulationRepository.save(attempt);
 
         System.out.println("totalComment: " + aiResponse.getTotalComment());
         System.out.println("accuracy: " + aiResponse.getEvaluation().getScoreAccuracy());
@@ -127,6 +129,8 @@ public class SimulationServiceImpl implements SimulationService {
         // 통계 정보 업데이트
         learningStatisticsService.applySimulationResult(userId,
                 SimulationScoresResponseDto.from(aiResponse.getEvaluation()));
+
+        evaluationScoreRespository.save(EvaluationScoreEntity.from(simulationAttemptEntity, aiResponse.getEvaluation()));
     }
 
     // 특정 회원의 시뮬레이션 기록 리스트를 반환
@@ -176,7 +180,7 @@ public class SimulationServiceImpl implements SimulationService {
             if (entity.getAiTotalContent() != null && !entity.getAiTotalContent().isBlank()) {
                 FeedbackResponseDto aiResponse = objectMapper.readValue(entity.getAiTotalContent(), FeedbackResponseDto.class);
                 feedbackReasons = aiResponse.getImprovementList();
-                
+
                 FeedbackResponseDto.EvaluationDetails details = aiResponse.getEvaluation();
                 if (details != null) {
                     evaluationScore = EvaluationScoreDto.builder()
