@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,6 +34,19 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
 
         List<CompanyOjtPolicyEntity> policyEntities = companyOjtPolicyRepository.findByCompanyId(companyId);
 
+        // 오늘 날짜를 기준으로 정책 활성화 여부 동적으로 결정
+        LocalDate today = LocalDate.now();
+        for (CompanyOjtPolicyEntity policy : policyEntities) {
+            LocalDate from = policy.getEffectiveFrom().toLocalDate();
+            LocalDate to = policy.getEffectiveTo().toLocalDate();
+
+            if (!today.isBefore(from) && !today.isAfter(to)) {
+                policy.activate();
+            } else {
+                policy.deactivate();
+            }
+        }
+
         return CompanyOjtPolicyListResponseDto.from(companyId, policyEntities);
     }
 
@@ -48,16 +62,8 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
             throw new CustomException(ErrorCode.DUPLICATE_OJT_POLICY_VERSION);
         }
 
-        // 기존 정책들 비활성화
-        List<CompanyOjtPolicyEntity> existingPolicies = companyOjtPolicyRepository.findByCompanyId(companyId);
-        for (CompanyOjtPolicyEntity policy : existingPolicies) {
-            policy.deactivate();
-        }
-        companyOjtPolicyRepository.saveAll(existingPolicies);
-
-        // 새 정책 저장 및 활성화
+        // 새 정책 저장 (활성 상태는 getCompanyOjtPolicies에서 동적으로 결정됨)
         CompanyOjtPolicyEntity newPolicy = CompanyOjtPolicyEntity.fromCompanyOjtPolicyEntity(request, companyId);
-        newPolicy.activate();
         companyOjtPolicyRepository.save(newPolicy);
     }
 }

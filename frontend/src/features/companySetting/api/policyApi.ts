@@ -26,7 +26,7 @@ export interface PolicyEntity {
     minScore: number;
     effectiveFrom: string;
     effectiveTo: string;
-    isActive: boolean;
+    active: boolean;
     companyId: string;
 }
 

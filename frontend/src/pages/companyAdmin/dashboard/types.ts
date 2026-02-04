@@ -10,4 +10,5 @@ export interface DashboardEmployeeData {
   clarity: number;
   learnedWords: number;
   completedSimulations: number;
+
 }

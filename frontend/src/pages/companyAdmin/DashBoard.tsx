@@ -51,19 +51,18 @@ export function DashBoard() {
           const avgMannerScore = totalEmployees > 0
             ? (employees.reduce((sum, e) => sum + e.mannerScore, 0) / totalEmployees).toFixed(1)
             : '0.0';
-          const completedCount = employees.filter((e) => e.completedSimulations > 0).length;
-          const completionRate = totalEmployees > 0
-            ? Math.round((completedCount / totalEmployees) * 100)
-            : 0;
+          const avgIntegratedCompletionRate = totalEmployees > 0
+            ? (employees.reduce((sum, e) => sum + e.integratedCompletionRate, 0) / totalEmployees).toFixed(1)
+            : '0.0';
           const totalAttempts = employees.reduce((sum, e) => sum + e.completedSimulations, 0);
           const participationRate = totalEmployees > 0
-            ? Math.round((completedCount / totalEmployees) * 100)
+            ? Math.round((employees.filter((e) => e.completedSimulations > 0).length / totalEmployees) * 100)
             : 0;
 
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
               <StatCard title="기업 통합 매너온도" value={String(avgMannerScore)} unit="℃" />
-              <StatCard title="통합 수료율" value={String(completionRate)} unit="%" />
+              <StatCard title="통합 수료율" value={String(avgIntegratedCompletionRate)} unit="%" />
               <StatCard title="총 시도 횟수" value={String(totalAttempts)} />
               <StatCard title="참여율" value={String(participationRate)} unit="%" />
             </div>
