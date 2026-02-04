@@ -10,7 +10,6 @@ import java.util.List;
 @NoArgsConstructor
 public class DeckUpdateRequestDto {
 
-    private List<Long> addWordIds = new ArrayList<>();
-    private List<Long> removeWordIds = new ArrayList<>();
+    private List<Long> wordIds;
 
 }

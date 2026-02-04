@@ -22,7 +22,7 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
             ELSE c.companyName
         END,
         d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0),
-        d.wordsCount, null, d.createdAt
+        d.wordsCount, null, null, d.createdAt, null, null
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
@@ -46,7 +46,7 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
                 ELSE 'ProTalkAll'
             END,
             null,
-        COALESCE(MAX(t.correctCount), 0), d.wordsCount, null, d.createdAt
+        COALESCE(MAX(t.correctCount), 0), d.wordsCount, null, null, d.createdAt, null, null
     )
     FROM DeckEntity d
         LEFT JOIN TestAttemptEntity t ON t.deck = d AND t.user.userId = :userId
@@ -68,7 +68,13 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
                 ELSE c.companyName
             END,
             d.deckReqStudyCount, COALESCE(MAX(t.correctCount), 0),
-            d.wordsCount, null, d.createdAt
+            d.wordsCount,
+            (SELECT CAST(COUNT(uwc) AS int) FROM UserWordCardEntity uwc WHERE uwc.userDeckSubscription = uds AND uwc.status = 'ACTIVE'),
+            null, d.createdAt, uds.templateVersion,
+            CASE
+                WHEN d.deckVersion > uds.templateVersion THEN true
+                ELSE false
+            END
     )
     FROM UserDeckSubscriptionEntity uds
         JOIN uds.deck d
@@ -77,9 +83,42 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     WHERE uds.user.userId = :userId
         AND uds.isActive = true
     GROUP BY uds.subscriptionId, d.deckId, d.deckTitle, d.deckType,
-        d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt
+        d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt,
+        uds.templateVersion, d.deckVersion
     """)
     List<DeckSearchResponseDto> findSubscribedDecks(
         @Param("userId") UUID userId
     );
+
+    //서비스 관리자 단어장 목록 조회
+    @Query("""
+    SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
+        null, d.deckId, d.deckTitle, d.deckType,
+        'ProTalkAll',
+        null, 0,
+        d.wordsCount,
+        null,
+        null, d.createdAt, null, null
+    )
+    FROM DeckEntity d
+    WHERE d.deckType = 'OFFICIAL'
+    """)
+    List<DeckSearchResponseDto> findOfficialDecksByServiceAdmin();
+
+    //기업 관리자 단어장 목록 조회
+    @Query("""
+    SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
+        null, d.deckId, d.deckTitle, d.deckType,
+        c.companyName,
+        d.deckReqStudyCount, 0,
+        d.wordsCount,
+        null,
+        null, d.createdAt, null, null
+    )
+    FROM DeckEntity d
+        JOIN CompanyEntity c ON d.ownerCompanyId = c.companyId
+    WHERE d.deckType = 'SHARED'
+      AND d.ownerCompanyId = :companyId
+    """)
+    List<DeckSearchResponseDto> findSharedDecksByCompany(UUID companyId);
 }
