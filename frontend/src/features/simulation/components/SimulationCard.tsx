@@ -8,13 +8,8 @@ interface SimulationCardProps {
 }
 
 export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => {
-    const isBlueVariant = simulation.isInProgress; // 진행 중이면 파란색 카드
-
     // 카테고리 스타일
     const categoryLabel = simulation.category === 'boss' ? '직장 상사' : '교수님';
-    const categoryBg = isBlueVariant
-        ? 'bg-white/20 text-white border border-white/30'
-        : 'bg-gray-200 text-gray-600';
 
     // 원형 프로그레스 계산
     const radius = 28;
@@ -25,35 +20,32 @@ export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => 
 
     return (
         <div
-            className={`relative rounded-[20px] p-7 shadow-sm transition-all cursor-pointer group hover:-translate-y-1 hover:shadow-lg
-        ${isBlueVariant ? 'bg-[#5B85EA] text-white' : 'bg-white hover:border-gray-200 border border-transparent'}`}
+            className="relative rounded-[20px] p-7 shadow-sm transition-all cursor-pointer group hover:-translate-y-1 hover:shadow-lg bg-white hover:bg-[#5B85EA] border border-transparent"
             onClick={() => onClick?.(simulation.id)}
         >
-            {/* 파란색 카드일 때 구분선 */}
-            {isBlueVariant && (
-                <div className="absolute left-8 right-32 top-1/2 h-px bg-white/30 transform -translate-y-1/2"></div>
-            )}
+            {/* 파란색 카드일 때 구분선 (Hover시 표시) */}
+            <div className="absolute left-8 right-32 top-1/2 h-px bg-white/30 transform -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
             <div className="flex items-center justify-between relative z-10">
                 <div className="flex-1 pr-4"> {/* 텍스트 영역에 오른쪽 패딩 추가하여 겹침 방지 */}
                     <div className="flex items-center gap-2 mb-3">
                         {/* 타입 아이콘 */}
-                        {simulation.type === 'mail' && <Mail className={`w-4 h-4 ${isBlueVariant ? 'text-white' : 'text-gray-500'}`} />}
-                        {simulation.type === 'chat' && <MessageCircle className={`w-4 h-4 ${isBlueVariant ? 'text-white' : 'text-gray-500'}`} />}
-                        {simulation.type === 'call' && <Phone className={`w-4 h-4 ${isBlueVariant ? 'text-white' : 'text-gray-500'}`} />}
+                        {simulation.type === 'mail' && <Mail className="w-4 h-4 text-gray-500 group-hover:text-white" />}
+                        {simulation.type === 'chat' && <MessageCircle className="w-4 h-4 text-gray-500 group-hover:text-white" />}
+                        {simulation.type === 'call' && <Phone className="w-4 h-4 text-gray-500 group-hover:text-white" />}
 
                         {/* 카테고리 뱃지 */}
-                        <span className={`px-3 py-1 rounded-lg text-xs font-bold tracking-wide ${categoryBg}`}>
+                        <span className="px-3 py-1 rounded-lg text-xs font-bold tracking-wide bg-gray-200 text-gray-600 border border-transparent group-hover:bg-white/20 group-hover:text-white group-hover:border-white/30">
                             {categoryLabel}
                         </span>
                         {/* 제목 */}
-                        <h3 className={`text-lg font-bold ${isBlueVariant ? 'text-white' : 'text-gray-900'}`}>
+                        <h3 className="text-lg font-bold text-gray-900 group-hover:text-white">
                             {simulation.title}
                         </h3>
                     </div>
 
                     {/* 설명 */}
-                    <p className={`text-sm leading-relaxed ${isBlueVariant ? 'text-blue-50' : 'text-gray-500'} font-medium`}>
+                    <p className="text-sm leading-relaxed font-medium text-gray-500 group-hover:text-blue-50">
                         {simulation.description}
                     </p>
                 </div>
@@ -68,7 +60,7 @@ export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => 
                                     cx="50%"
                                     cy="50%"
                                     r={radius}
-                                    stroke={isBlueVariant ? "rgba(255,255,255,0.3)" : "#E5E7EB"}
+                                    className="stroke-gray-200 group-hover:stroke-white/30"
                                     strokeWidth="6"
                                     fill="none"
                                 />
@@ -76,7 +68,7 @@ export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => 
                                     cx="50%"
                                     cy="50%"
                                     r={radius}
-                                    stroke={isBlueVariant ? "#FFFFFF" : "#5B85EA"}
+                                    className="stroke-[#5B85EA] group-hover:stroke-white"
                                     strokeWidth="6"
                                     fill="none"
                                     strokeDasharray={circumference}
@@ -84,21 +76,19 @@ export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => 
                                     strokeLinecap="round"
                                 />
                             </svg>
-                            <span className={`absolute inset-0 flex items-center justify-center text-xl font-bold ${isBlueVariant ? 'text-white' : 'text-gray-900'}`}>
+                            <span className="absolute inset-0 flex items-center justify-center text-xl font-bold text-gray-900 group-hover:text-white">
                                 {simulation.score}
                             </span>
                         </div>
-                    ) : simulation.isInProgress ? (
-                        // 플레이 버튼 (큰 삼각형)
-                        <div className="w-20 h-20 flex items-center justify-center">
-                            <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor" className="text-white drop-shadow-md">
-                                <path d="M8 5v14l11-7z" />
-                            </svg>
-                        </div>
                     ) : (
                         // 진행 전
+                        // 플레이 버튼 (큰 삼각형)
                         <div className="w-14 h-14 border-2 border-gray-100 rounded-full flex items-center justify-center bg-gray-50">
-                            <span className="text-gray-300 text-xs">—</span>
+                            <div className="w-20 h-20 flex items-center justify-center">
+                                <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor" className="text-[#5B85EA] group-hover: drop-shadow-md">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                            </div>
                         </div>
                     )}
                 </div>

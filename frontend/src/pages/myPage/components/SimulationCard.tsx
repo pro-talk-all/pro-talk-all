@@ -5,9 +5,10 @@ import { CircularScore } from './CircularScore';
 
 interface SimulationCardProps {
     record: SimulationResultResponseDto;
+    onClick: () => void;
 }
 
-export const SimulationCard: React.FC<SimulationCardProps> = ({ record }) => {
+export const SimulationCard: React.FC<SimulationCardProps> = ({ record, onClick }) => {
     // 날짜 포맷팅 (YYYY-MM-DDTHH:mm:ss -> YYYY년 MM월 DD일)
     // Handle both ISO string and array format [year, month, day, ...]
     let date: Date;
@@ -23,7 +24,10 @@ export const SimulationCard: React.FC<SimulationCardProps> = ({ record }) => {
         : '날짜 정보 없음';
 
     return (
-        <div className="bg-card-light rounded-xl p-5 shadow-custom border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group hover:border-blue-200 transition-all cursor-pointer hover:-translate-y-1 hover:shadow-lg">
+        <div
+            onClick={onClick}
+            className="bg-card-light rounded-xl p-5 shadow-custom border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group hover:border-blue-200 transition-all cursor-pointer hover:-translate-y-1 hover:shadow-lg"
+        >
             <div className="flex flex-col gap-1">
                 <span className="text-sm text-gray-500">{formattedDate}</span>
                 <div className="flex items-center gap-3 mt-1">

@@ -11,7 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
+import com.ssafy.ipv6.backend.domain.statistic.dto.request.StudyLogRequestDto;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -30,9 +31,19 @@ public class LearningStatisticsController {
     public ResponseEntity<ResponseDto<LearningStatisticsResponseDto>> getLearningStatistics(
             @LoginUser LoginUserDto loginUser,
             @PathVariable UUID userId) {
-        LearningStatisticsResponseDto response = learningStatisticsService.getLearningStatistics(loginUser, userId);
+        LearningStatisticsResponseDto response = learningStatisticsService.getLearningStatistics(
+            loginUser, userId);
 
         return ResponseDto.success(HttpStatus.OK, "사용자 학습 통계 조회에 성공했습니다.", response);
     }
+    @Operation(summary = "단어장 학습 로그 저장", description = "단어장 학습 후 로그를 저장합니다.")
+    @PostMapping("/study-log")
+    public ResponseEntity<ResponseDto<Void>> logDeckStudy(
+            @LoginUser LoginUserDto loginUser,
+            @RequestBody StudyLogRequestDto request) {
 
+        learningStatisticsService.logDeckStudy(loginUser.getUserId(), request.getDeckId(), request.getDuration());
+
+        return ResponseDto.success(HttpStatus.OK, "학습 로그 저장에 성공했습니다.", null);
+    }
 }

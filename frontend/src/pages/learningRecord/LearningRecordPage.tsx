@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { YearlyCalendar } from "@/shared/ui/yearly-calendar";
 import { DatePickerPopup } from "@/shared/ui/date-picker-popup";
 import { TooltipInfo } from "@/shared/ui/tooltip-info";
@@ -185,6 +186,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({ score, size = 52 })
 
 export const LearningRecordPage: React.FC = () => {
     const { userInfo } = useAuthStore();
+    const location = useLocation();
     const [analysisDate, setAnalysisDate] = useState<Date | undefined>(new Date());
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
     const datePickerRef = useRef<HTMLDivElement>(null);
@@ -215,6 +217,7 @@ export const LearningRecordPage: React.FC = () => {
             }
 
             try {
+                // 로딩 상태는 첫 로드시에만 보여주거나, 조용히 갱신하려면 제거 가능. 여기서는 명확한 갱신을 위해 유지.
                 setIsLoading(true);
                 const data = await learningStatisticsApi.getLearningStatistics(userInfo.userId);
                 setStatistics(data);
@@ -227,19 +230,44 @@ export const LearningRecordPage: React.FC = () => {
         };
 
         fetchStatistics();
-    }, [userInfo?.userId]);
+    }, [userInfo?.userId, location.key]);
 
     // 매너온도 툴팁 상태
     const [isMannerTooltipOpen, setIsMannerTooltipOpen] = useState(false);
     const mannerTooltipRef = useRef<HTMLDivElement>(null);
 
     // 통계 데이터 (API 데이터 또는 기본값)
-    const streakDays = 7; // TODO: 백엔드에서 제공하면 업데이트
-    const temperature = statistics
-        ? Math.round((statistics.scoreComprehension + statistics.scoreAccuracy + statistics.scoreEtiquette + statistics.scoreExpression + statistics.scoreClarity) / 5)
-        : 0;
-    const learnedWords = statistics?.totalVocabCount || 0;
-    const completedSimulations = statistics?.totalSimulCount || 0;
+    // 유틸리티함수: 날짜 비교 (년, 월, 일만 비교) - 문자열 파싱 방식
+    const isSameDate = (logDateStr: string, targetDate: Date) => {
+        // logDateStr is "YYYY-MM-DD"
+        const [y, m, d] = logDateStr.split('-').map(Number);
+        return y === targetDate.getFullYear() &&
+            (m - 1) === targetDate.getMonth() &&
+            d === targetDate.getDate();
+    };
+
+    // 통계 데이터 (API 데이터 또는 기본값)
+    const streakDays = statistics?.streakDays || 0;
+    const temperature = userInfo?.mannerTemp ?? 36.5;
+
+    // 선택된 날짜에 따라 표시할 데이터 계산 (기본값: 오늘)
+    let displayedLearnedWords = 0;
+    let displayedCompletedSimulations = 0;
+
+    if (analysisDate) {
+        // 날짜 선택 모드 (오늘 포함)
+        if (statistics?.studiedLogs) {
+            const targetLog = statistics.studiedLogs.find(log => isSameDate(log.date, analysisDate));
+            if (targetLog) {
+                displayedLearnedWords = targetLog.correctVocabCount;
+                displayedCompletedSimulations = targetLog.simulationCount;
+            }
+        }
+    } else {
+        // 전체 보기 모드 ('전체' 버튼 클릭 시)
+        displayedLearnedWords = statistics?.totalVocabCount || 0;
+        displayedCompletedSimulations = statistics?.totalSimulCount || 0;
+    }
 
     // 스킬 데이터 (API 데이터 기반)
     const skills: SkillData[] = statistics ? [
@@ -254,14 +282,8 @@ export const LearningRecordPage: React.FC = () => {
     const chartData = skills.map(s => s.score);
     const chartLabels = skills.map(s => s.name);
 
-    // 학습한 날짜들 (더미 데이터 - TODO: 백엔드에서 제공하면 업데이트)
-    const studiedDates = [
-        new Date(2026, 0, 16),
-        new Date(2026, 0, 17),
-        new Date(2026, 0, 18),
-        new Date(2026, 0, 19),
-        new Date(2026, 0, 20),
-    ];
+    // 학습 로그 데이터 (API 데이터)
+    const studiedLogs = statistics?.studiedLogs || [];
 
     if (isLoading) {
         return (
@@ -333,7 +355,7 @@ export const LearningRecordPage: React.FC = () => {
                 <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-center overflow-hidden min-h-[200px]">
                     <YearlyCalendar
                         year={new Date().getFullYear()}
-                        studiedDates={studiedDates}
+                        studiedLogs={studiedLogs}
                         className="w-full"
                     />
                 </div>
@@ -362,7 +384,10 @@ export const LearningRecordPage: React.FC = () => {
                                 />
                             )}
                         </div>
-                        <button className="bg-white border border-gray-200 px-3 py-1.5 rounded-lg text-xs text-gray-700 hover:bg-gray-50 transition font-medium shadow-sm">
+                        <button
+                            onClick={() => setAnalysisDate(undefined)}
+                            className={`bg-white border border-gray-200 px-3 py-1.5 rounded-lg text-xs text-gray-700 hover:bg-gray-50 transition font-medium shadow-sm ${!analysisDate ? 'bg-gray-100 font-bold' : ''}`}
+                        >
                             전체
                         </button>
                     </div>
@@ -376,12 +401,12 @@ export const LearningRecordPage: React.FC = () => {
                         {/* 통계 카드 2개 */}
                         <div className="grid grid-cols-2 gap-4 shrink-0">
                             <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
-                                <p className="text-xs text-gray-500 mb-1">학습한 단어</p>
-                                <div className="text-2xl font-bold text-gray-900">{learnedWords}개</div>
+                                <p className="text-xs text-gray-500 mb-1">맞춘 단어</p>
+                                <div className="text-2xl font-bold text-gray-900">{displayedLearnedWords ?? 0}개</div>
                             </div>
                             <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
                                 <p className="text-xs text-gray-500 mb-1">완료한 시뮬레이션</p>
-                                <div className="text-2xl font-bold text-gray-900">{completedSimulations}개</div>
+                                <div className="text-2xl font-bold text-gray-900">{displayedCompletedSimulations ?? 0}개</div>
                             </div>
                         </div>
 

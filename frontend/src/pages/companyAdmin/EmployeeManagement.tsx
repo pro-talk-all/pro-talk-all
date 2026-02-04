@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Search, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { companyApi } from '@/features/company/api/companyApi';
 import type { EmployeeSummaryDto } from '@/features/company/types/company.types';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
 import { toast } from 'sonner';
+import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 
 // ============================================
 // 타입 정의
@@ -108,7 +109,7 @@ function EmployeeRow({ employee, onDelete, isDeleting }: EmployeeRowProps) {
           onClick={() => onDelete(employee.id)}
           disabled={isDeleting}
         >
-          {isDeleting ? <Loader2 className="w-3 h-3 animate-spin" /> : '삭제'}
+          {isDeleting ? <LoadingSpinner size="xs" /> : '삭제'}
         </button>
       </div>
     </div>
@@ -204,7 +205,9 @@ export function EmployeeManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <div className="flex items-center justify-center h-full">
+          <LoadingSpinner size="lg" />
+        </div>
       </div>
     );
   }

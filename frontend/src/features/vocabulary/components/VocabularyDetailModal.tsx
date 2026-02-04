@@ -5,6 +5,7 @@ import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyE
 import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
 import { wordApi } from "@/features/vocabulary/api/wordApi";
+import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 
 // 모달 임시 //
 
@@ -155,7 +156,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
           <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
             {isLoading ? (
               <div className="flex justify-center items-center h-full">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <LoadingSpinner size="md" />
               </div>
             ) : (
               <div className="space-y-3">
