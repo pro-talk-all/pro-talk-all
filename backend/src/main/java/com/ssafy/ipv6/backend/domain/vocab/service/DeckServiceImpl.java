@@ -96,6 +96,20 @@ public class DeckServiceImpl implements DeckService {
         //단어 총 개수 저장
         int wordsCount = words.size();
 
+        //SHARED 단어장 필수 학습 개수 검증
+        if(deckType == DeckType.SHARED) {
+            Integer reqStudyCount = request.getDeckReqStudyCount();
+
+            if(reqStudyCount == null) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+
+            //단어 개수 초과 금지
+            if(reqStudyCount > wordsCount) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+        }
+
         //단어장 생성 및 저장
         DeckEntity deck = DeckEntity.builder()
             .deckTitle(request.getDeckTitle())
@@ -318,6 +332,8 @@ public class DeckServiceImpl implements DeckService {
         List<WordSearchResponseDto> notInDeck = userWordCardRepository.findWordsNotInDeck(subscriptionId);
 
         return DeckEditResponseDto.builder()
+            .deckTitle(deck.getDeckTitle())
+            .deckType(deck.getDeckType())
             .inDeck(inDeck)
             .notInDeck(notInDeck)
             .build();
@@ -344,6 +360,29 @@ public class DeckServiceImpl implements DeckService {
         //기업 단어장 수정 금지
         if(deck.getDeckType() == DeckType.SHARED) {
             throw new CustomException(ErrorCode.DECK_EDIT_FORBIDDEN);
+        }
+
+        //소유자 검증
+        if(!userId.equals(deck.getOwnerUserId())) {
+            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+        }
+
+        //PRIVATE 단어장 제목 수정
+        if(deck.getDeckType() == DeckType.PRIVATE) {
+
+            String newTitle = request.getDeckTitle();
+
+            if(newTitle != null) {
+                //공백 또는 빈 문자열 방지
+                if(newTitle.trim().isEmpty()) {
+                    throw new CustomException(ErrorCode.INVALID_INPUT);
+                }
+
+                //실제 변경일 때만 수정
+                if(!deck.getDeckTitle().equals(newTitle)) {
+                    deck.updateTitle(newTitle);
+                }
+            }
         }
 
         //요청 단어 검증
@@ -476,6 +515,12 @@ public class DeckServiceImpl implements DeckService {
         DeckEntity deck = deckRepository.findById(deckId)
             .orElseThrow(() -> new CustomException(ErrorCode.DECK_NOT_FOUND));
 
+        //제목 공백 또는 빈 문자열 방지
+        String title = request.getDeckTitle();
+        if(title == null || title.trim().isEmpty()) {
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+
         //OFFICIAL의 경우 필수단어개수가 있다면 에러
         if (deck.getDeckType() == DeckType.OFFICIAL &&
             request.getDeckReqStudyCount() != null) {
@@ -515,6 +560,20 @@ public class DeckServiceImpl implements DeckService {
             .collect(Collectors.toSet());
 
         Set<Long> requestedWordIds = new HashSet<>(requestWordIds);
+
+        //SHARED 단어장 필수 학습 개수 검증
+        if (deck.getDeckType() == DeckType.SHARED) {
+            Integer reqStudyCount = request.getDeckReqStudyCount();
+
+            if (reqStudyCount == null) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+
+            // 필수 학습 개수는 단어 개수보다 클 수 없음
+            if (reqStudyCount > requestedWordIds.size()) {
+                throw new CustomException(ErrorCode.INVALID_INPUT);
+            }
+        }
 
         //diff 계산
         Set<Long> removeWordIds = existingWordIds.stream()
