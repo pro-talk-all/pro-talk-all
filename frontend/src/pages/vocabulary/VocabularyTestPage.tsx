@@ -65,24 +65,23 @@ export function VocabularyTestPage() {
       if (userAnswers[idx] === q.correctAnswer) correctCount++;
     });
 
-    const result: VocabTestRequestDto = {
-      correctCount,
-      totalCount: questions.length,
+    const submitData: VocabTestRequestDto = {
+      correctCount: questions.filter((q, idx) => userAnswers[idx] === q.correctAnswer).length,
       userAnswers: questions.map((q, idx) => ({
         testQuestionId: q.testQuestionId,
-        userAnswer: userAnswers[idx] ?? 0   // 선택 안 했을 경우 대비
+        userAnswer: userAnswers[idx] ?? 0
       }))
     };
 
     try {
+      setIsLoading(true);
       // 2. 백엔드 제출
-      await vocabTestApi.submitTestResult(deckId, result);
+      const serverResult = await vocabTestApi.submitTestResult(deckId, submitData);
 
       // 3. 결과 페이지로 이동
       navigate("/app/vocabulary/test-result", {
         state: {
-          questions,
-          userAnswers,
+          serverResult,
           vocabTitle,
           deckId // 다시 하기 기능을 위해 전달
         }
@@ -90,6 +89,8 @@ export function VocabularyTestPage() {
     } catch (err) {
       console.error("결과 제출 실패:", err);
       alert("결과 저장 중 오류가 발생했습니다.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -126,7 +127,7 @@ export function VocabularyTestPage() {
       </div>
 
       {/* 문제 영역 */}
-      <div className="flex-1 flex items-start justify-center">
+      <div className="flex-1 flex items-center justify-center">
         <div className="w-full max-w-7xl flex items-center gap-8">
 
           {/* 이전 버튼 */}
@@ -136,32 +137,50 @@ export function VocabularyTestPage() {
           />
 
           {/* 문제 + 보기 */}
-          <div className="flex-1 flex flex-col gap-6">
+          <div className="flex-1 flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
             {/* 문제 카드 */}
-            <div className="bg-white p-10 rounded-3xl border border-gray-100 text-center">
-              <span className="text-blue-600 font-bold text-sm uppercase tracking-widest mb-3 block">
-                Q{currentIndex + 1}
-              </span>
-              <h2 className="text-lg text-gray-500 mb-3">
+            <div className="bg-white px-10 py-12 rounded-2xl shadow-sm border border-gray-100 text-center relative overflow-hidden">
+              <span className="inline-block px-4 py-1.5 bg-blue-50 text-blue-600 font-black text-xs uppercase tracking-widest rounded-full mb-6">
+                    Question {currentIndex + 1}
+                </span>
+              <h2 className="text-xl text-gray-400 font-medium mb-4 leading-relaxed">
                 {currentQuestion.testQuestion}
               </h2>
-              <p className="text-5xl font-black text-gray-900 whitespace-pre-line">
+              <p className="text-4xl sm:text-2xl font-black text-gray-900 leading-tight">
                 {currentQuestion.testQuestionContent}
               </p>
             </div>
 
-            {/* 보기 영역 */}
-            <div className="grid grid-cols-2 gap-4">
-              {currentQuestion.choices.map((choice) => (
-                <button
-                  key={choice.testChoiceNum}
-                  onClick={() => handleSelectOption(choice.testChoiceNum)}
-                  className={`... ${userAnswers[currentIndex] === choice.testChoiceNum ? "border-blue-600 bg-blue-50" : "bg-white"}`}
-                >
-                  {choice.testChoiceContent}
-                </button>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {currentQuestion.choices.map((choice) => {
+                const isSelected = userAnswers[currentIndex] === choice.testChoiceNum;
+                return (
+                  <button
+                    key={choice.testChoiceNum}
+                    onClick={() => handleSelectOption(choice.testChoiceNum)}
+                    className={`
+                      group relative flex items-center p-5 rounded-2xl border-2 transition-all duration-200 text-left
+                      ${isSelected
+                      ? "border-blue-600 bg-blue-50"
+                      : "border-white bg-white hover:border-blue-200"
+                    }
+                    `}
+                  >
+                    {/* 번호 인디케이터 */}
+                    <span className={`
+                      flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm mr-4 transition-colors
+                      ${isSelected ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500"}
+                    `}>
+                      {choice.testChoiceNum}
+                    </span>
+
+                    <span className={`text-lg font-bold leading-snug transition-colors ${isSelected ? "text-blue-700" : "text-gray-700"}`}>
+                      {choice.testChoiceContent}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

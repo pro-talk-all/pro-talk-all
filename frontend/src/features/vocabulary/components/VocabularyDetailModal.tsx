@@ -19,19 +19,21 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
   const [words, setWords] = useState<WordSearchResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
+  // 단어 목록 불러오는 함수
+  const fetchWords = async () => {
+    if (!vocab.subId) return;
+    try {
+      setIsLoading(true);
+      const data = await wordApi.getStudyWords(vocab.subId);
+      setWords(data?.words || []);
+    } catch (err) {
+      console.error("Failed to fetch deck detail:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchWords = async () => {
-      if (!vocab.subId) return;
-      try {
-        setIsLoading(true);
-        const data = await wordApi.getStudyWords(vocab.subId);
-        setWords(data?.words || []);
-      } catch (err) {
-        console.error("Failed to fetch deck detail:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchWords();
   }, [vocab.subId]);
 
@@ -72,7 +74,13 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
   //학습페이지 경로로 이동
   const handleGoToLearning = () => {
-    navigate(`/app/vocabulary/learning`, { state: { vocabId: vocab.subId } });
+    navigate(`/app/vocabulary/learning`, {
+      state: {
+        vocabId: vocab.subId,      // 학습 API용 (subscriptionId)
+        deckId: vocab.id,          // 테스트 API용 (deckId)
+        vocabTitle: vocab.title     // 화면 표시용 타이틀
+      }
+    });
     onClose();
   }
 
@@ -191,15 +199,14 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
       {/* 수정 모달 조건부 렌더링 */}
       {isEditOpen && (
-        <VocabularyEditModal
-          initialWords={words.map(w => ({
-            id: w.wordId,
-            word: w.wordTerm,
-            meaning: w.wordDescription
-          }))}
-          onClose={handleCloseEdit}
-          onSave={handleSaveEdit}
-        />
+          <VocabularyEditModal
+            mode="edit"
+            subscriptionId={vocab.subId}
+            onClose={handleCloseEdit}
+            onSuccess={() => {
+              fetchWords();
+            }}
+          />
       )}
 
     </>

@@ -30,6 +30,11 @@ export interface VocabTestRequestDto {
   }>;
 }
 
+export interface WrongVocabDto {
+  word: string;
+  meaning: string;
+}
+
 // API
 
 export const vocabTestApi = {
@@ -42,11 +47,11 @@ export const vocabTestApi = {
   },
 
   // 단어 테스트 제출
-  submitTestResult: async (deckId: string, result: VocabTestRequestDto) => {
-    const response = await axiosInstance.post<ResponseDto<string>>(
+  submitTestResult: async (deckId: string, result: VocabTestRequestDto): Promise<VocabTestSubmitResponseDto> => {
+    const response = await axiosInstance.post<ResponseDto<VocabTestSubmitResponseDto>>(
       `/vocab/decks/${deckId}/test`,
       result
     );
-    return response.data;
+    return response.data.data; // 백엔드에서 준 채점 결과 반환
   }
 };

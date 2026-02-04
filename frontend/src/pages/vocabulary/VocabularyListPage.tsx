@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useNavigate } from "react-router-dom";
-import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
 import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
 import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 import { BackButton } from "@/shared/ui/back-button";
 import { CreateButton } from "@/shared/ui/create-button";
 import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyEditModal";
+import { VocabularyListDetailModal } from "@features/vocabulary/components/VocabularyListDetailModal"
 
 // Map backend DTO to frontend Vocabulary type
 const mapDeckToVocabulary = (deck: DeckSearchResponseDto, isSubscribed: boolean = false): Vocabulary => {
@@ -211,9 +211,25 @@ export function VocabularyListPage() {
 
       {/* 모달 조건부 렌더링 */}
       {selectedVocab && (
-        <VocabularyDetailModal
+        <VocabularyListDetailModal
           vocab={selectedVocab}
           onClose={handleCloseModal}
+          isSubscribed={subscribedDeckIds.has(selectedVocab.id)}
+          onSubscribe={() => handleSubscribe(selectedVocab.id)}
+          onUnsubscribe={() => handleUnsubscribe(selectedVocab.id)}
+        />
+      )}
+
+      {isEditModalOpen && (
+        <VocabularyEditModal
+          mode="create"
+          onSave={(words) => {
+            console.log("생성 단어:", words);
+          }}
+          onClose={() => setIsEditModalOpen(false)}
+          onSuccess={() => {
+            navigate('/app/vocabulary');
+          }}
         />
       )}
 

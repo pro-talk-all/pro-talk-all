@@ -21,11 +21,27 @@ export function VocabularyLearningPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const vocabId = location.state?.vocabId;
+  const { vocabId, deckId, vocabTitle } = location.state || {};
 
   const [words, setWords] = useState<WordItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+
+  //테스트페이지 경로로 이동
+  const handleGoToTest = () => {
+    if (!deckId) {
+      alert("단어장 정보를 찾을 수 없습니다.");
+      return;
+    }
+
+    navigate(`/app/vocabulary/test`, {
+      state: {
+        deckId: deckId,
+        vocabTitle: vocabTitle
+      }
+    });
+
+  }
 
   useEffect(() => {
     const fetchLearningWords = async () => {
@@ -94,9 +110,9 @@ export function VocabularyLearningPage() {
           {/* 단어 카드 */}
           <div className="flex-1 flex justify-center">
             <VocabularyLearningCard
-              wordData={words[currentIndex]}
+              wordData={words[currentIndex >= words.length ? words.length - 1 : currentIndex]}
               isFinished={isFinished}
-              onGoToTest={() => navigate(`/app/vocabulary/test`, { state: { vocabId: location.state?.vocabId } })}
+              onGoToTest={handleGoToTest}
             />
           </div>
 
