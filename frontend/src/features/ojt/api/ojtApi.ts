@@ -1,0 +1,103 @@
+import axiosInstance from '@/shared/api/axiosInstance';
+import type { ResponseDto } from '@/shared/types/response.types';
+
+// ============================================
+// OJT Progress 타입 정의
+// ============================================
+
+/** OJT 진행 상황 DTO */
+export interface OjtProgressDto {
+    progressId: string;
+    passDeckCount: number;
+    simulCount: number;
+    totalScore: number;
+    completedAt: string | null;
+    isActive: boolean;
+    userId: string;
+    policyId: string;
+}
+
+/** 기업 OJT 진행 상황 리스트 응답 DTO */
+export interface CompanyOjtProgressListResponseDto {
+    progressList: OjtProgressDto[];
+}
+
+/** 유저 OJT 진행 상황 리스트 응답 DTO */
+export interface UserOjtProgressListResponseDto {
+    progressList: OjtProgressDto[];
+}
+
+// ============================================
+// OJT Certification 타입 정의
+// ============================================
+
+/** OJT 인증서 DTO */
+export interface OjtCertificationDto {
+    certificationId: string;
+    userId: string;
+    policyId: string;
+    issuedAt: string;
+}
+
+/** 유저 OJT 인증서 응답 DTO */
+export interface UserOjtCertificationResponseDto {
+    certifications: OjtCertificationDto[];
+}
+
+// ============================================
+// OJT API
+// ============================================
+
+export const ojtApi = {
+    /**
+     * 기업 임직원 OJT 진행상황 리스트 조회
+     * GET /ojt/progress
+     */
+    getCompanyOjtProgressList: async (): Promise<CompanyOjtProgressListResponseDto> => {
+        const response = await axiosInstance.get<ResponseDto<CompanyOjtProgressListResponseDto>>(
+            '/ojt/progress'
+        );
+        return response.data.data ?? { progressList: [] };
+    },
+
+    /**
+     * 특정 임직원 OJT 진행상황 조회
+     * GET /ojt/progress/{userId}
+     */
+    getUserOjtProgress: async (userId: string): Promise<UserOjtProgressListResponseDto> => {
+        const response = await axiosInstance.get<ResponseDto<UserOjtProgressListResponseDto>>(
+            `/ojt/progress/${userId}`
+        );
+        return response.data.data ?? { progressList: [] };
+    },
+
+    /**
+     * 유저 OJT 인증서 조회
+     * GET /ojt/certification/{userId}
+     */
+    getUserCertifications: async (userId: string): Promise<UserOjtCertificationResponseDto> => {
+        const response = await axiosInstance.get<ResponseDto<UserOjtCertificationResponseDto>>(
+            `/ojt/certification/${userId}`
+        );
+        return response.data.data ?? { certifications: [] };
+    },
+
+    /**
+     * OJT 인증서 발급 (수료 처리)
+     * POST /ojt/certification/{userId}
+     */
+    issueCertification: async (params: {
+        userId: string;
+        companyId: string;
+        policyId: string;
+        finalScore: number;
+    }): Promise<void> => {
+        await axiosInstance.post(`/ojt/certification/${params.userId}`, {
+            userId: params.userId,
+            companyId: params.companyId,
+            policyId: params.policyId,
+            finalScore: params.finalScore,
+            issuedAt: new Date().toISOString(),
+        });
+    },
+};

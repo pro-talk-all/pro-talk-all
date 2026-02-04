@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Calendar, ChevronDown } from 'lucide-react';
 import { DatePickerPopup } from '@/shared/ui/date-picker-popup';
+import { PentagonChart } from '@/shared/ui/pentagon-chart';
 
 // ============================================
 // 타입 정의
@@ -229,11 +230,18 @@ export function EmployeeDetailModal({ employee, isOpen, onClose }: EmployeeDetai
                                     <StatCardSmall title="완료한 시뮬레이션" value={`${employee.completedSimulations}개`} />
                                 </div>
 
-                                {/* 차트 영역 (플레이스홀더) */}
-                                <div className="bg-white rounded-xl shadow-sm flex items-center justify-center flex-grow min-h-[300px]">
-                                    <div className="text-center">
-                                        <span className="text-2xl text-gray-800 font-normal">chart.js 그래프</span>
-                                    </div>
+                                {/* 차트 영역 */}
+                                <div className="bg-white rounded-xl shadow-sm flex items-center justify-center flex-grow min-h-[300px] p-4">
+                                    <PentagonChart
+                                        data={[
+                                            employee.comprehension,
+                                            employee.accuracy,
+                                            employee.mannerScore,
+                                            employee.expression,
+                                            employee.clarity
+                                        ]}
+                                        labels={['이해력', '정확도', '공적 매너', '표현력', '명확도']}
+                                    />
                                 </div>
                             </div>
 
