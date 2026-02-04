@@ -6,6 +6,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.http.HttpMethod; // NEW IMPORT
+
+import java.util.Arrays; // NEW IMPORT
+import java.util.List; // NEW IMPORT
 
 @Component
 @RequiredArgsConstructor
@@ -16,6 +20,12 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private final JwtProvider jwtProvider;
 
+    // Define paths to exclude from authentication for GET requests
+    // Using "/api/v1/companies" as a base to match all sub-paths starting with it.
+    private static final List<String> EXCLUDED_GET_PATHS = Arrays.asList(
+        "/api/v1/companies" // Matches /api/v1/companies, /api/v1/companies/, /api/v1/companies/{id} etc.
+    );
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         // OPTIONS 요청은 통과
@@ -23,6 +33,20 @@ public class AuthInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
+
+        // --- NEW LOGIC FOR GET EXCLUSION ---
+        // 특정 GET 요청은 인증 없이 통과
+        if (HttpMethod.GET.matches(request.getMethod())) {
+            String requestURI = request.getRequestURI();
+            for (String path : EXCLUDED_GET_PATHS) {
+                // Check if the request URI starts with an excluded path.
+                // This covers /api/v1/companies, /api/v1/companies/, /api/v1/companies/{id} etc.
+                if (requestURI.startsWith(path)) {
+                    return true;
+                }
+            }
+        }
+        // --- END NEW LOGIC ---
 
         String token = resolveToken(request);
 
