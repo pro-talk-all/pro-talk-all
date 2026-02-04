@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { VocabularyLearningCard } from "@features/vocabulary/components/VocabularyLearningCard.tsx";
 import { BackButton } from "@/shared/ui/back-button";
 import { PrevButton } from "@/shared/ui/prev-button";
 import { NextButton } from "@/shared/ui/next-button";
 import { ProgressBar } from "@/shared/ui/progress-bar";
+import { wordApi } from "@/features/vocabulary/api/wordApi";
+import type { WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
+import type { StudyWordResponseDto } from "@/features/vocabulary/api/wordApi";
+import { learningStatisticsApi } from "@/features/learningRecord/api/learningStatisticsApi";
 
 export interface WordItem {
   id: number;
@@ -13,23 +17,68 @@ export interface WordItem {
   example?: string;
 }
 
-const DUMMY_LEARNING_WORDS: WordItem[] = Array.from({ length: 10 }, (_, i) => ({
-  id: i,
-  word: `단어 테스트 ${i + 1}`,
-  meaning: `단어 뜻에 대한 설명입니다 입니다 입니다. ${i + 1}`,
-  example: `해당 단어에 대한 예시문 입니다 해당 단어에 대한 예시문 입니다`,
-}));
-
 export function VocabularyLearningPage() {
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  const words: WordItem[] = location.state?.words || DUMMY_LEARNING_WORDS;
+  const { vocabId, deckId, vocabTitle } = location.state || {};
+
+  const [words, setWords] = useState<WordItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 학습 시간 측정 및 로그 기록
+  const startTimeRef = useRef<number>(Date.now());
+  const hasLoggedRef = useRef<boolean>(false);
+
+
+  useEffect(() => {
+    const fetchLearningWords = async () => {
+      if (!vocabId) {
+        alert("잘못된 접근입니다.");
+        navigate(-1);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        const data = await wordApi.getStudyWords(vocabId);
+
+        const mappedWords = data.words.map((w: StudyWordResponseDto) => ({
+          id: w.wordId,
+          word: w.wordTerm,
+          meaning: w.wordDescription,
+          example: w.wordExampleSentence, // 예시 문장 연결
+        }));
+
+        setWords(mappedWords);
+      } catch (err) {
+        console.error("학습 단어 로드 실패:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchLearningWords();
+  }, [vocabId, navigate]);
 
   //학습 완료 여부 확인
   const isFinished = currentIndex >= words.length;
+
+  // 학습 완료 시 로그 기록
+  useEffect(() => {
+    if (isFinished && !hasLoggedRef.current && vocabId && words.length > 0) {
+      const endTime = Date.now();
+      const duration = Math.round((endTime - startTimeRef.current) / 1000); // 초 단위
+
+      learningStatisticsApi.logDeckStudy(vocabId, duration)
+        .then(() => console.log(`Studied deck ${vocabId} for ${duration} seconds`))
+        .catch(err => console.error("Failed to log study:", err));
+
+      hasLoggedRef.current = true;
+    }
+  }, [isFinished, vocabId, words.length]);
+
 
   const progress = isFinished ? 100 : ((currentIndex + 1) / words.length) * 100;
 
@@ -44,11 +93,17 @@ export function VocabularyLearningPage() {
     }
   };
 
+  const handleGoToTest = () => {
+    navigate(`/app/vocabulary/test`, {
+      state: { deckId, vocabTitle }
+    });
+  };
+
   return (
     <div className="h-full flex flex-col relative">
       {/* 페이지 타이틀 */}
       <div className="flex items-start gap-3 mb-8">
-        <BackButton />
+        <BackButton onClick={() => navigate(-1)} />
         <h1 className="text-2xl font-black text-gray-900">단어 학습</h1>
       </div>
 
@@ -66,9 +121,9 @@ export function VocabularyLearningPage() {
           {/* 단어 카드 */}
           <div className="flex-1 flex justify-center">
             <VocabularyLearningCard
-              wordData={words[currentIndex]}
+              wordData={words[currentIndex >= words.length ? words.length - 1 : currentIndex]}
               isFinished={isFinished}
-              onGoToTest={() => navigate(`/app/vocabulary/test`, { state: { vocabId: location.state?.vocabId } })}
+              onGoToTest={handleGoToTest}
             />
           </div>
 

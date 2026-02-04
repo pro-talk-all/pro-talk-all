@@ -64,6 +64,21 @@ export interface SimulationResponseDto {
     score: number;
 }
 
+export interface SimulationResultDetailResponseDto {
+    simulAttemptId: string;
+    userSubject: string;
+    score: number;
+    recipientRole: string;
+    senderEmail: string;
+    description: string;
+    inputContent: string;
+    userCc?: string;
+    userBcc?: string;
+    attachmentTitle?: string;
+    requirements: string[];
+    feedbackReasons: string[];
+}
+
 export interface ScenarioRequestParams {
     category?: string;
     channel?: string;
@@ -103,7 +118,7 @@ export const simulationApi = {
 
     // Get detailed result of a specific simulation attempt
     getSimulationDetail: async (simulAttemptId: string) => {
-        const response = await axiosInstance.get<ResponseDto<unknown>>(`/simulations/attempts/${simulAttemptId}/result`);
+        const response = await axiosInstance.get<ResponseDto<SimulationResultDetailResponseDto>>(`/simulations/attempts/${simulAttemptId}/result`);
         return response.data.data;
     }
 };

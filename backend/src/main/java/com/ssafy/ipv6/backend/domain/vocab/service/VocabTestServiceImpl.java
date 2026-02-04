@@ -11,6 +11,7 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestSubmitResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.*;
 import com.ssafy.ipv6.backend.domain.vocab.repository.*;
+import com.ssafy.ipv6.backend.domain.statistic.service.LearningStatisticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ public class VocabTestServiceImpl implements VocabTestService {
     private final VocabTestAttemptRepository vocabTestAttemptRepository;
     private final UserRepository userRepository;
     private final VocabTestUserAnswerRepository vocabTestUserAnswerRepository;
+    private final LearningStatisticsService learningStatisticsService;
 
     /*
      테스트 조회
@@ -43,6 +45,10 @@ public class VocabTestServiceImpl implements VocabTestService {
 
         // 해당 단어장의 단어 리스트 조회
         List<DeckWordMapEntity> deckWordMaps = deckWordMapRepository.findAllByDeck_DeckId(deckId);
+        System.out.println("======================");
+        System.out.println(deckWordMaps.size());
+        System.out.println(deckWordMaps.get(0).getWord());
+        System.out.println("======================");
 
         // 조회를 위해 단어 ID만 담은 리스트 생성
         List<Long> wordIdList = deckWordMaps.stream()
@@ -52,6 +58,10 @@ public class VocabTestServiceImpl implements VocabTestService {
         // 해당 단어 ID로 단어 테스트 문제를 조회 (test 정보, 문항, 선택지 등)
         List<TestQuestionEntity> testData = vocabTestRepository.findByWord_WordIdIn(wordIdList);
 
+        System.out.println("======================");
+        System.out.println(testData.size());
+        System.out.println(testData.get(0).getTestQuestion());
+        System.out.println("======================");
         // count 가 있으면 랜덤 추출, 없으면 전체 반환
         List<TestQuestionEntity> finalData = processRandomSelection(testData, count);
 
@@ -152,6 +162,8 @@ public class VocabTestServiceImpl implements VocabTestService {
             .toList();
 
         // 최종 Response DTO 생성
+        learningStatisticsService.updateDailyCorrectCount(user.getUserId(), after.getCorrectCount());
+
         return VocabTestSubmitResponseDto.builder()
             .correctCount(after.getCorrectCount())
             .totalCount(after.getDeck().getWordsCount())

@@ -8,7 +8,7 @@ interface  VocabularyCardPops {
 }
 
 export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
-  const { id, title, creator, status, progress, isCompany, completionCriteria } = data;
+  const { subId, id, title, creator, status, progress, isCompany, completionCriteria } = data;
 
   const percentage = Math.round((progress.current / progress.total) * 100);
   const isPerfect = progress.current === progress.total;

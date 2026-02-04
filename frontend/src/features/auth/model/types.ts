@@ -17,6 +17,7 @@ export interface UserInfo {
     company?: CompanyInfo | null;
     rank?: RankInfo | null;
     role: 'SERVICEADMIN' | 'COMPANYADMIN' | 'USER';
+    createdAt?: string;
 }
 
 export interface LoginResponse {

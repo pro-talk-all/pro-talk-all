@@ -203,6 +203,7 @@ function DatePickerPopup({
                         return weekdays[date.getDay() === 0 ? 6 : date.getDay() - 1]
                     }
                 }}
+                disabled={{ after: new Date() }} // 오늘 이후 날짜 비활성화
             />
         </div>
     )
@@ -257,6 +258,8 @@ function DatePickerDayButton({
                 modifiers.selected && "!bg-gray-200 !text-gray-900 font-medium",
                 // 오늘 날짜 (선택 안 됐을 때) - 파란색 텍스트
                 modifiers.today && !modifiers.selected && "font-bold text-primary",
+                // 비활성화된 날짜 - 클릭 불가 스타일
+                modifiers.disabled && "text-gray-200 cursor-not-allowed hover:bg-transparent",
                 className
             )}
             {...props}

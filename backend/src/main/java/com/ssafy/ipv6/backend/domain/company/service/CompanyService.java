@@ -15,7 +15,9 @@ public interface CompanyService {
     void registCompany(CompanyRegistRequestDto request);
 
     CompanyListResponseDto getCompanies();
+
     CompanyDetailResponseDto getCompanyDetail(UUID companyId);
+
     EmployeeListResponseDto getEmployees(LoginUserDto loginUser);
 
     EmployeeDetailResponseDto getEmployeeDetail(LoginUserDto loginUser, UUID userId);
@@ -23,4 +25,8 @@ public interface CompanyService {
     void addEmployee(LoginUserDto loginUser, UUID companyId, AddEmployeeRequestDto request);
 
     void removeEmployee(LoginUserDto loginUser, UUID companyId, UUID userId);
+
+    void updateCultureFit(LoginUserDto loginUser, String cultureFit);
+
+    String getCultureFit(LoginUserDto loginUser);
 }

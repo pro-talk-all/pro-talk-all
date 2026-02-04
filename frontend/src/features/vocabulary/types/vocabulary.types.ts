@@ -1,16 +1,19 @@
-export type VocabularyStatus = 'learning' | 'completed' | 'not-started';
+import type { DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
 export interface Vocabulary {
-  id: string;
-  title: string;
-  creator: string;
-  status: VocabularyStatus;
+  subId?: string;           //subscriptionId 매핑
+  id: string;              // deckId 매핑
+  title: string;           // deckTitle 매핑
+  creator: string;         // ownerName 매핑
+  wordCount: number;       // totalWordCount 매핑
+
+  // UI 전용 계산된 필드들
+  status: 'learning' | 'completed' | 'not-started';
   progress: {
     current: number;
     total: number;
   };
-  score?: number; // 학습 완료했을 때 최종 점수
-  wordCount: number;
-  isCompany: boolean;
-  completionCriteria?: number;
+  score?: number;
+  isCompany?: boolean;     // deckType === 'COMPANY' 여부
+  completionCriteria?: number; // deckReqStudyCount 매핑
 }

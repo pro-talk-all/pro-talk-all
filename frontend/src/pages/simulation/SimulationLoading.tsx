@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 
 export const SimulationLoading = () => {
     const navigate = useNavigate();
@@ -15,9 +16,8 @@ export const SimulationLoading = () => {
     return (
         <div className="flex-1 h-full flex flex-col items-center justify-center relative shadow-sm border border-gray-100 dark:border-gray-800">
             <div className="flex flex-col items-center justify-center animate-fade-in-up">
-                <div className="relative w-24 h-24 mb-10">
-                    <div className="absolute inset-0 border-[6px] border-blue-100 dark:border-blue-900/30 rounded-full"></div>
-                    <div className="absolute inset-0 border-[6px] border-[#546EF6] border-t-transparent rounded-full animate-spin"></div>
+                <div className="relative w-24 h-24 mb-10 flex items-center justify-center">
+                    <LoadingSpinner size="xl" />
                 </div>
                 <div className="text-center space-y-2">
                     <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white relative inline-block">

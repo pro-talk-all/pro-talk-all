@@ -225,7 +225,7 @@ export function EmployeeDetailModal({ employee, isOpen, onClose }: EmployeeDetai
                             <div className="lg:col-span-5 flex flex-col gap-6">
                                 {/* 통계 카드 그리드 */}
                                 <div className="grid grid-cols-2 gap-6">
-                                    <StatCardSmall title="학습한 단어" value={`${employee.learnedWords}개`} />
+                                    <StatCardSmall title="맞춘 단어" value={`${employee.learnedWords}개`} />
                                     <StatCardSmall title="완료한 시뮬레이션" value={`${employee.completedSimulations}개`} />
                                 </div>
 

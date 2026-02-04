@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyRound, X } from 'lucide-react';
 import api from '@/shared/api/axiosInstance';
 
-interface PasswordConfirmModal {
+interface PasswordConfirmModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -19,7 +19,7 @@ export function PasswordConfirmModal({ isOpen, onClose, onConfirm }: PasswordCon
     e.preventDefault();
     setError(null);
 
-    if(!password.trim()) {
+    if (!password.trim()) {
       setError('비밀번호를 입력해주세요.');
       return;
     }
@@ -28,7 +28,7 @@ export function PasswordConfirmModal({ isOpen, onClose, onConfirm }: PasswordCon
 
     try {
       const response = await api.post('/users/verify-password', { password });
-      if(response.data.code === 'SUCCESS' || response.status === 200) {
+      if (response.data.code === 'SUCCESS' || response.status === 200) {
         setPassword('');
         onConfirm();
         onClose();

@@ -4,6 +4,9 @@ import { useState, useEffect } from "react";
 import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyEditModal.tsx";
 import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
+import { wordApi } from "@/features/vocabulary/api/wordApi";
+import { LoadingSpinner } from '@/shared/ui/loading-spinner';
+
 // 모달 임시 //
 
 interface VocabularyDetailModalProps {
@@ -17,21 +20,23 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
   const [words, setWords] = useState<WordSearchResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
+  // 단어 목록 불러오는 함수
+  const fetchWords = async () => {
+    if (!vocab.subId) return;
+    try {
+      setIsLoading(true);
+      const data = await wordApi.getStudyWords(vocab.subId);
+      setWords(data?.words || []);
+    } catch (err) {
+      console.error("Failed to fetch deck detail:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchWords = async () => {
-      if (!vocab.id) return;
-      try {
-        setIsLoading(true);
-        const data = await vocabularyApi.getDeckDetail(vocab.id);
-        setWords(data?.words || []);
-      } catch (err) {
-        console.error("Failed to fetch deck detail:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchWords();
-  }, [vocab.id]);
+  }, [vocab.subId]);
 
   //배경 클릭 시 모달 종료//
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -59,13 +64,24 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
   //테스트페이지 경로로 이동
   const handleGoToTest = () => {
-    navigate(`/app/vocabulary/test`, { state: { vocabId: vocab.id } });
+    navigate(`/app/vocabulary/test`, {
+      state: {
+        deckId: vocab.id,
+        vocabTitle: vocab.title
+      }
+    });
     onClose();
   }
 
   //학습페이지 경로로 이동
   const handleGoToLearning = () => {
-    navigate(`/app/vocabulary/learning`, { state: { vocabId: vocab.id } });
+    navigate(`/app/vocabulary/learning`, {
+      state: {
+        vocabId: vocab.subId,      // 학습 API용 (subscriptionId)
+        deckId: vocab.id,          // 테스트 API용 (deckId)
+        vocabTitle: vocab.title     // 화면 표시용 타이틀
+      }
+    });
     onClose();
   }
 
@@ -140,7 +156,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
           <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
             {isLoading ? (
               <div className="flex justify-center items-center h-full">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <LoadingSpinner size="md" />
               </div>
             ) : (
               <div className="space-y-3">
@@ -184,15 +200,14 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
 
       {/* 수정 모달 조건부 렌더링 */}
       {isEditOpen && (
-        <VocabularyEditModal
-          initialWords={words.map(w => ({
-            id: w.wordId,
-            word: w.wordTerm,
-            meaning: w.wordDescription
-          }))}
-          onClose={handleCloseEdit}
-          onSave={handleSaveEdit}
-        />
+          <VocabularyEditModal
+            mode="edit"
+            subscriptionId={vocab.subId}
+            onClose={handleCloseEdit}
+            onSuccess={() => {
+              fetchWords();
+            }}
+          />
       )}
 
     </>

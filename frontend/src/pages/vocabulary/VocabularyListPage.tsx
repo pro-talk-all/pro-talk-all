@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useNavigate } from "react-router-dom";
-import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
 import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
 import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 import { BackButton } from "@/shared/ui/back-button";
 import { CreateButton } from "@/shared/ui/create-button";
+import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyEditModal";
+import { VocabularyListDetailModal } from "@features/vocabulary/components/VocabularyListDetailModal"
 
 // Map backend DTO to frontend Vocabulary type
 const mapDeckToVocabulary = (deck: DeckSearchResponseDto, isSubscribed: boolean = false): Vocabulary => {
@@ -83,6 +84,12 @@ export function VocabularyListPage() {
     setSelectedVocab(null);
   };
 
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  const handleGoCreate = () => {
+    setIsEditModalOpen(true);
+  };
+
   const handleGoBack = () => {
     navigate('/app/vocabulary');
   };
@@ -155,7 +162,7 @@ export function VocabularyListPage() {
     <div className="w-full">
       <div className="flex justify-between items-start mb-8">
         <div className="flex items-start gap-3">
-          <BackButton />
+          <BackButton onClick={() => navigate(-1)} />
           <div>
             <h1 className="text-2xl font-bold text-gray-900 mb-10">전체 단어장</h1>
             <p className="text-gray-600">나의 단어장에 새로운 단어장을 추가해 보세요.</p>
@@ -176,7 +183,7 @@ export function VocabularyListPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
-          <CreateButton />
+          <CreateButton onClick={handleGoCreate} />
 
         </div>
       </div>
@@ -204,9 +211,35 @@ export function VocabularyListPage() {
 
       {/* 모달 조건부 렌더링 */}
       {selectedVocab && (
-        <VocabularyDetailModal
+        <VocabularyListDetailModal
           vocab={selectedVocab}
           onClose={handleCloseModal}
+          isSubscribed={subscribedDeckIds.has(selectedVocab.id)}
+          onSubscribe={() => handleSubscribe(selectedVocab.id)}
+          onUnsubscribe={() => handleUnsubscribe(selectedVocab.id)}
+        />
+      )}
+
+      {isEditModalOpen && (
+        <VocabularyEditModal
+          mode="create"
+          onSave={(words) => {
+            console.log("생성 단어:", words);
+          }}
+          onClose={() => setIsEditModalOpen(false)}
+          onSuccess={() => {
+            navigate('/app/vocabulary');
+          }}
+        />
+      )}
+
+      {isEditModalOpen && (
+        <VocabularyEditModal
+          mode="create"
+          onSave={(words) => {
+            console.log("생성 단어:", words);
+          }}
+          onClose={() => setIsEditModalOpen(false)}
         />
       )}
 
