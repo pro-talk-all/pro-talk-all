@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useNavigate } from "react-router-dom";
 import { VocabularyCard } from "@features/vocabulary/components/VocabularyCard.tsx";
-import { AddVocabularyCard } from "@features/vocabulary/components/AddVocabularyCard.tsx";
+// import { AddVocabularyCard } from "@features/vocabulary/components/AddVocabularyCard.tsx";
 import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
 import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
@@ -39,10 +39,14 @@ export function MyVocabularyPage() {
       try {
         setIsLoading(true);
         const response = await vocabularyApi.getMyDecks();
-        // Handle both array response and object with decks property
         const decks = Array.isArray(response) ? response : (response?.decks || []);
+
+        // 1. 매핑 진행
         const mappedVocabs = decks.map(mapDeckToVocabulary);
-        setVocabularies(mappedVocabs);
+
+        // 2. 최신순 정렬
+        setVocabularies(mappedVocabs.reverse());
+
       } catch (err) {
         console.error('Failed to fetch my decks:', err);
         setError('단어장을 불러오는데 실패했습니다.');
@@ -105,7 +109,7 @@ export function MyVocabularyPage() {
         {vocabularies.map((vocab) => (
           <VocabularyCard key={vocab.id} data={vocab} onClick={handleClick} />
         ))}
-        <AddVocabularyCard onClick={handleGoToAllVocab} />
+        {/*<AddVocabularyCard onClick={handleGoToAllVocab} />*/}
       </div>
 
       {/* 모달 조건부 렌더링 */}

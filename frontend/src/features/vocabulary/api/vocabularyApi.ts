@@ -1,9 +1,7 @@
 import axiosInstance from '@/shared/api/axiosInstance';
 import type { ResponseDto } from '@/shared/types/response.types';
 
-// ============================================
-// Type Definitions
-// ============================================
+// 타입 정의
 
 export interface DeckSearchResponseDto {
     subscriptionId: string;
@@ -32,6 +30,23 @@ export interface WordSearchListResponseDto {
     words: WordSearchResponseDto[];
 }
 
+export interface DeckEditResponseDto {
+  deckTitle: string;
+  deckReqStudyCount?: number;
+  inDeck: WordSearchResponseDto[];
+  notInDeck: WordSearchResponseDto;
+}
+
+export interface DeckCreateRequestDto {
+  deckTitle: string;
+  wordIds: number[];
+}
+
+export interface DeckUpdateRequestDto {
+  addWordIds: number[];
+  removeWordIds: number[];
+}
+
 export interface MyDeckCreateRequestDto {
     deckId: string; // UUID
 }
@@ -42,9 +57,7 @@ export interface DeckDetailResponseDto {
     words: WordSearchResponseDto[];
 }
 
-// ============================================
-// API Functions
-// ============================================
+// API
 
 export const vocabularyApi = {
     // Get all available decks for learning
@@ -78,11 +91,35 @@ export const vocabularyApi = {
         await axiosInstance.delete(`/vocab/my/decks/${deckId}`);
     },
 
-    // Search words (with optional keyword filter)
+    // 단어 검색
     searchWords: async (keyword?: string) => {
-        const response = await axiosInstance.get<ResponseDto<WordSearchListResponseDto>>('/vocab/words', {
-            params: keyword ? { keyword } : undefined,
-        });
-        return response.data.data ?? { words: [] };
+      const response = await axiosInstance.get<ResponseDto<WordSearchListResponseDto>>('/vocab/words', {
+        params: keyword ? { keyword } : undefined,
+      });
+      return response.data.data?.words ?? [];
     },
+
+    // 단어장 생성
+    createDeck: async (data: DeckCreateRequestDto) => {
+      const response = await axiosInstance.post<ResponseDto<any>>('/vocab/decks', data);
+      return response.data;
+    },
+
+    // 수정용 단어장 정보 조회
+    getDeckEditInfo: async (subscriptionId: string) => {
+      const response = await axiosInstance.get<ResponseDto<DeckEditResponseDto>>(
+        `/vocab/my/decks/${subscriptionId}/words/edit`
+      );
+      return response.data.data;
+    },
+
+    // 단어장 단어 목록 수정 (Diff 전송)
+    updateDeckWords: async (subscriptionId: string, data: DeckUpdateRequestDto) => {
+      const response = await axiosInstance.put<ResponseDto<void>>(
+        `/vocab/my/decks/${subscriptionId}/words`,
+        data
+      );
+      return response.data;
+    },
+
 };

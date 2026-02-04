@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { BackButton } from "@/shared/ui/back-button";
 
 import type { TestQuestion } from "@features/vocabulary/types/vocabularyTest.types.ts";
+import type { VocabTestSubmitResponseDto } from "@/features/vocabulary/api/vocabTestApi";
 
 interface WordItem {
   word: string;
@@ -13,43 +14,23 @@ export function VocabularyTestResultPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { questions, userAnswers } = (location.state as {
-    questions: TestQuestion[];
-    userAnswers: Record<number, number>;
-  }) || { questions: [], userAnswers: {} };
+  // 전달받은 데이터 추출
+  const { serverResult, vocabTitle, deckId } = location.state as {
+    serverResult: VocabTestSubmitResponseDto;
+    vocabTitle: string;
+    deckId: string;
+  } || {};
 
-  const result = useMemo(() => {
-    const total = questions.length;
-    if (total === 0) return { score: 0, correctCount: 0, wrongWords: [] };
+  if (!serverResult) return <div>결과 데이터가 없습니다.</div>;
 
-    let correctCount = 0;
-    const wrongWords: WordItem[] = [];
+  const { correctCount, totalCount, wrongVocabs } = serverResult;
+  const score = Math.round((correctCount / totalCount) * 100);
 
-    questions.forEach((q, index) => {
-      if (userAnswers[index] === q.correctOptionId) {
-        correctCount++;
-      } else {
-        wrongWords.push({
-          word: q.content,
-          meaning: q.options.find(opt => opt.id === q.correctOptionId)?.text || "정보없음"
-        });
-      }
-    });
-
-    const score = Math.round((correctCount / total) * 100);
-
-    // 점수대별 총평 메세지 설정
-    let feedback = "";
-
-    if (score === 100) feedback = "완벽합니다!";
-    else if (score >= 80) feedback = "대단해요!";
-    else if (score >= 60) feedback = "잘하고 있어요!";
-    else if (score >= 40) feedback = "조금 더 노력이 필요해요!";
-    else feedback = "기초부터 차근차근 시작해요";
-
-    return { score, correctCount, total, feedback, wrongWords };
-
-  }, [questions, userAnswers]);
+  // 피드백 메세지
+  let feedback = "기초부터 차근차근 시작해요";
+  if (score === 100) feedback = "완벽합니다! 모든 단어를 마스터하셨네요.";
+  else if (score >= 80) feedback = "대단해요! 거의 다 왔습니다.";
+  else if (score >= 60) feedback = "잘하고 있어요! 조금만 더 복습해볼까요?";
 
   return (
     <div className="h-full flex flex-col items-center">
@@ -69,14 +50,14 @@ export function VocabularyTestResultPage() {
 
             <div className="flex items-end gap-6">
               <span className="text-5xl font-black text-blue-600">
-                {result.score}점
+                {score}점
               </span>
 
               <span className="text-gray-500 font-medium">
                 <span className="font-bold text-gray-900">
-                  {result.correctCount}
+                  {correctCount}
                 </span>
-                / {result.total}
+                / {totalCount}
               </span>
             </div>
           </div>
@@ -86,7 +67,7 @@ export function VocabularyTestResultPage() {
             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-tight mb-4">총평</h3>
 
             <p className="text-lg text-gray-700 font-medium leading-relaxed">
-              {result.feedback}
+              {feedback}
             </p>
           </div>
         </div>
@@ -100,15 +81,15 @@ export function VocabularyTestResultPage() {
         </div>
 
         <div className="p-4 space-y-3 max-h-[320px] overflow-y-auto px-4 py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
-          {result.wrongWords.length > 0 ? (
-            result.wrongWords.map((item, idx) => (
-              <div>
+          {wrongVocabs.length > 0 ? (
+            wrongVocabs.map((item, idx) => (
+
                 <div key={idx} className="flex justify-between items-center px-5 py-4 bg-gray-50 rounded-2xl border border-gray-100">
                   {/* 단어와 뜻 */}
                   <span className="text-xl font-bold text-gray-900">{item.word}</span>
                   <span className="text-gray-500 font-medium">{item.meaning}</span>
                 </div>
-              </div>
+
             ))
           ) : (
             <div className="p-20 text-center text-gray-400 font-medium">
@@ -121,7 +102,7 @@ export function VocabularyTestResultPage() {
       {/* 하단 버튼 */}
       <div className="mt-10 flex gap-4">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate(`/app/vocabulary/test`, { state: { deckId, vocabTitle } })}
           className="w-full max-w-[420px] mt-8 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all"
         >
           다시 테스트하기

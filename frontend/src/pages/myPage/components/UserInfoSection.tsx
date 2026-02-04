@@ -16,6 +16,16 @@ export const UserInfoSection = ({ userInfo }: UserInfoSectionProps) => {
   const handleEditClick = () => setIsPasswordModalOpen(true);
   const handlePasswordConfirmed = () => setIsEditModalOpen(true);
 
+  // 날짜 포맷팅 함수
+  const formatJoinedDate = (dateString?: string) => {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}.${month}.${day}`;
+  };
+
   return (
 
     <section className="flex w-full gap-6 items-stretch">
@@ -44,13 +54,23 @@ export const UserInfoSection = ({ userInfo }: UserInfoSectionProps) => {
 
         {/* 상세 정보 */}
         <div className="w-1/2 flex flex-col justify-start gap-2 text-sm text-gray-600">
-          <div>
-            <span className="font-medium text-gray-800">전화번호</span> | {userInfo.phoneNumber || '-'}
+          <div className="flex items-center">
+            <span className="font-semibold text-gray-800 w-20 mr-3">전화번호</span>
+            <span className="text-gray-300">|</span>
+            <span className="ml-3">{userInfo.phoneNumber || '-'}</span>
           </div>
-          <div>
-            <span className="font-medium text-gray-800">생년월일</span> | {userInfo.birth || '-'}
+
+          <div className="flex items-center">
+            <span className="font-semibold text-gray-800 w-20 mr-3">생년월일</span>
+            <span className="text-gray-300">|</span>
+            <span className="ml-3">{userInfo.birth || '-'}</span>
           </div>
-          {/* 필요하다면 이메일 등 추가 */}
+
+          <div className="flex items-center">
+            <span className="font-semibold text-gray-800 w-20 mr-3">가입일자</span>
+            <span className="text-gray-300">|</span>
+            <span className="ml-3">{formatJoinedDate(userInfo.createdAt)}</span>
+          </div>
         </div>
 
         {/* 수정 버튼 */}

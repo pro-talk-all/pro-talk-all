@@ -1,181 +1,292 @@
-import {useState, useMemo} from "react";
-
-interface WordItem {
-  id: number;
-  word: string;
-  meaning: string;
-}
-
-// 전체 단어 더미 데이터 (for 검색)
-const MOCK_DATABASE: WordItem[] = Array.from({ length: 100 }, (_,i) => ({
-  id: i+1000,
-  word: `검색한 단어 ${i + 1}`,
-  meaning: `검색된 단어의 뜻 ${i + 1}`,
-}));
+import { useState, useEffect, useMemo } from "react";
+import { toast } from "sonner";
+import { vocabularyApi, type WordSearchResponseDto, type DeckUpdateRequestDto } from "@/features/vocabulary/api/vocabularyApi";
 
 interface VocabularyEditModalProps {
-  initialWords?: WordItem[];
   mode: "create" | "edit";
+  subscriptionId?: string; // 수정 모드 시 필수 (vocab.subId)
   onClose: () => void;
-  onSave: (updatedWords: WordItem[]) => void;
+  onSuccess?: () => void; // 생성 완료 시 페이지 이동 or 수정 완료 시 데이터 리로드
 }
 
-export function VocabularyEditModal({ initialWords = [], mode, onClose, onSave}: VocabularyEditModalProps) {
+export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess }: VocabularyEditModalProps) {
 
-  // 현재 내 단어장 상태 관리
-  const [myWords, setMyWords] = useState<WordItem[]>(initialWords);
+  const [deckTitle, setDeckTitle] = useState("");
+  // 현재 담은 단어 (초기값 빈 배열)
+  const [myWords, setMyWords] = useState<WordSearchResponseDto[]>([]);
+  // 수정용 초기 단어 ID 저장 (Diff 계산용)
+  const [initialWordIds, setInitialWordIds] = useState<Set<number>>(new Set());
 
   // 검색어 상태 관리
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchResults, setSearchResults] = useState<WordSearchResponseDto[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
 
-  // 검색 로직
-  // 검색어가 포함된, 그리고 이미 내 단어장에 없는 단어만 필터링 실행
-  const searchResults = useMemo(() => {
-    if (!searchTerm) return MOCK_DATABASE.slice(0,20);
-    return MOCK_DATABASE.filter(
-      (item) =>
-        item.word.toLowerCase().includes(searchTerm.toLowerCase()) &&
-        !myWords.some((my) => my.id === item.id) // 이미 추가된 단어 제외하는 로직
+  // 1. 초기 데이터 로드 (수정 모드일 때만)
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      if (mode === "edit" && subscriptionId) {
+        try {
+          const data = await vocabularyApi.getDeckEditInfo(subscriptionId);
+          if (data) {
+            setDeckTitle(data.deckTitle);
+            setMyWords(data.inDeck);
+            // Diff 계산을 위해 초기 ID 저장
+            setInitialWordIds(new Set(data.inDeck.map(w => w.wordId)));
+          }
+        } catch (error) {
+          console.error("단어장 정보 로드 실패", error);
+          toast.error("단어장 정보를 불러올 수 없습니다.");
+          onClose();
+        }
+      }
+    };
+    fetchInitialData();
+  }, [mode, subscriptionId, onClose]);
+
+  // 2. 단어 검색
+  useEffect(() => {
+    const search = async () => {
+      try {
+        setIsSearching(true);
+        const words = await vocabularyApi.searchWords(searchTerm);
+        setSearchResults(words);
+      } catch (error) {
+        console.error("단어 검색 실패", error);
+      } finally {
+        setIsSearching(false);
+      }
+    };
+
+    const timer = setTimeout(() => {
+      search();
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  // 3. 검색 결과 필터링 (이미 추가된 단어 제외)
+  const filteredSearchResults = useMemo(() => {
+    return searchResults.filter(
+      (result) => !myWords.some((my) => my.wordId === result.wordId)
     );
-  }, [searchTerm, myWords]);
+  }, [searchResults, myWords]);
 
-  // 단어 추가 핸들러
-  const handleAddWord = (wordItem: WordItem) => {
-    setMyWords((prev) => [...prev, wordItem]);
-  }
-
-  // 단어 삭제 핸들러
-  const handleRemoveWord = (id: number) => {
-    setMyWords((prev) => prev.filter((item) => item.id !== id));
+  const handleAddWord = (word: WordSearchResponseDto) => {
+    setMyWords((prev) => [...prev, word]);
   };
 
-  // 적용하기 버튼
-  const handleApply = () => {
-    console.log("백엔드로 전송될 단어 리스트::", myWords);
-    onSave(myWords);
-    onClose();
+  const handleRemoveWord = (wordId: number) => {
+    setMyWords((prev) => prev.filter((w) => w.wordId !== wordId));
+  };
+
+  // 저장 핸들러
+  const handleSave = async () => {
+    if (!deckTitle.trim()) {
+      toast.error("단어장 제목을 입력해주세요.");
+      return;
+    }
+    if (myWords.length === 0) {
+      toast.error("최소 1개 이상의 단어를 추가해주세요.");
+      return;
+    }
+
+    try {
+      if (mode === "create") {
+        // [1] 단어장 생성
+        const requestDto = {
+          deckTitle: deckTitle,
+          wordIds: myWords.map(w => w.wordId),
+        };
+        const createRes = await vocabularyApi.createDeck(requestDto);
+
+        // [2] 생성된 단어장 ID로 자동 구독
+        if (createRes && createRes.deckId) {
+          await vocabularyApi.subscribeDeck(createRes.deckId);
+          toast.success("단어장이 생성되고 나의 단어장에 추가되었습니다.");
+        } else {
+          toast.success("단어장이 생성되었습니다.");
+        }
+
+      } else {
+        // [수정 모드]
+        if (!subscriptionId) return;
+
+        const currentIds = new Set(myWords.map(w => w.wordId));
+
+        // 추가된 단어 ID
+        const addWordIds = myWords
+          .map(w => w.wordId)
+          .filter(id => !initialWordIds.has(id));
+
+        // 삭제된 단어 ID
+        const removeWordIds = Array.from(initialWordIds)
+          .filter(id => !currentIds.has(id));
+
+        const requestDto: DeckUpdateRequestDto = {
+          addWordIds,
+          removeWordIds
+        };
+
+        // 변경사항이 있을 때만 API 호출
+        if (addWordIds.length > 0 || removeWordIds.length > 0) {
+          await vocabularyApi.updateDeckWords(subscriptionId, requestDto);
+          toast.success("단어장이 수정되었습니다.");
+        } else {
+          // 단어 변경이 없으면 닫기만 함 (제목 수정 API가 없으므로)
+          onClose();
+          return;
+        }
+      }
+
+      // 성공 콜백 실행 (페이지 이동 또는 리로드)
+      onSuccess?.();
+      onClose();
+
+    } catch (error) {
+      console.error("저장 실패", error);
+      toast.error("작업 처리에 실패했습니다.");
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="bg-gray-50 w-full max-w-[1000px] h-[85vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
 
-      {/* 모달 컨테이너 */}
-      <div className="px-6 bg-gray-100 w-[60vw] h-[80vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
-
-        {/* 모달 헤더 */}
-        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
-          <h2 className="text-xl font-bold text-gray-900"> {mode === "edit" ? "단어장 수정" : "단어장 생성"}</h2>
-          <button
-            onClick={onClose}
-            className="py-2 hover:bg-gray-100 rounded-full transition-colors cursor-pointer text-gray-500"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+        {/* 헤더 */}
+        <div className="px-6 py-4 bg-white border-b border-gray-100 flex justify-between items-center shrink-0">
+          <h2 className="text-lg font-bold text-gray-500">
+            {mode === "edit" ? "단어장 내용 수정" : "새 단어장 만들기"}
+          </h2>
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-400 hover:text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
-        {/* 모달 본문 */}
-        <div className="flex-1 min-h-0 grid grid-cols-[2fr_auto_1fr] gap-6">
+        {/* 본문 */}
+        <div className="flex-1 min-h-0 flex flex-col p-6 gap-6">
 
-          {/* 좌측 : 단어 검색 컨테이너 */}
-          <div className="flex flex-col p-4 min-h-0 bg-white rounded-2xl">
-            {/* 검색바 */}
-            <div className="relative mb-4 shrink-0">
-              <input
-                type="text"
-                placeholder="단어 검색"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-              />
-              <svg className="absolute left-3 top-2.5 text-gray-400 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-            </div>
+          {/* 1. 단어장 제목 입력 (생성/수정 모두 Input 형태 유지) */}
+          <div className="shrink-0 px-2">
+            <input
+              type="text"
+              value={deckTitle}
+              onChange={(e) => setDeckTitle(e.target.value)}
+              placeholder="단어장 제목을 입력하세요"
+              className="w-full text-3xl font-black bg-transparent border-b-2 border-gray-200 py-2 focus:border-blue-500 focus:outline-none placeholder:text-gray-300 transition-colors text-gray-900"
+              autoFocus={mode === 'create'} // 생성 모드일 때만 자동 포커스
+            />
+            {mode === 'edit' && (
+              <p className="text-xs text-blue-500 mt-2 font-medium">
+                * 현재 제목 수정은 반영되지 않으며, 단어 목록 변경만 저장됩니다.
+              </p>
+            )}
+          </div>
 
-            {/* 검색 결과 리스트 */}
-            <div className="flex-1 overflow-y-auto space-y-2 pr-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
-              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">검색 결과</h3>
-              {searchResults.map((item) => (
-                <div
-                  key={item.id}
-                  className="group flex items-center justify-between px-5 py-4 bg-gray-50 border border-gray-100 rounded-xl hover:bg-white hover:border-blue-300 hover:shadow-sm transition-all"
-                >
-                  <div className="flex items-center gap-6">
-                    <span className="font-bold text-gray-900 w-[80px]">
-                      {item.word}
-                    </span>
-                    <span className="text-sm text-gray-500 truncate max-w-[220px]">
-                      {item.meaning}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => handleAddWord(item)}
-                    className="p-1.5 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
-                    title="추가"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                  </button>
+          {/* 2. 단어 선택 영역 (Grid) */}
+          <div className="flex-1 min-h-0 grid grid-cols-[1fr_auto_1fr] gap-4">
+
+            {/* 좌측: 검색 영역 */}
+            <div className="flex flex-col bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+              <div className="p-3 border-b border-gray-100 bg-gray-50/50">
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="추가할 단어 검색..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-sm"
+                  />
+                  <svg className="absolute left-3 top-2.5 text-gray-400 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                 </div>
-              ))}
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-2 space-y-1">
+                {isSearching ? (
+                  <div className="text-center py-10 text-gray-400 text-sm">검색 중...</div>
+                ) : (
+                  filteredSearchResults.map((word) => (
+                    <div key={word.wordId} className="flex justify-between items-center p-3 hover:bg-blue-50 rounded-lg group transition-colors border border-transparent hover:border-blue-100 cursor-default">
+                      <div className="min-w-0 flex-1 mr-3">
+                        <div className="font-bold text-gray-800 text-sm">{word.wordTerm}</div>
+                        <div className="text-xs text-gray-500 truncate">{word.wordDescription}</div>
+                      </div>
+                      <button
+                        onClick={() => handleAddWord(word)}
+                        className="shrink-0 p-1.5 bg-white text-blue-600 border border-blue-100 rounded-lg hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all shadow-sm"
+                        title="추가"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+                      </button>
+                    </div>
+                  ))
+                )}
+                {!isSearching && filteredSearchResults.length === 0 && (
+                  <div className="py-10 text-center text-gray-400 text-sm">결과 없음</div>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* 화살표 */}
-          <div className="flex items-center justify-center">
-            <div className="bg-blue-100 rounded-full text-blue-600">
-              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-            </div>
-          </div>
-
-          {/* 우측 : 현재 단어장 컨테이너 */}
-          <div className="flex flex-col p-4 min-h-0 bg-white rounded-2xl">
-            <div className="mb-4 shrink-0 flex justify-between items-end h-[42px] pb-1">
-              {/* 높이 맞추기 위한 여백 */}
-              <h3 className="textxs font-semibold text-gray-400 uppercase tracking-wider">현재 추가된 단어</h3>
+            {/* 중앙 화살표 */}
+            <div className="flex flex-col justify-center items-center">
+              <div className="bg-white p-2 rounded-full shadow-sm text-gray-300 border border-gray-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-2 pr-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
-              {myWords.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-gray-400 text-sm">단어가 없습니다.</div>
-              ) : (
-                myWords.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between px-5 py-4 bg-gray-50 border border-gray-100 rounded-xl"
-                  >
-                    {/* 단어 */}
-                    <span className="font-bold text-gray-800">{item.word}</span>
+            {/* 우측: 내 단어장 */}
+            <div className="flex flex-col bg-white rounded-2xl shadow-sm border border-blue-100 ring-2 ring-blue-50/50 overflow-hidden">
+              <div className="p-3 border-b border-blue-50 bg-blue-50/30 flex justify-between items-center h-[54px]">
+                <h3 className="font-bold text-gray-700 text-sm ml-1">저장될 단어 목록</h3>
+                <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-md">{myWords.length}개</span>
+              </div>
 
-                    {/* 삭제 버튼 */}
-                    <button
-                      onClick={() => handleRemoveWord(item.id)}
-                      className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
-                      title="삭제"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
+              <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-blue-50/10">
+                {myWords.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-gray-400 text-sm gap-2 opacity-60">
+                    <span>단어를 추가해주세요</span>
                   </div>
-                ))
-              )}
+                ) : (
+                  myWords.map((word) => (
+                    <div key={word.wordId} className="flex justify-between items-center p-3 bg-white border border-gray-100 rounded-lg hover:border-red-200 hover:bg-red-50 group transition-all shadow-sm">
+                      <div className="min-w-0 flex-1 mr-3">
+                        <div className="font-bold text-gray-800 text-sm">{word.wordTerm}</div>
+                        <div className="text-xs text-gray-500 truncate">{word.wordDescription}</div>
+                      </div>
+                      <button
+                        onClick={() => handleRemoveWord(word.wordId)}
+                        className="shrink-0 p-1.5 text-gray-300 hover:text-red-500 hover:bg-white rounded-lg transition-colors"
+                        title="제거"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
+
           </div>
         </div>
 
-        {/* 모달 푸터 */}
-        <div className="p-5 flex justify-end gap-3 shrink-0">
+        {/* 푸터 */}
+        <div className="p-5 border-t border-gray-100 bg-white flex justify-end gap-3 shrink-0">
           <button
             onClick={onClose}
-            className="px-6 py-2.5 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+            className="px-6 py-3 text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
           >
             취소
           </button>
           <button
-            onClick={handleApply}
-            className="px-8 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors cursor-pointer"
+            onClick={handleSave}
+            className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 text-sm"
           >
-            {mode === "edit" ? "적용하기" : "생성하기"}
+            {mode === "edit" ? "수정 완료" : "단어장 생성 및 구독"}
           </button>
         </div>
       </div>
