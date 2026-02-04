@@ -45,7 +45,7 @@ function PentagonChart({ data, labels }: PentagonChartProps) {
     const gridLines: React.ReactElement[] = [];
     for (let level = 1; level <= levels; level++) {
         const radius = (maxRadius / levels) * level;
-        const points = [];
+        const points: string[] = [];
         for (let i = 0; i < 5; i++) {
             const { x, y } = getPoint(i, radius);
             points.push(`${x},${y}`);
