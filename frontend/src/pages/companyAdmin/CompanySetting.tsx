@@ -13,7 +13,7 @@ export interface CompanyPolicy {
   minScore: number;
   startDate: string;
   endDate: string;
-  isActive: boolean;
+  active: boolean;
 }
 
 // PolicyEntity -> CompanyPolicy 변환 함수
@@ -26,7 +26,7 @@ const transformPolicy = (policy: PolicyEntity): CompanyPolicy => ({
   minScore: policy.minScore,
   startDate: policy.effectiveFrom,
   endDate: policy.effectiveTo,
-  isActive: policy.isActive,
+  active: policy.active,
 });
 
 export function CompanySetting() {
@@ -37,7 +37,7 @@ export function CompanySetting() {
   const [isCultureFitModalOpen, setIsCultureFitModalOpen] = useState(false);
 
   // 활성 정책이 있으면 사용, 없으면 가장 최근(첫 번째) 정책을 현재 정책으로 표시
-  const activePolicy = policies.find((p) => p.isActive) || policies[0] || null;
+  const activePolicy = policies.find((p) => p.active) || policies[0] || null;
   const previousPolicies = policies.filter((p) => p !== activePolicy);
 
   // 정책 목록 조회
