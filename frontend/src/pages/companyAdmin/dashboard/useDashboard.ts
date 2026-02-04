@@ -42,19 +42,59 @@ const mapEmployeeToData = (
   }
 
   let integratedCompletionRate = 0;
+  let ojtProgressPercentage = 0;
+
   if (activePolicies.length > 0) {
-    let policiesMetCount = 0;
-    const avgLearningScore = learningStats
-      ? (learningStats.scoreComprehension +
+    let totalPolicyOjtProgress = 0;
+    let policiesConsideredForOjtProgress = 0;
+
+    activePolicies.forEach((policy) => {
+      let policyOjtProgress = 0;
+      let componentsCount = 0;
+      let passDeckProgress = 0;
+      let simulProgress = 0;
+
+      // Calculate passDeck progress
+      if (policy.reqDecCount > 0) {
+        passDeckProgress = Math.min((progress?.passDeckCount ?? 0) / policy.reqDecCount, 1) * 100;
+        componentsCount++;
+      } else {
+        // If no requirement, consider it 100% complete for this component
+        passDeckProgress = 100;
+      }
+
+      // Calculate simulation progress
+      if (policy.reqSimulCount > 0) {
+        simulProgress = Math.min((progress?.simulCount ?? 0) / policy.reqSimulCount, 1) * 100;
+        componentsCount++;
+      } else {
+        // If no requirement, consider it 100% complete for this component
+        simulProgress = 100;
+      }
+
+      if (componentsCount > 0) {
+        policyOjtProgress = (passDeckProgress + simulProgress) / componentsCount;
+      } else {
+        // If both reqDecCount and reqSimulCount are 0, and employee has 0 for both, consider 100%
+        // Otherwise, if requirements are 0 but employee has progress, still 100%
+        policyOjtProgress = 100;
+      }
+      
+      totalPolicyOjtProgress += policyOjtProgress;
+      policiesConsideredForOjtProgress++;
+
+
+      // Existing integratedCompletionRate calculation
+      const avgLearningScore = learningStats
+        ? (learningStats.scoreComprehension +
           learningStats.scoreAccuracy +
           learningStats.scoreEtiquette +
           learningStats.scoreExpression +
           learningStats.scoreClarity) /
-          5
-      : 0;
+        5
+        : 0;
 
-
-    activePolicies.forEach((policy) => {
+      let policiesMetCount = 0;
       const metDecCount = learningStats ? learningStats.totalVocabCount >= policy.reqDecCount : false;
       const metSimulCount = learningStats ? learningStats.totalSimulCount >= policy.reqSimulCount : false;
       const metMinScore = avgLearningScore >= policy.minScore;
@@ -62,8 +102,12 @@ const mapEmployeeToData = (
       if (metDecCount && metSimulCount && metMinScore) {
         policiesMetCount++;
       }
+      integratedCompletionRate = (policiesMetCount / activePolicies.length) * 100;
     });
-    integratedCompletionRate = (policiesMetCount / activePolicies.length) * 100;
+
+    if (policiesConsideredForOjtProgress > 0) {
+      ojtProgressPercentage = totalPolicyOjtProgress / policiesConsideredForOjtProgress;
+    }
   }
 
   return {
@@ -89,6 +133,7 @@ const mapEmployeeToData = (
     completedSimulations: scoreData?.count ?? progress?.simulCount ?? 0,
     streakDays: learningStats?.streakDays ?? 0,
     integratedCompletionRate: integratedCompletionRate,
+    ojtProgressPercentage: ojtProgressPercentage,
   };
 };
 

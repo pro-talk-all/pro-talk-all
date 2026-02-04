@@ -48,8 +48,13 @@ export function DashBoard() {
         {(() => {
           // 통계 계산
           const totalEmployees = employees.length;
+          const calculatedMannerSum = employees.reduce((sum, e) => {
+            // If employee is inactive (completedSimulations === 0), use 36 for aggregate.
+            // Otherwise, use their calculated mannerScore (which is 0 or actual score).
+            return sum + (e.completedSimulations === 0 ? 36 : e.mannerScore);
+          }, 0);
           const avgMannerScore = totalEmployees > 0
-            ? (employees.reduce((sum, e) => sum + e.mannerScore, 0) / totalEmployees).toFixed(1)
+            ? (calculatedMannerSum / totalEmployees).toFixed(1)
             : '0.0';
           const avgIntegratedCompletionRate = totalEmployees > 0
             ? (employees.reduce((sum, e) => sum + e.integratedCompletionRate, 0) / totalEmployees).toFixed(1)

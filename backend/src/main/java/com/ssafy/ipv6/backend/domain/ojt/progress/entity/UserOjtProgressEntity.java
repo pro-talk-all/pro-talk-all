@@ -3,6 +3,8 @@ package com.ssafy.ipv6.backend.domain.ojt.progress.entity;
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.ojt.progress.dto.OjtProgressStatus;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -15,6 +17,8 @@ import java.util.UUID;
 @Table(name = "user_ojt_progress")
 @Getter
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class UserOjtProgressEntity extends BaseEntity {
 
     @Id
