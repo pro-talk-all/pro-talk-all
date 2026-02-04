@@ -1,24 +1,51 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
 import { companyApi } from '@/features/company/api/companyApi';
+import { ojtApi } from '@/features/ojt/api/ojtApi';
+import { simulationApi } from '@/features/simulation/api/simulationApi';
 import type { EmployeeSummaryDto } from '@/features/company/types/company.types';
+import type { OjtProgressDto } from '@/features/ojt/api/ojtApi';
+import type { EvaluationScoreDto } from '@/features/simulation/api/simulationApi';
 import type { DashboardEmployeeData } from './types';
 import type { EmployeeDetailData } from '../EmployeeDetailModal';
 
-// API 응답을 프론트엔드 타입으로 변환
-const mapEmployeeToData = (employee: EmployeeSummaryDto): DashboardEmployeeData => {
+// OJT 진행상황과 시뮬레이션 점수를 매핑하여 DashboardEmployeeData로 변환
+const mapEmployeeToData = (
+  employee: EmployeeSummaryDto,
+  progressMap: Map<string, OjtProgressDto>,
+  scoresMap: Map<string, { scores: EvaluationScoreDto[]; count: number }>
+): DashboardEmployeeData => {
+  const progress = progressMap.get(employee.userId);
+  const scoreData = scoresMap.get(employee.userId);
+
+  // 평균 점수 계산
+  let avgComprehension = 0;
+  let avgAccuracy = 0;
+  let avgEtiquette = 0;
+  let avgExpression = 0;
+  let avgClarity = 0;
+
+  if (scoreData && scoreData.scores.length > 0) {
+    const scores = scoreData.scores;
+    avgComprehension = Math.round(scores.reduce((sum, s) => sum + s.scoreComprehension, 0) / scores.length);
+    avgAccuracy = Math.round(scores.reduce((sum, s) => sum + s.scoreAccuracy, 0) / scores.length);
+    avgEtiquette = Math.round(scores.reduce((sum, s) => sum + s.scoreEtiquette, 0) / scores.length);
+    avgExpression = Math.round(scores.reduce((sum, s) => sum + s.scoreExpression, 0) / scores.length);
+    avgClarity = Math.round(scores.reduce((sum, s) => sum + s.scoreClarity, 0) / scores.length);
+  }
+
   return {
     id: employee.userId,
-    employeeId: employee.userId.slice(0, 8), // UUID 앞 8자리를 사원번호로 사용
+    employeeId: employee.userId.slice(0, 8),
     name: employee.name,
-    progress: 0, // TODO: 백엔드에서 점수 API 추가 시 연동
-    comprehension: 0,
-    accuracy: 0,
-    mannerScore: 0,
-    expression: 0,
-    clarity: 0,
-    learnedWords: 0,
-    completedSimulations: 0,
+    progress: progress?.totalScore ?? 0,
+    comprehension: avgComprehension,
+    accuracy: avgAccuracy,
+    mannerScore: avgEtiquette,
+    expression: avgExpression,
+    clarity: avgClarity,
+    learnedWords: progress?.passDeckCount ?? 0,
+    completedSimulations: scoreData?.count ?? progress?.simulCount ?? 0,
   };
 };
 
@@ -38,7 +65,7 @@ export function useDashboard() {
   const [selectedEmployee, setSelectedEmployee] = useState<EmployeeDetailData | null>(null);
 
   useEffect(() => {
-    const fetchEmployees = async () => {
+    const fetchData = async () => {
       const companyId = userInfo?.company?.companyId;
       if (!companyId) {
         setIsLoading(false);
@@ -48,19 +75,53 @@ export function useDashboard() {
 
       try {
         setIsLoading(true);
-        const response = await companyApi.getEmployees(companyId);
-        const mappedEmployees = response.employees.map(mapEmployeeToData);
+
+        // 1. 직원 목록 조회
+        const employeeResponse = await companyApi.getEmployees(companyId);
+        const employeeList = employeeResponse.employees;
+
+        // 2. OJT 진행상황 조회
+        let progressMap = new Map<string, OjtProgressDto>();
+        try {
+          const progressResponse = await ojtApi.getCompanyOjtProgressList();
+          progressResponse.progressList.forEach((p) => {
+            progressMap.set(p.userId, p);
+          });
+        } catch (err) {
+          console.warn('Failed to fetch OJT progress:', err);
+        }
+
+        // 3. 각 직원의 시뮬레이션 점수 조회
+        const scoresMap = new Map<string, { scores: EvaluationScoreDto[]; count: number }>();
+        await Promise.all(
+          employeeList.map(async (emp) => {
+            try {
+              const scoreResponse = await simulationApi.getSimulationScores(emp.userId);
+              scoresMap.set(emp.userId, {
+                scores: scoreResponse.evaluationDto,
+                count: scoreResponse.completeSimulCount,
+              });
+            } catch (err) {
+              console.warn(`Failed to fetch scores for ${emp.userId}:`, err);
+            }
+          })
+        );
+
+        // 4. 데이터 매핑
+        const mappedEmployees = employeeList.map((emp) =>
+          mapEmployeeToData(emp, progressMap, scoresMap)
+        );
         setEmployees(mappedEmployees);
         setError(null);
       } catch (err) {
-        console.error('Failed to fetch employees:', err);
-        setError('직원 목록을 불러오는데 실패했습니다.');
+        console.error('Failed to fetch dashboard data:', err);
+        setError('대시보드 데이터를 불러오는데 실패했습니다.');
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchEmployees();
+    fetchData();
   }, [userInfo?.company?.companyId]);
 
   const handleEmployeeClick = async (employee: DashboardEmployeeData) => {
@@ -72,13 +133,13 @@ export function useDashboard() {
       setSelectedEmployee({
         employeeId: employee.employeeId,
         name: detail.name,
-        comprehension: 0,
-        accuracy: 0,
-        mannerScore: Math.round(detail.mannerTemp),
-        expression: 0,
-        clarity: 0,
-        learnedWords: 0,
-        completedSimulations: 0,
+        comprehension: employee.comprehension,
+        accuracy: employee.accuracy,
+        mannerScore: employee.mannerScore, // 시뮬레이션 공적 매너 점수 사용
+        expression: employee.expression,
+        clarity: employee.clarity,
+        learnedWords: employee.learnedWords,
+        completedSimulations: employee.completedSimulations,
       });
       setIsModalOpen(true);
     } catch (err) {

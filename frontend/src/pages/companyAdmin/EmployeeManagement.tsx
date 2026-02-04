@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { companyApi } from '@/features/company/api/companyApi';
+import { ojtApi } from '@/features/ojt/api/ojtApi';
 import type { EmployeeSummaryDto } from '@/features/company/types/company.types';
+import type { OjtProgressDto } from '@/features/ojt/api/ojtApi';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
 import { toast } from 'sonner';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
@@ -9,14 +11,6 @@ import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 // ============================================
 // 타입 정의
 // ============================================
-
-/** 회원가입 승인 대기 직원 */
-interface PendingEmployee {
-  id: string;
-  employeeId: string;
-  name: string;
-  joinDate: string;
-}
 
 /** 등록된 임직원 */
 interface Employee {
@@ -26,43 +20,29 @@ interface Employee {
   rank: string | null;
   progress: number;
   isCompleted: boolean;
+  isActive: boolean; // 수료 요건 충족 여부
+  policyId: string | null;
 }
 
 // API 응답을 프론트엔드 타입으로 변환
-const mapEmployeeToData = (employee: EmployeeSummaryDto): Employee => {
+const mapEmployeeToData = (
+  employee: EmployeeSummaryDto,
+  progressMap: Map<string, OjtProgressDto>
+): Employee => {
+  const progress = progressMap.get(employee.userId);
   return {
     id: employee.userId,
     employeeId: employee.userId.slice(0, 8),
     name: employee.name,
     rank: employee.rank,
-    progress: 0, // TODO: 백엔드에서 진행율 API 추가 시 연동
-    isCompleted: false, // TODO: 백엔드에서 수료 상태 API 추가 시 연동
+    progress: progress?.totalScore ?? 0,
+    isCompleted: progress?.completedAt != null,
+    isActive: progress?.isActive ?? false, // 수료 요건 충족 여부
+    policyId: progress?.policyId ?? null,
   };
 };
 
-// ============================================
-// 회원가입 승인 대기 행 컴포넌트
-// ============================================
 
-interface PendingRowProps {
-  employee: PendingEmployee;
-  isSelected: boolean;
-  onSelect: (id: string) => void;
-}
-
-function PendingRow({ employee, isSelected, onSelect }: PendingRowProps) {
-  return (
-    <div
-      className={`grid grid-cols-3 py-3 px-4 cursor-pointer transition-colors ${isSelected ? 'bg-blue-50' : 'hover:bg-gray-50'
-        }`}
-      onClick={() => onSelect(employee.id)}
-    >
-      <div className="font-medium text-text-light">{employee.employeeId}</div>
-      <div className="font-medium text-text-light">{employee.name}</div>
-      <div className="text-gray-600">{employee.joinDate}</div>
-    </div>
-  );
-}
 
 // ============================================
 // 임직원 목록 행 컴포넌트
@@ -71,10 +51,12 @@ function PendingRow({ employee, isSelected, onSelect }: PendingRowProps) {
 interface EmployeeRowProps {
   employee: Employee;
   onDelete: (id: string) => void;
+  onCertify: (employee: Employee) => void;
   isDeleting: boolean;
+  isCertifying: boolean;
 }
 
-function EmployeeRow({ employee, onDelete, isDeleting }: EmployeeRowProps) {
+function EmployeeRow({ employee, onDelete, onCertify, isDeleting, isCertifying }: EmployeeRowProps) {
   return (
     <div className="bg-card-light rounded-lg shadow-custom p-4 md:px-6 md:py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center border border-transparent hover:border-primary/20 transition-all">
       {/* 사원번호 */}
@@ -96,13 +78,23 @@ function EmployeeRow({ employee, onDelete, isDeleting }: EmployeeRowProps) {
 
       {/* 수료 요건 충족 */}
       <div className="col-span-2 text-center font-medium text-text-light">
-        {employee.isCompleted ? 'Y' : 'N'}
+        {employee.isActive ? 'Y' : 'N'}
       </div>
 
       {/* 액션 버튼 */}
       <div className="col-span-2 flex justify-end space-x-2">
-        <button className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium rounded transition-colors">
-          수료
+        <button
+          className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={() => onCertify(employee)}
+          disabled={employee.isCompleted || isCertifying || !employee.policyId || !employee.isActive}
+          title={
+            employee.isCompleted ? '이미 수료됨'
+              : !employee.policyId ? '정책이 없습니다'
+                : !employee.isActive ? '수료 요건 미충족'
+                  : '수료 처리'
+          }
+        >
+          {isCertifying ? <LoadingSpinner size="xs" /> : employee.isCompleted ? '수료됨' : '수료'}
         </button>
         <button
           className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium rounded transition-colors disabled:opacity-50"
@@ -127,15 +119,12 @@ export function EmployeeManagement() {
   // 검색어 상태
   const [searchTerm, setSearchTerm] = useState('');
 
-  // 선택된 승인 대기 직원 ID
-  const [selectedPendingId, setSelectedPendingId] = useState<string | null>(null);
-
   // 직원 데이터 상태
   const [employees, setEmployees] = useState<Employee[]>([]);
-  const [pendingEmployees] = useState<PendingEmployee[]>([]); // TODO: 승인 대기 API 연동
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [certifyingId, setCertifyingId] = useState<string | null>(null);
 
   // 페이지네이션 상태
   const [currentPage, setCurrentPage] = useState(1);
@@ -153,8 +142,25 @@ export function EmployeeManagement() {
 
       try {
         setIsLoading(true);
+
+        // 1. 직원 목록 조회
         const response = await companyApi.getEmployees(companyId);
-        const mappedEmployees = response.employees.map(mapEmployeeToData);
+
+        // 2. OJT 진행상황 조회
+        let progressMap = new Map<string, OjtProgressDto>();
+        try {
+          const progressResponse = await ojtApi.getCompanyOjtProgressList();
+          progressResponse.progressList.forEach((p) => {
+            progressMap.set(p.userId, p);
+          });
+        } catch (err) {
+          console.warn('Failed to fetch OJT progress:', err);
+        }
+
+        // 3. 데이터 매핑
+        const mappedEmployees = response.employees.map((emp) =>
+          mapEmployeeToData(emp, progressMap)
+        );
         setEmployees(mappedEmployees);
         setError(null);
       } catch (err) {
@@ -167,6 +173,7 @@ export function EmployeeManagement() {
 
     fetchEmployees();
   }, [userInfo?.company?.companyId]);
+
 
   // 검색 필터링된 직원 목록
   const filteredEmployees = employees.filter(
@@ -201,6 +208,36 @@ export function EmployeeManagement() {
     }
   };
 
+  // 수료 핸들러
+  const handleCertifyEmployee = async (employee: Employee) => {
+    const companyId = userInfo?.company?.companyId;
+    if (!companyId || !employee.policyId) return;
+
+    if (!confirm(`${employee.name}님을 수료 처리하시겠습니까?`)) return;
+
+    try {
+      setCertifyingId(employee.id);
+      await ojtApi.issueCertification({
+        userId: employee.id,
+        companyId: companyId,
+        policyId: employee.policyId,
+        finalScore: employee.progress,
+      });
+      // 수료 완료 후 상태 업데이트
+      setEmployees((prev) =>
+        prev.map((emp) =>
+          emp.id === employee.id ? { ...emp, isCompleted: true } : emp
+        )
+      );
+      toast.success(`${employee.name}님이 수료 처리되었습니다.`);
+    } catch (err) {
+      console.error('Failed to certify employee:', err);
+      toast.error('수료 처리에 실패했습니다.');
+    } finally {
+      setCertifyingId(null);
+    }
+  };
+
   // 로딩 상태
   if (isLoading) {
     return (
@@ -222,56 +259,7 @@ export function EmployeeManagement() {
   }
 
   return (
-    <div className="px-8 pb-12 max-w-7xl mx-auto w-full space-y-8">
-      {/* ===== 회원가입 승인 관리 섹션 ===== */}
-      <section>
-        <h2 className="text-lg font-bold text-text-light mb-4">회원가입 승인 관리</h2>
-        <div className="bg-card-light rounded-xl shadow-custom border border-gray-100 p-6 min-h-[320px] relative flex flex-col">
-          {/* 테이블 헤더 */}
-          <div className="grid grid-cols-3 text-sm font-medium text-gray-500 border-b border-gray-100 pb-3 mb-4">
-            <div className="pl-4">사원번호</div>
-            <div>이름</div>
-            <div>가입일</div>
-          </div>
-
-          {/* 승인 대기 목록 또는 빈 상태 */}
-          <div className="flex-1">
-            {pendingEmployees.length > 0 ? (
-              <div className="divide-y divide-gray-100">
-                {pendingEmployees.map((emp) => (
-                  <PendingRow
-                    key={emp.id}
-                    employee={emp}
-                    isSelected={selectedPendingId === emp.id}
-                    onSelect={setSelectedPendingId}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="flex items-center justify-center h-full text-gray-400">
-                승인 대기 중인 직원이 없습니다.
-              </div>
-            )}
-          </div>
-
-          {/* 승인/거부 버튼 */}
-          <div className="absolute bottom-6 right-6 flex space-x-2">
-            <button
-              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded transition-colors disabled:opacity-50"
-              disabled={!selectedPendingId}
-            >
-              승인
-            </button>
-            <button
-              className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium rounded transition-colors disabled:opacity-50"
-              disabled={!selectedPendingId}
-            >
-              거부
-            </button>
-          </div>
-        </div>
-      </section>
-
+    <div className="px-8 pb-12 max-w-7xl mx-auto w-full">
       {/* ===== 임직원 목록 섹션 ===== */}
       <section>
         {/* 섹션 헤더 + 검색 */}
@@ -313,7 +301,9 @@ export function EmployeeManagement() {
                 key={employee.id}
                 employee={employee}
                 onDelete={handleDeleteEmployee}
+                onCertify={handleCertifyEmployee}
                 isDeleting={deletingId === employee.id}
+                isCertifying={certifyingId === employee.id}
               />
             ))
           ) : (

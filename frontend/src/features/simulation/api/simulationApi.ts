@@ -85,6 +85,23 @@ export interface ScenarioRequestParams {
     difficulty?: string;
 }
 
+/** 평가 점수 DTO */
+export interface EvaluationScoreDto {
+    evaluationId: string;
+    scoreComprehension: number;  // 이해력
+    scoreAccuracy: number;       // 정확도
+    scoreEtiquette: number;      // 공적 매너
+    scoreExpression: number;     // 표현력
+    scoreClarity: number;        // 명확도
+    createdAt: string;
+}
+
+/** 시뮬레이션 점수 응답 DTO */
+export interface SimulationScoreResponseDto {
+    completeSimulCount: number;
+    evaluationDto: EvaluationScoreDto[];
+}
+
 // ============================================
 // API
 // ============================================
@@ -120,6 +137,14 @@ export const simulationApi = {
     getSimulationDetail: async (simulAttemptId: string) => {
         const response = await axiosInstance.get<ResponseDto<SimulationResultDetailResponseDto>>(`/simulations/attempts/${simulAttemptId}/result`);
         return response.data.data;
-    }
+    },
+
+    // Get user's simulation evaluation scores
+    getSimulationScores: async (userId: string): Promise<SimulationScoreResponseDto> => {
+        const response = await axiosInstance.get<ResponseDto<SimulationScoreResponseDto>>(
+            `/simulations/scores/${userId}`
+        );
+        return response.data.data ?? { completeSimulCount: 0, evaluationDto: [] };
+    },
 };
 
