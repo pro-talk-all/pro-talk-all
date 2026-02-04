@@ -21,8 +21,12 @@ public class SimulationRequestDto {
 
     @NotBlank(message = "메일 채널은 제목이 필수입니다.")
     @Size(max = 255, message = "메일 제목은 최대 255자까지 가능합니다.")
+    @Size(max = 255, message = "메일 제목은 최대 255자까지 가능합니다.")
     private String userSubject;
 
+    private List<@Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
+        message = "이메일 형식이 올바르지 않습니다.") String> userRecipients;
+    
     private List<@Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
         message = "이메일 형식이 올바르지 않습니다.") String> userCc;
 

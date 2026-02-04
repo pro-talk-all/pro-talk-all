@@ -8,7 +8,7 @@ const mapScenarioToSimulation = (scenario: ScenarioResponseDto): Simulation => {
     return {
         id: scenario.scenarioId,
         type: 'mail',
-        category: scenario.category.toLowerCase() as 'boss' | 'professor',
+        category: scenario.category.toUpperCase() as 'STUDENT' | 'NEW_EMPLOYEE' | 'COMPANY',
         title: scenario.title,
         description: scenario.description,
         score: scenario.score > 0 ? scenario.score : undefined,

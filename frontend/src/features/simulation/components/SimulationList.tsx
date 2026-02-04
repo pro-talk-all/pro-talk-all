@@ -19,8 +19,9 @@ export const SimulationList = ({ simulations, onSelect }: SimulationListProps) =
     });
 
     const categories: { key: SimulationCategory; label: string }[] = [
-        { key: 'boss', label: '직장 상사' },
-        { key: 'professor', label: '교수님' },
+        { key: 'STUDENT', label: '대학생활' },
+        { key: 'NEW_EMPLOYEE', label: '신입사원' },
+        { key: 'COMPANY', label: '회사생활' },
     ];
 
     return (

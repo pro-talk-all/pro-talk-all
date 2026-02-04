@@ -29,6 +29,7 @@ public class SimulationResultDetailResponseDto { // 이전 시뮬레이션 기�
 
     // 사용자가 보낸 메일 정보
     private String userSubject;
+    private String userRecipients;
     private String userCc;
     private String userBcc;
     private String attachmentTitle;
@@ -38,11 +39,14 @@ public class SimulationResultDetailResponseDto { // 이전 시뮬레이션 기�
 
     // AI 분석 리포트
     private List<String> feedbackReasons;
+    private EvaluationScoreDto evaluationScore;
 
-    public static SimulationResultDetailResponseDto from(SimulationAttemptEntity entity, SimulationAttemptEntity feedbackReasons) {
-        List<String> requirements = Arrays.stream(entity.getSimulQuestion().split("\n"))
-            .filter(s -> !s.isBlank())
-            .toList();
+    public static SimulationResultDetailResponseDto from(SimulationAttemptEntity entity, List<String> feedbackReasons, EvaluationScoreDto evaluationScore) {
+        List<String> requirements = entity.getSimulQuestion() != null ? 
+            Arrays.stream(entity.getSimulQuestion().split("\n"))
+                .filter(s -> !s.isBlank())
+                .toList() 
+            : List.of();
 
         return SimulationResultDetailResponseDto.builder()
             .simulAttemptId(entity.getSimulAttemptId())
@@ -53,11 +57,13 @@ public class SimulationResultDetailResponseDto { // 이전 시뮬레이션 기�
             .senderEmail(entity.getUser().getEmail())
             .recipientRole(entity.getRecipientRole())
             .userSubject(entity.getUserSubject())
+            .userRecipients(entity.getUserRecipients())
             .userCc(entity.getUserCc())
             .userBcc(entity.getUserBcc())
             .attachmentTitle(entity.getAttachmentTitle())
             .inputContent(entity.getInputContent())
-            .feedbackReasons(Arrays.stream(feedbackReasons.getAiTotalContent().split("\n")).toList())
+            .feedbackReasons(feedbackReasons)
+            .evaluationScore(evaluationScore)
             .build();
     }
 }

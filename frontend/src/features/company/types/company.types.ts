@@ -52,3 +52,14 @@ export interface AddEmployeeRequestDto {
     phoneNumber?: string;
     rankId?: string;
 }
+
+// 기업 정보 DTO
+export interface CompanyDto {
+    companyId: string;
+    companyName: string;
+}
+
+// 기업 목록 응답
+export interface CompanyListResponseDto {
+    companies: CompanyDto[];
+}
