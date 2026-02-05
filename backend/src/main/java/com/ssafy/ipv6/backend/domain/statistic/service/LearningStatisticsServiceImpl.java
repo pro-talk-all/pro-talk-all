@@ -60,7 +60,17 @@ public class LearningStatisticsServiceImpl implements LearningStatisticsService{
         authService.validateSelfOrAdmin(loginUser, userId);
 
         LearningStatisticsEntity statistics = learningStatisticsRepository.findByUserId(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.STATISTICS_NOT_FOUND));
+                .orElseGet(() -> {
+                    LearningStatisticsEntity newStatistics = LearningStatisticsEntity.builder()
+                            .userId(userId)
+                            .scoreComprehension(36)
+                            .scoreAccuracy(36)
+                            .scoreEtiquette(36)
+                            .scoreExpression(36)
+                            .scoreClarity(36)
+                            .build();
+                    return learningStatisticsRepository.save(newStatistics);
+                });
 
         // 1. 모든 학습 기록 가져오기 (날짜별 카운트 & 상세 정보)
         Map<LocalDate, Integer> dailyCountMap = new HashMap<>(); // 전체 활동량 (잔디용)

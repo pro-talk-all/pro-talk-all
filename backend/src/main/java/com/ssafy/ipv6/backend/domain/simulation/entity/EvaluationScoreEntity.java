@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.domain.simulation.entity;
 
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
+import com.ssafy.ipv6.backend.domain.ai.dto.response.FeedbackResponseDto;
 import jakarta.persistence.Entity;
 
 import jakarta.persistence.*;
@@ -42,4 +43,16 @@ public class EvaluationScoreEntity extends BaseEntity {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "simul_attempt_id")
     private SimulationAttemptEntity simulationAttempt; // 시뮬레이션시도코드
+
+    public static EvaluationScoreEntity from(SimulationAttemptEntity attempt,
+                                              FeedbackResponseDto.EvaluationDetails evaluation) {
+        return EvaluationScoreEntity.builder()
+                .scoreComprehension(evaluation.getScoreComprehension())
+                .scoreAccuracy(evaluation.getScoreAccuracy())
+                .scoreEtiquette(evaluation.getScoreEtiquette())
+                .scoreExpression(evaluation.getScoreExpression())
+                .scoreClarity(evaluation.getScoreClarity())
+                .simulationAttempt(attempt)
+                .build();
+    }
 }
