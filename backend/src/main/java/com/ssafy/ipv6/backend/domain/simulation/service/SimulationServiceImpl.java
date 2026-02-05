@@ -17,6 +17,7 @@ import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.SimulationAttemptEntity;
 import com.ssafy.ipv6.backend.domain.simulation.repository.ScenarioRepository;
 import com.ssafy.ipv6.backend.domain.simulation.repository.SimulationScoreRepository;
+import com.ssafy.ipv6.backend.domain.ojt.progress.service.UserOjtProgressService;
 import com.ssafy.ipv6.backend.domain.statistic.service.LearningStatisticsService;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
@@ -40,6 +41,7 @@ public class SimulationServiceImpl implements SimulationService {
     private final EvaluationScoreRespository evaluationScoreRespository;
     private final AiService aiService;
     private final LearningStatisticsService learningStatisticsService;
+    private final UserOjtProgressService userOjtProgressService; // NEW INJECTION
     private final ObjectMapper objectMapper;
 
     // 조건에 맞는 시나리오 조회
@@ -129,6 +131,9 @@ public class SimulationServiceImpl implements SimulationService {
         // 통계 정보 업데이트
         learningStatisticsService.applySimulationResult(userId,
                 SimulationScoresResponseDto.from(aiResponse.getEvaluation()));
+
+        // OJT 진행 상태 업데이트
+        userOjtProgressService.updateProgressAfterSimulation(userId, aiResponse.getTotalScore());
 
         evaluationScoreRespository.save(EvaluationScoreEntity.from(simulationAttemptEntity, aiResponse.getEvaluation()));
     }

@@ -12,4 +12,8 @@ public interface UserOjtProgressService {
     CompanyOjtProgressListResponseDto getCompanyOjtProgressList(LoginUserDto loginUser);
     UserOjtProgressListResponseDto getUserOjtProgressList(LoginUserDto loginUser, UUID userId);
     OjtProgressResponseDto getUserOjtProgress(LoginUserDto loginUser, UUID userId);
+
+    void updateProgressAfterSimulation(UUID userId, Integer score);
+
+    void updateProgressAfterVocabTest(UUID userId, boolean isPassed);
 }

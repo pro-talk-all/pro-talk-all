@@ -63,11 +63,11 @@ public class LearningStatisticsServiceImpl implements LearningStatisticsService{
                 .orElseGet(() -> {
                     LearningStatisticsEntity newStatistics = LearningStatisticsEntity.builder()
                             .userId(userId)
-                            .scoreComprehension(36)
-                            .scoreAccuracy(36)
-                            .scoreEtiquette(36)
-                            .scoreExpression(36)
-                            .scoreClarity(36)
+                            .scoreComprehension(0)
+                            .scoreAccuracy(0)
+                            .scoreEtiquette(0)
+                            .scoreExpression(0)
+                            .scoreClarity(0)
                             .build();
                     return learningStatisticsRepository.save(newStatistics);
                 });

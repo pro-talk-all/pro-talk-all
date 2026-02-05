@@ -1,5 +1,6 @@
 import axiosInstance from '@/shared/api/axiosInstance';
 import type { ResponseDto } from '@/shared/types/response.types';
+import type { PolicyEntity } from '@/features/companySetting/api/policyApi';
 
 // ============================================
 // OJT Progress 타입 정의
@@ -99,5 +100,16 @@ export const ojtApi = {
             finalScore: params.finalScore,
             issuedAt: new Date().toISOString(),
         });
+    },
+
+    /**
+     * 특정 OJT 정책 조회
+     * GET /ojt/policy/{policyId}
+     */
+    getCompanyOjtPolicyById: async (policyId: string): Promise<PolicyEntity> => {
+        const response = await axiosInstance.get<ResponseDto<PolicyEntity>>(
+            `/ojt/policy/${policyId}`
+        );
+        return response.data.data!;
     },
 };
