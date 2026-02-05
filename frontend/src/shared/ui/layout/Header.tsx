@@ -43,7 +43,7 @@ export const Header = ({ userType: initialUserType }: HeaderProps) => {
     }
 
     return (
-        <header className="h-14 bg-[#EFEFEF] flex items-center justify-between px-8 fixed top-0 left-0 right-0 z-50 shadow-sm">
+        <header className="h-14 bg-[#EFEFEF] flex items-center justify-between px-8 fixed top-0 left-0 right-0 z-50 border border-1 border-[#D9D9D9]">
             {/* 로고 */}
             <div
                 className="flex items-center gap-2 cursor-pointer"
