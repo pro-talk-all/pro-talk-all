@@ -56,14 +56,13 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
     @Override
     @Transactional(readOnly = true) // Added readOnly for this method
     public CompanyOjtPolicyEntity getCompanyOjtPolicyById(String policyId, LoginUserDto loginUser) {
-        UUID companyId = loginUser.getCompanyId();
-        authService.validateCompanyAdmin(loginUser, companyId);
-
         UUID policyUuid = UUID.fromString(policyId);
         CompanyOjtPolicyEntity policy = companyOjtPolicyRepository.findById(policyUuid)
                 .orElseThrow(() -> new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND));
 
-        if (!policy.getCompanyId().equals(companyId)) {
+        // 회사 관리자뿐 아니라 같은 회사 소속 사용자도 조회 가능하도록 허용
+        UUID loginCompanyId = loginUser.getCompanyId();
+        if (loginCompanyId == null || !policy.getCompanyId().equals(loginCompanyId)) {
             throw new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND);
         }
 

@@ -179,7 +179,7 @@ public class VocabTestServiceImpl implements VocabTestService {
 
         return VocabTestSubmitResponseDto.builder()
             .correctCount(after.getCorrectCount())
-            .totalCount(totalCount)
+            .totalCount(after.getDeck().getWordsCount())
             .wrongVocabs(wrongVocabs)
             .build();
     }
@@ -215,7 +215,7 @@ public class VocabTestServiceImpl implements VocabTestService {
             if (deck.getOwnerCompanyId() == null || !user.getCompanyId().equals(deck.getOwnerCompanyId())){
                 throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
             }
-        } else if (deckType.equals("PRIVATE")){ // 개인 단어장, 소유자와 사용자 일치 필수
+        } else  if (deckType.equals("PRIVATE")){ // 개인 단어장, 소유자와 사용자 일치 필수
             if (!deck.getOwnerUserId().equals(user.getUserId())){
                 throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
             }
