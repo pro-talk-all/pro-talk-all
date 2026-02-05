@@ -13,7 +13,7 @@ import type { PolicyEntity } from '@/features/companySetting/api/policyApi';
 import type { DashboardEmployeeData } from './types';
 import type { EmployeeDetailData } from '../EmployeeDetailModal';
 
-// OJT 진행상황과 시뮬레이션 점수를 매핑하여 DashboardEmployeeData로 변환
+// OJT 진행상황을 DashboardEmployeeData로 변환
 const mapEmployeeToData = async (
   employee: EmployeeSummaryDto,
   progressMap: Map<string, OjtProgressDto>,
@@ -147,7 +147,7 @@ export function useDashboard() {
 
       if (!companyId) {
         setIsLoading(false);
-        setError('기업 정보를 찾을 수 없습니다.');
+        setError('기업 ?�보�?찾을 ???�습?�다.');
         return;
       }
 
@@ -161,7 +161,7 @@ export function useDashboard() {
           employeeList = employeeResponse.employees;
         } catch (err) {
           console.warn('Failed to fetch employee list:', err);
-          // 직원이 없는 경우 에러 처리 대신 빈 배열로 진행
+          // 직원???�는 경우 ?�러 처리 ?�??�?배열�?진행
         }
 
 
@@ -179,7 +179,7 @@ export function useDashboard() {
         } catch (err) {
           console.warn('Failed to fetch policies:', err);
         }
-        // 3. OJT 진행상황 조회
+        // 3. OJT 진행?�황 조회
         let progressMap = new Map<string, OjtProgressDto>();
         try {
           const progressResponse = await ojtApi.getCompanyOjtProgressList();
@@ -190,7 +190,7 @@ export function useDashboard() {
           console.warn('Failed to fetch OJT progress:', err);
         }
 
-        // 4. 각 직원의 시뮬레이션 점수 및 학습 통계 조회
+        // 4. �?직원???��??�이???�수 �??�습 ?�계 조회
         const scoresMap = new Map<string, { scores: EvaluationScoreDto[]; count: number }>();
         const learningStatisticsMap = new Map<string, LearningStatisticsResponseDto>();
 
@@ -216,8 +216,8 @@ export function useDashboard() {
               learningStatisticsMap.set(emp.userId, learningStatsResponse);
             } catch (err) {
               console.warn(`Failed to fetch learning statistics for ${emp.userId}:`, err);
-              // 학습 통계를 가져오지 못하더라도 전체 대시보드 로딩을 실패로 처리하지 않고
-              // 기본값으로 진행 (LearningStatisticsResponseDto의 모든 필드를 0 또는 빈 배열로 초기화)
+              // ?�습 ?�계�?가?�오지 못하?�라???�체 ?�?�보??로딩???�패�?처리?��? ?�고
+              // 기본값으�?진행 (LearningStatisticsResponseDto??모든 ?�드�?0 ?�는 �?배열�?초기??
               learningStatisticsMap.set(emp.userId, {
                 scoreComprehension: 0,
                 scoreAccuracy: 0,
@@ -233,7 +233,7 @@ export function useDashboard() {
           })
         );
 
-        // 5. 데이터 매핑
+        // 5. ?�이??매핑
         const mappedEmployees = await Promise.all(
           employeeList.map(async (emp) =>
             mapEmployeeToData(emp, progressMap, scoresMap, learningStatisticsMap, allPoliciesMap, activePolicies)
@@ -245,7 +245,7 @@ export function useDashboard() {
         setError(null);
       } catch (err) {
         console.error('Failed to fetch dashboard data:', err);
-        setError('대시보드 데이터를 불러오는데 실패했습니다.');
+        setError('?�?�보???�이?��? 불러?�는???�패?�습?�다.');
       } finally {
         setIsLoading(false);
       }
@@ -280,7 +280,7 @@ export function useDashboard() {
         name: detail.name,
         comprehension: employee.comprehension,
         accuracy: employee.accuracy,
-        mannerScore: employee.mannerScore, // 시뮬레이션 공적 매너 점수 사용
+        mannerScore: employee.mannerScore, // ?��??�이??공적 매너 ?�수 ?�용
         expression: employee.expression,
         clarity: employee.clarity,
         learnedWords: employee.learnedWords,
@@ -314,3 +314,4 @@ export function useDashboard() {
     handleEmployeeClick
   };
 }
+

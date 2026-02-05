@@ -10,7 +10,8 @@ export interface DashboardEmployeeData {
   clarity: number;
   learnedWords: number;
   completedSimulations: number;
-  policyId?: string; // Add policyId here
+  policyId?: string;
   ojtProgressPercentage: number;
-
+  integratedCompletionRate: number;
+  streakDays: number;
 }

@@ -95,7 +95,7 @@ public class OjtController {
     @Operation(summary = "기업 OJT 인증서 발급", description = "사용자에게 OJT 인증서를 발급할 수 있습니다.")
     @PostMapping("/certification/{userId}")
     public ResponseEntity<ResponseDto<OjtCertificationResponseDto>> registUserOjtCertification(
-            @Valid UserOjtCertificationRequestDto request,
+            @Valid @RequestBody UserOjtCertificationRequestDto request,
             @LoginUser LoginUserDto loginUser) {
         OjtCertificationResponseDto response = ojtCertificationService.registUserOjtCertification(request, loginUser);
 

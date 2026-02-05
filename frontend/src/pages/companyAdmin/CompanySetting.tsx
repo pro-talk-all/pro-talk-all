@@ -95,7 +95,7 @@ export function CompanySetting() {
   }, []);
 
   // 정책 등록 핸들러
-  const handlePolicySubmit = async (newPolicy: Omit<CompanyPolicy, "id" | "isActive">) => {
+  const handlePolicySubmit = async (newPolicy: Omit<CompanyPolicy, "id" | "active">) => {
     try {
       await policyApi.registerPolicy({
         year: newPolicy.year,
