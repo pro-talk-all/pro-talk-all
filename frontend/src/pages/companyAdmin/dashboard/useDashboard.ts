@@ -19,27 +19,12 @@ const mapEmployeeToData = async (
   progressMap: Map<string, OjtProgressDto>,
   scoresMap: Map<string, { scores: EvaluationScoreDto[]; count: number }>,
   learningStatisticsMap: Map<string, LearningStatisticsResponseDto>,
-  activePolicies: PolicyEntity[]
+  allPoliciesMap: Map<string, PolicyEntity>, // Changed from activePolicies
+  activePolicies: PolicyEntity[] // Keep this for integratedCompletionRate calculation
 ): Promise<DashboardEmployeeData> => {
   const progress = progressMap.get(employee.userId);
   const scoreData = scoresMap.get(employee.userId);
   const learningStats = learningStatisticsMap.get(employee.userId);
-
-  // 평균 점수 계산
-  let avgComprehension = 0;
-  let avgAccuracy = 0;
-  let avgEtiquette = 0;
-  let avgExpression = 0;
-  let avgClarity = 0;
-
-  if (scoreData && scoreData.scores.length > 0) {
-    const scores = scoreData.scores;
-    avgComprehension = Math.round(scores.reduce((sum, s) => sum + s.scoreComprehension, 0) / scores.length);
-    avgAccuracy = Math.round(scores.reduce((sum, s) => sum + s.scoreAccuracy, 0) / scores.length);
-    avgEtiquette = Math.round(scores.reduce((sum, s) => sum + s.scoreEtiquette, 0) / scores.length);
-    avgExpression = Math.round(scores.reduce((sum, s) => sum + s.scoreExpression, 0) / scores.length);
-    avgClarity = Math.round(scores.reduce((sum, s) => sum + s.scoreClarity, 0) / scores.length);
-  }
 
   let integratedCompletionRate = 0;
   if (activePolicies.length > 0) {
@@ -69,26 +54,12 @@ const mapEmployeeToData = async (
   // This will store the policy that is actually used for calculation
   let policyForCalculation: PolicyEntity | undefined;
 
-  if (progress) { // Only proceed if there's progress data for the employee
-    // 1. Try to find the policy in the currently active and effective policies
-    policyForCalculation = activePolicies.find(
-      (policy) => policy.policyId === progress.policyId
-    );
+  if (progress && progress.policyId) { // Only proceed if there's progress data and a policyId for the employee
+    // Find the policy in the pre-fetched allPoliciesMap
+    policyForCalculation = allPoliciesMap.get(progress.policyId);
 
-    // 2. If not found among active policies, try to fetch it by ID (historical policy)
-    if (!policyForCalculation) {
-      try {
-        policyForCalculation = await ojtApi.getCompanyOjtPolicyById(progress.policyId);
-        // Add a console log here to indicate a historical policy was loaded
-        console.log(`DEBUG: Loaded historical policy for ${employee.name} (ID: ${employee.userId}) with policyId: ${progress.policyId}`);
-      } catch (err) {
-        console.warn(`Failed to fetch historical policy for ${employee.name} (ID: ${employee.userId}) with policyId: ${progress.policyId}:`, err);
-        // If historical policy fetching fails, policyForCalculation remains undefined
-      }
-    }
-
-    // 3. Perform calculation if a policyForCalculation is found
     if (policyForCalculation) {
+      // 3. Perform calculation if a policyForCalculation is found
       let policyOjtProgress = 0;
       let componentsCount = 0;
       let passDeckProgress = 0;
@@ -126,12 +97,12 @@ const mapEmployeeToData = async (
       }
       ojtProgressPercentage = policyOjtProgress;
     } else {
-      // Log if no policy (active or historical) was found
-      console.warn(`No policy (active or historical) found for progress.policyId: ${progress?.policyId} for employee ${employee.name} (ID: ${employee.userId}). OJT progress will be 0%.`);
+      // Log if no policy (active or historical) was found in allPoliciesMap
+      console.warn(`No policy found in allPoliciesMap for progress.policyId: ${progress.policyId} for employee ${employee.name} (ID: ${employee.userId}). OJT progress will be 0%.`);
     }
   } else {
-    // Log if no progress data was found for the employee
-    console.warn(`No OJT progress data found for employee ${employee.name} (ID: ${employee.userId}). OJT progress will be 0%.`);
+    // Log if no progress data or policyId was found for the employee
+    console.warn(`No OJT progress data or policyId found for employee ${employee.name} (ID: ${employee.userId}). OJT progress will be 0%.`);
   }
   console.log("DEBUG: Final ojtProgressPercentage:", ojtProgressPercentage);
 
@@ -140,21 +111,11 @@ const mapEmployeeToData = async (
     employeeId: employee.userId.slice(0, 8),
     name: employee.name,
     progress: progress?.totalScore ?? 0,
-    comprehension: avgComprehension,
-    accuracy: avgAccuracy,
-    mannerScore: learningStats
-      ? Math.round(
-          (learningStats.scoreComprehension +
-            learningStats.scoreAccuracy +
-            learningStats.scoreEtiquette +
-            learningStats.scoreExpression +
-            learningStats.scoreClarity) /
-            5
-        )
-      : 0,
-    expression: avgExpression,
-    etiquette: avgEtiquette,
-    clarity: avgClarity,
+    comprehension: learningStats?.scoreComprehension ?? 0, // Use learningStats directly
+    accuracy: learningStats?.scoreAccuracy ?? 0,     // Use learningStats directly
+    mannerScore: learningStats?.scoreEtiquette ?? 0, // Use learningStats directly for etiquette/manner
+    expression: learningStats?.scoreExpression ?? 0, // Use learningStats directly
+    clarity: learningStats?.scoreClarity ?? 0,       // Use learningStats directly
     learnedWords: progress?.passDeckCount ?? 0,
     completedSimulations: scoreData?.count ?? progress?.simulCount ?? 0,
     streakDays: learningStats?.streakDays ?? 0,
@@ -205,31 +166,18 @@ export function useDashboard() {
 
 
         // 2. OJT 정책 목록 조회 및 활성 정책 필터링
+        let allPoliciesMap = new Map<string, PolicyEntity>();
         let activePolicies: PolicyEntity[] = [];
         try {
           const policyListResponse = await policyApi.getPolicies();
-          const today = new Date();
-          activePolicies = policyListResponse.policies.filter((policy) => {
-            const effectiveFrom = new Date(policy.effectiveFrom);
-            const effectiveTo = new Date(policy.effectiveTo);
-            effectiveFrom.setHours(0, 0, 0, 0);
-            effectiveTo.setHours(23, 59, 59, 999);
-            today.setHours(0, 0, 0, 0); // Ensure today is also normalized
-
-            const active = policy.active;
-            const isEffectiveFrom = effectiveFrom <= today;
-            const isEffectiveTo = effectiveTo >= today;
-
-
-            return (
-              active &&
-              isEffectiveFrom &&
-              isEffectiveTo
-            );
+          policyListResponse.policies.forEach((p) => {
+            allPoliciesMap.set(p.policyId, p);
           });
+
+          // Filter for policies where active is true (set by backend's dynamic logic)
+          activePolicies = policyListResponse.policies.filter((policy) => policy.active);
         } catch (err) {
           console.warn('Failed to fetch policies:', err);
-          // 정책을 가져오지 못하더라도 전체 대시보드 로딩을 실패로 처리하지 않고 빈 배열로 진행
         }
         // 3. OJT 진행상황 조회
         let progressMap = new Map<string, OjtProgressDto>();
@@ -288,7 +236,7 @@ export function useDashboard() {
         // 5. 데이터 매핑
         const mappedEmployees = await Promise.all(
           employeeList.map(async (emp) =>
-            mapEmployeeToData(emp, progressMap, scoresMap, learningStatisticsMap, activePolicies)
+            mapEmployeeToData(emp, progressMap, scoresMap, learningStatisticsMap, allPoliciesMap, activePolicies)
           )
         );
         // Sort employees by ojtProgressPercentage in descending order

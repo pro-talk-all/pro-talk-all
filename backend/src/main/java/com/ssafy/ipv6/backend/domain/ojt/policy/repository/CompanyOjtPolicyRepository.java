@@ -16,6 +16,7 @@ import java.util.UUID;
 public interface CompanyOjtPolicyRepository extends JpaRepository<CompanyOjtPolicyEntity, UUID> {
 
     CompanyOjtPolicyEntity findByVersionAndCompanyId(String version, UUID companyId);
+    Optional<CompanyOjtPolicyEntity> findByVersionAndCompanyIdAndYear(String version, UUID companyId, Integer year);
     List<CompanyOjtPolicyEntity> findByCompanyId(UUID companyId);
     Optional<CompanyOjtPolicyEntity> findByPolicyId(UUID policyId);
 

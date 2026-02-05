@@ -30,29 +30,19 @@ interface Employee {
 const mapEmployeeToData = async ( // make it async
   employee: EmployeeSummaryDto,
   progressMap: Map<string, OjtProgressDto>,
-  activePolicies: PolicyEntity[] // Pass active policies
+  allPoliciesMap: Map<string, PolicyEntity>, // Changed from activePolicies
+  activePolicies: PolicyEntity[] // Still need active policies for isOjtActive calculation
 ): Promise<Employee> => { // Return a Promise
   const progress = progressMap.get(employee.userId);
   let ojtProgressPercentage = 0;
   let isOjtActive = false;
   let policyForCalculation: PolicyEntity | undefined;
 
-  if (progress) {
-    // 1. Try to find the policy in the currently active and effective policies
-    policyForCalculation = activePolicies.find(
-      (policy) => policy.policyId === progress.policyId
-    );
+  if (progress && progress.policyId) {
+    // Find the policy in the pre-fetched allPoliciesMap
+    policyForCalculation = allPoliciesMap.get(progress.policyId);
 
-    // 2. If not found among active policies, try to fetch it by ID (historical policy)
-    if (!policyForCalculation) {
-      try {
-        policyForCalculation = await ojtApi.getCompanyOjtPolicyById(progress.policyId);
-      } catch (err) {
-        console.warn(`Failed to fetch policy for ${employee.name} (ID: ${employee.userId}) with policyId: ${progress.policyId}:`, err);
-      }
-    }
-
-    // 3. Perform calculation if a policyForCalculation is found
+    // Perform calculation if a policyForCalculation is found
     if (policyForCalculation) {
       let policyOjtProgress = 0;
       let componentsCount = 0;
@@ -92,12 +82,11 @@ const mapEmployeeToData = async ( // make it async
       ojtProgressPercentage = policyOjtProgress;
 
       // Determine if OJT is active based on policy and progress
-      isOjtActive = progress.isActive && policyForCalculation.active &&
-                    new Date(policyForCalculation.effectiveFrom) <= new Date() &&
-                    new Date(policyForCalculation.effectiveTo) >= new Date();
+      // Check if policyForCalculation is in the activePolicies list
+      isOjtActive = activePolicies.some(p => p.policyId === policyForCalculation?.policyId);
 
     } else {
-      console.warn(`No policy found for progress.policyId: ${progress.policyId} for employee ${employee.name}. OJT progress will be 0%.`);
+      console.warn(`No policy found in allPoliciesMap for progress.policyId: ${progress.policyId} for employee ${employee.name}. OJT progress will be 0%.`);
     }
   } else {
     console.warn(`No OJT progress data found for employee ${employee.name}. OJT progress will be 0%.`);
@@ -220,28 +209,16 @@ export function EmployeeManagement() {
         const response = await companyApi.getEmployees(companyId);
 
         // 2. OJT 정책 목록 조회 및 활성 정책 필터링
+        let allPoliciesMap = new Map<string, PolicyEntity>();
         let activePolicies: PolicyEntity[] = [];
         try {
           const policyListResponse = await policyApi.getPolicies();
-          const today = new Date();
-          activePolicies = policyListResponse.policies.filter((policy) => {
-            const effectiveFrom = new Date(policy.effectiveFrom);
-            const effectiveTo = new Date(policy.effectiveTo);
-            effectiveFrom.setHours(0, 0, 0, 0);
-            effectiveTo.setHours(23, 59, 59, 999);
-            today.setHours(0, 0, 0, 0); // Ensure today is also normalized
-
-            const active = policy.active;
-            const isEffectiveFrom = effectiveFrom <= today;
-            const isEffectiveTo = effectiveTo >= today;
-
-
-            return (
-              active &&
-              isEffectiveFrom &&
-              isEffectiveTo
-            );
+          policyListResponse.policies.forEach((p) => {
+            allPoliciesMap.set(p.policyId, p);
           });
+
+          // Filter for policies where active is true (set by backend's dynamic logic)
+          activePolicies = policyListResponse.policies.filter((policy) => policy.active);
         } catch (err) {
           console.warn('Failed to fetch policies:', err);
         }
@@ -260,7 +237,7 @@ export function EmployeeManagement() {
         // 4. 데이터 매핑
         const mappedEmployees = await Promise.all(
           response.employees.map(async (emp) =>
-            mapEmployeeToData(emp, progressMap, activePolicies)
+            mapEmployeeToData(emp, progressMap, allPoliciesMap, activePolicies)
           )
         );
         // Sort employees by ojtProgressPercentage in descending order

@@ -36,16 +36,14 @@ export function CompanySetting() {
   const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
   const [isCultureFitModalOpen, setIsCultureFitModalOpen] = useState(false);
 
-  // 활성 정책이 있으면 사용, 없으면 가장 최근(첫 번째) 정책을 현재 정책으로 표시
-  const activePolicy = policies.find((p) => p.active) || policies[0] || null;
-  const previousPolicies = policies.filter((p) => p !== activePolicy);
-
+  const [currentActivePolicy, setCurrentActivePolicy] = useState<CompanyPolicy | null>(null);
+  const [previousPolicies, setPreviousPolicies] = useState<CompanyPolicy[]>([]);
   // 정책 목록 조회
   const fetchPolicies = async () => {
     try {
       setLoading(true);
       const response = await policyApi.getPolicies();
-      const transformedPolicies = response.policies
+      const allTransformedPolicies = response.policies
         .map(transformPolicy)
         // 버전 기준 내림차순 정렬 (가장 높은 버전이 맨 앞)
         .sort((a, b) => {
@@ -53,7 +51,26 @@ export function CompanySetting() {
           const versionB = parseFloat(b.version.replace('v', ''));
           return versionB - versionA;
         });
-      setPolicies(transformedPolicies);
+      
+      // 현재 활성 정책 찾기: active 플래그가 true인 정책 중 가장 최신 버전 (백엔드에서 active 상태가 동적으로 설정됨)
+      let foundActivePolicy: CompanyPolicy | null = null;
+      const otherPolicies: CompanyPolicy[] = [];
+
+      allTransformedPolicies.forEach(policy => {
+        if (policy.active) { // <- 백엔드에서 설정된 policy.active만 확인
+          // 여러 활성 정책이 있다면 가장 최신 버전을 선택 (이미 정렬되어 있으므로 첫 번째가 최신)
+          if (!foundActivePolicy) {
+            foundActivePolicy = policy;
+          }
+        } else {
+          otherPolicies.push(policy);
+        }
+      });
+
+      setCurrentActivePolicy(foundActivePolicy);
+      setPreviousPolicies(otherPolicies);
+      setPolicies(allTransformedPolicies); // 모든 정책 목록도 저장 (필요시)
+
     } catch (error) {
       console.error("정책 목록 조회 실패:", error);
       toast.error("정책 목록을 불러오는데 실패했습니다.");
@@ -136,14 +153,14 @@ export function CompanySetting() {
           </button>
 
           {/* 정책 세부 정보 */}
-          {activePolicy ? (
+          {currentActivePolicy ? (
             <ul className="space-y-3 text-sm text-gray-700">
-              <li className="flex justify-between"><span>연도 / 버전</span><span className="font-bold">{activePolicy.year} {activePolicy.version}</span></li>
-              <li className="flex justify-between"><span>필수 단어 수</span><span className="font-bold">{activePolicy.requiredWordCount}</span></li>
-              <li className="flex justify-between"><span>필수 시뮬레이션 횟수</span><span className="font-bold">{activePolicy.requiredSimulationCount}</span></li>
-              <li className="flex justify-between"><span>최소 점수 기준</span><span className="font-bold">{activePolicy.minScore}</span></li>
-              <li className="flex justify-between"><span>시작일</span><span className="font-bold">{activePolicy.startDate}</span></li>
-              <li className="flex justify-between"><span>종료일</span><span className="font-bold">{activePolicy.endDate}</span></li>
+              <li className="flex justify-between"><span>연도 / 버전</span><span className="font-bold">{currentActivePolicy.year} {currentActivePolicy.version}</span></li>
+              <li className="flex justify-between"><span>필수 단어 수</span><span className="font-bold">{currentActivePolicy.requiredWordCount}</span></li>
+              <li className="flex justify-between"><span>필수 시뮬레이션 횟수</span><span className="font-bold">{currentActivePolicy.requiredSimulationCount}</span></li>
+              <li className="flex justify-between"><span>최소 점수 기준</span><span className="font-bold">{currentActivePolicy.minScore}</span></li>
+              <li className="flex justify-between"><span>시작일</span><span className="font-bold">{currentActivePolicy.startDate}</span></li>
+              <li className="flex justify-between"><span>종료일</span><span className="font-bold">{currentActivePolicy.endDate}</span></li>
             </ul>
           ) : (
             <p className="text-gray-500 text-sm">등록된 활성 정책이 없습니다.</p>
