@@ -14,6 +14,7 @@ export interface DeckSearchResponseDto {
   totalWordCount: number; // Total words in deck
   passed?: boolean; // Pass status
   createDate: string; // ISO datetime
+  myWordCount: number;
 }
 
 export interface DeckSearchListResponseDto {
