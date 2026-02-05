@@ -1,5 +1,6 @@
 import axiosInstance from '@/shared/api/axiosInstance';
 import type { ResponseDto } from '@/shared/types/response.types';
+import type { PolicyEntity } from '@/features/companySetting/api/policyApi';
 
 // ============================================
 // OJT Progress 타입 정의
@@ -34,9 +35,10 @@ export interface UserOjtProgressListResponseDto {
 /** OJT 인증서 DTO */
 export interface OjtCertificationDto {
     certificationId: string;
-    userId: string;
-    policyId: string;
+    policyId?: string;
+    finalScore?: number;
     issuedAt: string;
+    companyName?: string;
 }
 
 /** 유저 OJT 인증서 응답 DTO */
@@ -49,6 +51,10 @@ export interface UserOjtCertificationResponseDto {
 // ============================================
 
 export const ojtApi = {
+    toLocalDateTimeString: (date: Date): string => {
+        const pad = (n: number) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    },
     /**
      * 기업 임직원 OJT 진행상황 리스트 조회
      * GET /ojt/progress
@@ -65,10 +71,15 @@ export const ojtApi = {
      * GET /ojt/progress/{userId}
      */
     getUserOjtProgress: async (userId: string): Promise<UserOjtProgressListResponseDto> => {
-        const response = await axiosInstance.get<ResponseDto<UserOjtProgressListResponseDto>>(
+        const response = await axiosInstance.get<ResponseDto<UserOjtProgressListResponseDto & {
+            userProgresses?: OjtProgressDto[];
+        }>>(
             `/ojt/progress/${userId}`
         );
-        return response.data.data ?? { progressList: [] };
+        const data = response.data.data;
+        return {
+            progressList: data?.progressList ?? data?.userProgresses ?? [],
+        };
     },
 
     /**
@@ -76,10 +87,15 @@ export const ojtApi = {
      * GET /ojt/certification/{userId}
      */
     getUserCertifications: async (userId: string): Promise<UserOjtCertificationResponseDto> => {
-        const response = await axiosInstance.get<ResponseDto<UserOjtCertificationResponseDto>>(
+        const response = await axiosInstance.get<ResponseDto<UserOjtCertificationResponseDto & {
+            userCertifications?: OjtCertificationDto[];
+        }>>(
             `/ojt/certification/${userId}`
         );
-        return response.data.data ?? { certifications: [] };
+        const data = response.data.data;
+        return {
+            certifications: data?.certifications ?? data?.userCertifications ?? [],
+        };
     },
 
     /**
@@ -96,8 +112,19 @@ export const ojtApi = {
             userId: params.userId,
             companyId: params.companyId,
             policyId: params.policyId,
-            finalScore: params.finalScore,
-            issuedAt: new Date().toISOString(),
+            finalScore: Math.round(params.finalScore),
+            issuedAt: ojtApi.toLocalDateTimeString(new Date()),
         });
+    },
+
+    /**
+     * 특정 OJT 정책 조회
+     * GET /ojt/policy/{policyId}
+     */
+    getCompanyOjtPolicyById: async (policyId: string): Promise<PolicyEntity> => {
+        const response = await axiosInstance.get<ResponseDto<PolicyEntity>>(
+            `/ojt/policy/${policyId}`
+        );
+        return response.data.data!;
     },
 };

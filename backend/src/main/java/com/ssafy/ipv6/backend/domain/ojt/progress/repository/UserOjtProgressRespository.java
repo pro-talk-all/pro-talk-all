@@ -15,4 +15,10 @@ public interface UserOjtProgressRespository extends JpaRepository<UserOjtProgres
     Optional<UserOjtProgressEntity> findByUserId(UUID userId);
 
     Optional<List<UserOjtProgressEntity>> findAllByUserId(UUID userId);
+
+    Optional<UserOjtProgressEntity> findByUserIdAndIsActiveTrue(UUID userId);
+
+    Optional<List<UserOjtProgressEntity>> findAllByCompanyIdAndIsActiveTrue(UUID companyId);
+
+    boolean existsByUserIdAndPolicyId(UUID userId, UUID policyId);
 }

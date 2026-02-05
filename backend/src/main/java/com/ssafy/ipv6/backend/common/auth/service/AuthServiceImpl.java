@@ -11,6 +11,11 @@ import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.mail.service.MailService;
+import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
+import com.ssafy.ipv6.backend.domain.ojt.policy.repository.CompanyOjtPolicyRepository;
+import com.ssafy.ipv6.backend.domain.ojt.progress.dto.OjtProgressStatus;
+import com.ssafy.ipv6.backend.domain.ojt.progress.entity.UserOjtProgressEntity;
+import com.ssafy.ipv6.backend.domain.ojt.progress.repository.UserOjtProgressRespository;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
 import com.ssafy.ipv6.backend.domain.statistic.entity.LearningStatisticsEntity;
@@ -23,6 +28,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Date;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -39,6 +46,8 @@ public class AuthServiceImpl implements AuthService {
     private final LoginLogService loginLogService;
     private final RankRepository rankRepository;
     private final LearningStatisticsRepository learningStatisticsRepository;
+    private final CompanyOjtPolicyRepository companyOjtPolicyRepository; // NEW INJECTION
+    private final UserOjtProgressRespository userOjtProgressRespository; // NEW INJECTION
 
     @Override
     public LoginResponseDto login(LoginRequestDto request, String ipAddress, String userAgent) {
@@ -102,13 +111,37 @@ public class AuthServiceImpl implements AuthService {
             user = UserEntity.fromGeneralUser(request, encodedPassword);
         }
 
-        UserEntity userEntity = userRepository.save(user);
+        UserEntity savedUser = userRepository.save(user);
 
+        // 4. 학습 통계 및 OJT 진행상태 초기화
         LearningStatisticsEntity newStatistics = LearningStatisticsEntity.builder()
-                .userId(userEntity.getUserId())
+                .userId(savedUser.getUserId())
                 .build();
-
         learningStatisticsRepository.save(newStatistics);
+
+        // 기업 유저인 경우, 활성 OJT 정책을 찾아 진행상태 레코드 생성
+        if (savedUser.getCompany() != null) {
+            Date today = new Date(System.currentTimeMillis());
+            Optional<CompanyOjtPolicyEntity> activePolicy = companyOjtPolicyRepository.findActivePolicyByDate(savedUser.getCompany().getCompanyId(), today);
+
+            activePolicy.ifPresent(policy -> {
+                // Check if progress already exists to prevent duplicates
+                if (!userOjtProgressRespository.existsByUserIdAndPolicyId(savedUser.getUserId(), policy.getPolicyId())) {
+                    UserOjtProgressEntity newProgress = UserOjtProgressEntity.builder()
+                            .progressId(UUID.randomUUID()) // Use random UUID
+                            .userId(savedUser.getUserId())
+                            .companyId(savedUser.getCompany().getCompanyId())
+                            .policyId(policy.getPolicyId())
+                            .passDeckCount(0)
+                            .simulCount(0)
+                            .totalScore(0)
+                            .status(OjtProgressStatus.IN_PROGRESS)
+                            .isActive(true)
+                            .build();
+                    userOjtProgressRespository.save(newProgress);
+                }
+            });
+        }
     }
 
     @Override
@@ -171,3 +204,5 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 }
+
+

@@ -185,6 +185,16 @@ CROSS JOIN
      UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) n2;
 
 -- ============================================
+-- 3-1. 학습 통계 (Learning Statistics) 초기화
+-- ============================================
+INSERT IGNORE INTO learning_statistics (user_id, score_comprehension, score_accuracy, score_etiquette, score_expression, score_clarity, total_vocab_count, total_simul_count)
+SELECT
+    u.user_id,
+    0, 0, 0, 0, 0, 0, 0
+FROM users u
+WHERE u.company_id IS NOT NULL;
+
+-- ============================================
 -- 3-1. 기업 OJT 정책 (Company OJT Policy) 삽입
 -- ============================================
 INSERT INTO company_ojt_policy (
@@ -207,16 +217,16 @@ SELECT
 FROM companies c
 CROSS JOIN (
     -- v1: 2023년 초기 정책
-    SELECT 2023 as year, 'v1' as version, 10 as req_dec, 5 as req_simul, 60 as min_s, '2023-01-01' as start_d, '2023-12-31' as end_d, false as active
+    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2023 as year, 'v1' as version, 10 as req_dec, 5 as req_simul, 60 as min_s, '2023-01-01' as start_d, '2023-12-31' as end_d, false as active
     UNION ALL
     -- v2: 2024년 상반기 정책
-    SELECT 2024, 'v2', 15, 8, 70, '2024-01-01', '2024-06-30', false
+    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2024, 'v2', 15, 8, 70, '2024-01-01', '2024-06-30', false
     UNION ALL
     -- v3: 2024년 하반기 정책
-    SELECT 2024, 'v3', 20, 10, 75, '2024-07-01', '2024-12-31', false
+    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2024, 'v3', 20, 10, 75, '2024-07-01', '2024-12-31', false
     UNION ALL
     -- v4: 2025년 현재 활성화된 정책
-    SELECT 2025, 'v4', 25, 15, 80, '2025-01-01', '2025-12-31', true
+    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2025, 'v4', 25, 15, 80, '2025-01-01', '2025-12-31', true
 ) v
 WHERE NOT EXISTS (
     SELECT 1 FROM company_ojt_policy p
@@ -224,6 +234,27 @@ WHERE NOT EXISTS (
     AND p.year = v.year
     AND p.version = v.version
 );
+
+-- ============================================
+-- 3-3. 사용자 OJT 진행 상태 (User OJT Progress) 초기화
+-- ============================================
+INSERT IGNORE INTO user_ojt_progress (progress_id, pass_deck_count, simul_count, total_score, status, completed_at, is_active, user_id, company_id, policy_id, created_at, last_modified_at)
+SELECT
+    (SELECT UUID_TO_BIN(UUID())),
+    0, 0, 0,
+    'IN_PROGRESS',
+    NULL,
+    TRUE,
+    u.user_id,
+    u.company_id,
+    p.policy_id,
+    NOW(),
+    NOW()
+FROM users u
+JOIN company_ojt_policy p ON u.company_id = p.company_id
+WHERE
+    u.role = 'USER' AND p.is_active = TRUE;
+
 
 -- ============================================
 -- 4. 시뮬레이션 시나리오 (Scenarios) 삽입

@@ -1,52 +1,73 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { toast } from 'sonner';
 import { companyApi } from '@/features/company/api/companyApi';
 import { ojtApi } from '@/features/ojt/api/ojtApi';
+import { policyApi, type PolicyEntity } from '@/features/companySetting/api/policyApi';
 import type { EmployeeSummaryDto } from '@/features/company/types/company.types';
 import type { OjtProgressDto } from '@/features/ojt/api/ojtApi';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
-import { toast } from 'sonner';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
+import { OjtCertificationModal, type OjtCertificateData } from './OjtCertificationModal';
 
-// ============================================
-// 타입 정의
-// ============================================
-
-/** 등록된 임직원 */
 interface Employee {
   id: string;
   employeeId: string;
   name: string;
   rank: string | null;
-  progress: number;
+  ojtProgressPercentage: number;
   isCompleted: boolean;
-  isActive: boolean; // 수료 요건 충족 여부
+  meetsRequirement: boolean;
   policyId: string | null;
 }
 
-// API 응답을 프론트엔드 타입으로 변환
 const mapEmployeeToData = (
   employee: EmployeeSummaryDto,
-  progressMap: Map<string, OjtProgressDto>
+  progressMap: Map<string, OjtProgressDto>,
+  allPoliciesMap: Map<string, PolicyEntity>
 ): Employee => {
   const progress = progressMap.get(employee.userId);
+  let ojtProgressPercentage = 0;
+
+  if (progress?.policyId) {
+    const policy = allPoliciesMap.get(progress.policyId);
+    if (policy) {
+      let sum = 0;
+      let count = 0;
+
+      const passDeckProgress = policy.reqDecCount > 0
+        ? Math.min((progress.passDeckCount ?? 0) / policy.reqDecCount, 1) * 100
+        : 100;
+      sum += passDeckProgress;
+      count += 1;
+
+      const simulProgress = policy.reqSimulCount > 0
+        ? Math.min((progress.simulCount ?? 0) / policy.reqSimulCount, 1) * 100
+        : 100;
+      sum += simulProgress;
+      count += 1;
+
+      const scoreProgress = policy.minScore > 0
+        ? Math.min((progress.totalScore ?? 0) / policy.minScore, 1) * 100
+        : 100;
+      sum += scoreProgress;
+      count += 1;
+
+      ojtProgressPercentage = count > 0 ? sum / count : 100;
+    }
+  }
+
   return {
     id: employee.userId,
     employeeId: employee.userId.slice(0, 8),
     name: employee.name,
     rank: employee.rank,
-    progress: progress?.totalScore ?? 0,
+    ojtProgressPercentage,
     isCompleted: progress?.completedAt != null,
-    isActive: progress?.isActive ?? false, // 수료 요건 충족 여부
+    meetsRequirement: ojtProgressPercentage >= 100,
     policyId: progress?.policyId ?? null,
   };
 };
-
-
-
-// ============================================
-// 임직원 목록 행 컴포넌트
-// ============================================
 
 interface EmployeeRowProps {
   employee: Employee;
@@ -59,40 +80,30 @@ interface EmployeeRowProps {
 function EmployeeRow({ employee, onDelete, onCertify, isDeleting, isCertifying }: EmployeeRowProps) {
   return (
     <div className="bg-card-light rounded-lg shadow-custom p-4 md:px-6 md:py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center border border-transparent hover:border-primary/20 transition-all">
-      {/* 사원번호 */}
       <div className="col-span-2 font-medium text-text-light">{employee.employeeId}</div>
-
-      {/* 이름 */}
       <div className="col-span-2 font-medium text-text-light">{employee.name}</div>
 
-      {/* 진행율 프로그레스 바 */}
       <div className="col-span-4 flex items-center space-x-3">
         <div className="w-32 h-2.5 bg-gray-200 rounded-full overflow-hidden">
           <div
             className="h-full bg-gray-500 rounded-full transition-all duration-300"
-            style={{ width: `${employee.progress}%` }}
-          ></div>
+            style={{ width: `${employee.ojtProgressPercentage}%` }}
+          />
         </div>
-        <span className="text-sm font-medium text-gray-700">{employee.progress}%</span>
+        <span className="text-sm font-medium text-gray-700">
+          {employee.ojtProgressPercentage.toFixed(1)}%
+        </span>
       </div>
 
-      {/* 수료 요건 충족 */}
       <div className="col-span-2 text-center font-medium text-text-light">
-        {employee.isActive ? 'Y' : 'N'}
+        {employee.meetsRequirement ? 'Y' : 'N'}
       </div>
 
-      {/* 액션 버튼 */}
       <div className="col-span-2 flex justify-end space-x-2">
         <button
           className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={() => onCertify(employee)}
-          disabled={employee.isCompleted || isCertifying || !employee.policyId || !employee.isActive}
-          title={
-            employee.isCompleted ? '이미 수료됨'
-              : !employee.policyId ? '정책이 없습니다'
-                : !employee.isActive ? '수료 요건 미충족'
-                  : '수료 처리'
-          }
+          disabled={employee.isCompleted || isCertifying || !employee.policyId || !employee.meetsRequirement}
         >
           {isCertifying ? <LoadingSpinner size="xs" /> : employee.isCompleted ? '수료됨' : '수료'}
         </button>
@@ -108,29 +119,21 @@ function EmployeeRow({ employee, onDelete, onCertify, isDeleting, isCertifying }
   );
 }
 
-// ============================================
-// 메인 컴포넌트
-// ============================================
-
 export function EmployeeManagement() {
-  // Auth Store
   const userInfo = useAuthStore((state) => state.userInfo);
 
-  // 검색어 상태
   const [searchTerm, setSearchTerm] = useState('');
-
-  // 직원 데이터 상태
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [certifyingId, setCertifyingId] = useState<string | null>(null);
-
-  // 페이지네이션 상태
   const [currentPage, setCurrentPage] = useState(1);
+  const [certificateData, setCertificateData] = useState<OjtCertificateData | null>(null);
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
+
   const itemsPerPage = 5;
 
-  // 직원 목록 조회
   useEffect(() => {
     const fetchEmployees = async () => {
       const companyId = userInfo?.company?.companyId;
@@ -143,29 +146,27 @@ export function EmployeeManagement() {
       try {
         setIsLoading(true);
 
-        // 1. 직원 목록 조회
-        const response = await companyApi.getEmployees(companyId);
+        const [employeeResponse, policyResponse, progressResponse] = await Promise.all([
+          companyApi.getEmployees(companyId),
+          policyApi.getPolicies().catch(() => ({ policies: [] })),
+          ojtApi.getCompanyOjtProgressList().catch(() => ({ progressList: [] })),
+        ]);
 
-        // 2. OJT 진행상황 조회
-        let progressMap = new Map<string, OjtProgressDto>();
-        try {
-          const progressResponse = await ojtApi.getCompanyOjtProgressList();
-          progressResponse.progressList.forEach((p) => {
-            progressMap.set(p.userId, p);
-          });
-        } catch (err) {
-          console.warn('Failed to fetch OJT progress:', err);
-        }
+        const allPoliciesMap = new Map<string, PolicyEntity>();
+        policyResponse.policies.forEach((p) => allPoliciesMap.set(p.policyId, p));
 
-        // 3. 데이터 매핑
-        const mappedEmployees = response.employees.map((emp) =>
-          mapEmployeeToData(emp, progressMap)
-        );
+        const progressMap = new Map<string, OjtProgressDto>();
+        progressResponse.progressList.forEach((p) => progressMap.set(p.userId, p));
+
+        const mappedEmployees = employeeResponse.employees
+          .map((emp) => mapEmployeeToData(emp, progressMap, allPoliciesMap))
+          .sort((a, b) => b.ojtProgressPercentage - a.ojtProgressPercentage);
+
         setEmployees(mappedEmployees);
         setError(null);
       } catch (err) {
         console.error('Failed to fetch employees:', err);
-        setError('직원 목록을 불러오는데 실패했습니다.');
+        setError('직원 목록을 불러오는 데 실패했습니다.');
       } finally {
         setIsLoading(false);
       }
@@ -174,21 +175,16 @@ export function EmployeeManagement() {
     fetchEmployees();
   }, [userInfo?.company?.companyId]);
 
-
-  // 검색 필터링된 직원 목록
   const filteredEmployees = employees.filter(
-    (emp) =>
-      emp.name.includes(searchTerm) || emp.employeeId.includes(searchTerm)
+    (emp) => emp.name.includes(searchTerm) || emp.employeeId.includes(searchTerm)
   );
 
-  // 페이지네이션
   const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage);
   const paginatedEmployees = filteredEmployees.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
 
-  // 직원 삭제 핸들러
   const handleDeleteEmployee = async (userId: string) => {
     const companyId = userInfo?.company?.companyId;
     if (!companyId) return;
@@ -199,7 +195,7 @@ export function EmployeeManagement() {
       setDeletingId(userId);
       await companyApi.removeEmployee(companyId, userId);
       setEmployees((prev) => prev.filter((emp) => emp.id !== userId));
-      toast.success('직원이 삭제되었습니다.');
+      toast.success('직원을 삭제했습니다.');
     } catch (err) {
       console.error('Failed to delete employee:', err);
       toast.error('직원 삭제에 실패했습니다.');
@@ -208,48 +204,61 @@ export function EmployeeManagement() {
     }
   };
 
-  // 수료 핸들러
   const handleCertifyEmployee = async (employee: Employee) => {
     const companyId = userInfo?.company?.companyId;
+    const companyName = userInfo?.company?.companyName ?? '회사';
     if (!companyId || !employee.policyId) return;
 
-    if (!confirm(`${employee.name}님을 수료 처리하시겠습니까?`)) return;
+    if (!confirm(`${employee.name}님에게 수료 인증서를 발급하시겠습니까?`)) return;
 
     try {
       setCertifyingId(employee.id);
+
       await ojtApi.issueCertification({
         userId: employee.id,
-        companyId: companyId,
+        companyId,
         policyId: employee.policyId,
-        finalScore: employee.progress,
+        finalScore: employee.ojtProgressPercentage,
       });
-      // 수료 완료 후 상태 업데이트
+
+      const certResponse = await ojtApi.getUserCertifications(employee.id);
+      const latestCert = [...certResponse.certifications].sort(
+        (a, b) => new Date(b.issuedAt).getTime() - new Date(a.issuedAt).getTime()
+      )[0];
+
       setEmployees((prev) =>
         prev.map((emp) =>
           emp.id === employee.id ? { ...emp, isCompleted: true } : emp
         )
       );
-      toast.success(`${employee.name}님이 수료 처리되었습니다.`);
+
+      setCertificateData({
+        employeeName: employee.name,
+        companyName,
+        issuedAt: latestCert?.issuedAt ?? new Date().toISOString(),
+        certificationId: latestCert?.certificationId ?? '-',
+        policyId: latestCert?.policyId ?? employee.policyId,
+        finalScore: employee.ojtProgressPercentage,
+      });
+      setIsCertificateOpen(true);
+
+      toast.success(`${employee.name}님 수료 인증서가 발급되었습니다.`);
     } catch (err) {
       console.error('Failed to certify employee:', err);
-      toast.error('수료 처리에 실패했습니다.');
+      toast.error('수료 처리에 실패했습니다.')
     } finally {
       setCertifyingId(null);
     }
   };
 
-  // 로딩 상태
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="flex items-center justify-center h-full">
-          <LoadingSpinner size="lg" />
-        </div>
+        <LoadingSpinner size="lg" />
       </div>
     );
   }
 
-  // 에러 상태
   if (error) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -260,12 +269,10 @@ export function EmployeeManagement() {
 
   return (
     <div className="px-8 pb-12 max-w-7xl mx-auto w-full">
-      {/* ===== 임직원 목록 섹션 ===== */}
       <section>
-        {/* 섹션 헤더 + 검색 */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
           <h2 className="text-lg font-bold text-text-light">
-            임직원 목록 ({employees.length}명)
+            직원 목록 ({employees.length}명)
           </h2>
           <div className="relative">
             <input
@@ -278,22 +285,20 @@ export function EmployeeManagement() {
               placeholder="이름 또는 사원번호 검색"
               className="w-64 pl-4 pr-10 py-2 rounded-full border-none bg-white shadow-custom text-sm focus:ring-2 focus:ring-primary placeholder-gray-400"
             />
-            <button className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-colors">
+            <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors">
               <Search className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* 테이블 헤더 (데스크탑만) */}
         <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-semibold text-gray-500">
           <div className="col-span-2">사원번호</div>
           <div className="col-span-2">이름</div>
-          <div className="col-span-4 pl-4">진행율</div>
-          <div className="col-span-2 text-center">수료 요건 충족</div>
-          <div className="col-span-2"></div>
+          <div className="col-span-4 pl-4">진행률</div>
+          <div className="col-span-2 text-center">수료 조건 충족</div>
+          <div className="col-span-2" />
         </div>
 
-        {/* 직원 목록 */}
         <div className="space-y-3">
           {paginatedEmployees.length > 0 ? (
             paginatedEmployees.map((employee) => (
@@ -313,10 +318,8 @@ export function EmployeeManagement() {
           )}
         </div>
 
-        {/* 페이지네이션 */}
         {totalPages > 1 && (
           <div className="mt-8 flex justify-center items-center space-x-2 text-sm text-gray-500">
-            {/* 이전 페이지 버튼 */}
             <button
               className="p-1 hover:bg-gray-200 rounded-full transition-colors disabled:opacity-50"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
@@ -325,21 +328,18 @@ export function EmployeeManagement() {
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            {/* 페이지 번호들 */}
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <span
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`cursor-pointer text-xs px-2 py-1 rounded transition-colors ${page === currentPage
-                  ? 'font-bold text-text-light bg-gray-100'
-                  : 'hover:bg-gray-100'
-                  }`}
+                className={`cursor-pointer text-xs px-2 py-1 rounded transition-colors ${
+                  page === currentPage ? 'font-bold text-text-light bg-gray-100' : 'hover:bg-gray-100'
+                }`}
               >
                 {page}
               </span>
             ))}
 
-            {/* 다음 페이지 버튼 */}
             <button
               className="p-1 hover:bg-gray-200 rounded-full transition-colors disabled:opacity-50"
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
@@ -350,6 +350,12 @@ export function EmployeeManagement() {
           </div>
         )}
       </section>
+
+      <OjtCertificationModal
+        isOpen={isCertificateOpen}
+        data={certificateData}
+        onClose={() => setIsCertificateOpen(false)}
+      />
     </div>
   );
 }
