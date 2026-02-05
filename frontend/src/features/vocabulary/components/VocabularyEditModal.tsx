@@ -1,17 +1,20 @@
-import { useState, useEffect, useMemo } from "react";
+﻿import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
-import { vocabularyApi, type WordSearchResponseDto, type DeckUpdateRequestDto } from "@/features/vocabulary/api/vocabularyApi";
+import { vocabularyApi, type WordSearchResponseDto, type DeckUpdateRequestDto, type AdminDeckUpdateRequestDto } from "@/features/vocabulary/api/vocabularyApi";
 
 interface VocabularyEditModalProps {
-  mode: "create" | "edit";
-  subscriptionId?: string; // 수정 모드 시 필수 (vocab.subId)
+  mode: "create" | "edit" | "admin-edit";
+  subscriptionId?: string; // 수정 모드 전용 (vocab.subId)
+  deckId?: string; // 관리자 수정 모드 전용
+  showRequiredCount?: boolean; // 기업 관리자 필수 학습 단어 수 표시
   onClose: () => void;
-  onSuccess?: () => void; // 생성 완료 시 페이지 이동 or 수정 완료 시 데이터 리로드
+  onSuccess?: () => void; // 생성 완료 시 이동 or 수정 완료 시 리로드
   onSave?: (words: WordSearchResponseDto[]) => void;
 }
 
-export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, onSave }: VocabularyEditModalProps) {
+export function VocabularyEditModal({ mode, subscriptionId, deckId, showRequiredCount, onClose, onSuccess, onSave }: VocabularyEditModalProps) {
   const [deckTitle, setDeckTitle] = useState("");
+  const [deckReqStudyCount, setDeckReqStudyCount] = useState<number | undefined>(undefined);
   // 현재 담은 단어 (초기값 빈 배열)
   const [myWords, setMyWords] = useState<WordSearchResponseDto[]>([]);
   // 수정용 초기 단어 ID 저장 (Diff 계산용)
@@ -40,9 +43,25 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
           onClose();
         }
       }
+
+      if (mode === "admin-edit" && deckId) {
+        try {
+          const data = await vocabularyApi.getAdminDeckEditInfo(deckId);
+          if (data) {
+            setDeckTitle(data.deckTitle);
+            setMyWords(data.inDeck);
+            setInitialWordIds(new Set(data.inDeck.map(w => w.wordId)));
+            setDeckReqStudyCount(data.deckReqStudyCount);
+          }
+        } catch (error) {
+          console.error("관리자 단어장 정보 로드 실패", error);
+          toast.error("단어장 정보를 불러올 수 없습니다.");
+          onClose();
+        }
+      }
     };
     fetchInitialData();
-  }, [mode, subscriptionId, onClose]);
+  }, [mode, subscriptionId, deckId, onClose]);
 
   // 2. 단어 검색
   useEffect(() => {
@@ -90,6 +109,20 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
       toast.error("최소 1개 이상의 단어를 추가해주세요.");
       return;
     }
+    if (showRequiredCount) {
+      if (deckReqStudyCount === undefined || Number.isNaN(deckReqStudyCount)) {
+        toast.error("필수 학습 단어 수를 입력해주세요.");
+        return;
+      }
+      if (deckReqStudyCount < 1) {
+        toast.error("필수 학습 단어 수는 1 이상이어야 합니다.");
+        return;
+      }
+      if (deckReqStudyCount > myWords.length) {
+        toast.error("필수 학습 단어 수는 단어 개수보다 클 수 없습니다.");
+        return;
+      }
+    }
 
     try {
       if (mode === "create") {
@@ -97,6 +130,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
         const requestDto = {
           deckTitle: deckTitle,
           wordIds: myWords.map(w => w.wordId),
+          ...(showRequiredCount ? { deckReqStudyCount: deckReqStudyCount } : {}),
         };
         const createRes = await vocabularyApi.createDeck(requestDto);
 
@@ -108,35 +142,26 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
           toast.success("단어장이 생성되었습니다.");
         }
 
-      } else {
+      } else if (mode === "edit") {
         // [수정 모드]
         if (!subscriptionId) return;
-
-        const currentIds = new Set(myWords.map(w => w.wordId));
-
-        // 추가된 단어 ID
-        const addWordIds = myWords
-          .map(w => w.wordId)
-          .filter(id => !initialWordIds.has(id));
-
-        // 삭제된 단어 ID
-        const removeWordIds = Array.from(initialWordIds)
-          .filter(id => !currentIds.has(id));
-
         const requestDto: DeckUpdateRequestDto = {
-          addWordIds,
-          removeWordIds
+          deckTitle: deckTitle,
+          wordIds: myWords.map(w => w.wordId),
         };
 
-        // 변경사항이 있을 때만 API 호출
-        if (addWordIds.length > 0 || removeWordIds.length > 0) {
-          await vocabularyApi.updateDeckWords(subscriptionId, requestDto);
-          toast.success("단어장이 수정되었습니다.");
-        } else {
-          // 단어 변경이 없으면 닫기만 함 (제목 수정 API가 없으므로)
-          onClose();
-          return;
-        }
+        await vocabularyApi.updateDeckWords(subscriptionId, requestDto);
+        toast.success("단어장이 수정되었습니다.");
+      } else if (mode === "admin-edit") {
+        if (!deckId) return;
+        const requestDto: AdminDeckUpdateRequestDto = {
+          deckTitle: deckTitle,
+          wordIds: myWords.map(w => w.wordId),
+          deckReqStudyCount: deckReqStudyCount,
+        };
+
+        await vocabularyApi.updateAdminDeck(deckId, requestDto);
+        toast.success("단어장이 수정되었습니다.");
       }
 
       // 성공 콜백 실행 (페이지 이동 또는 리로드)
@@ -159,7 +184,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
         {/* 헤더 */}
         <div className="px-6 py-4 bg-white border-b border-gray-100 flex justify-between items-center shrink-0">
           <h2 className="text-lg font-bold text-gray-500">
-            {mode === "edit" ? "단어장 내용 수정" : "새 단어장 만들기"}
+            {mode === "edit" || mode === "admin-edit" ? "단어장 내용 수정" : "새 단어장 만들기"}
           </h2>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-400 hover:text-gray-600">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -179,11 +204,6 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
               className="w-full text-3xl font-black bg-transparent border-b-2 border-gray-200 py-2 focus:border-blue-500 focus:outline-none placeholder:text-gray-300 transition-colors text-gray-900"
               autoFocus={mode === 'create'} // 생성 모드일 때만 자동 포커스
             />
-            {mode === 'edit' && (
-              <p className="text-xs text-blue-500 mt-2 font-medium">
-                * 현재 제목 수정은 반영되지 않으며, 단어 목록 변경만 저장됩니다.
-              </p>
-            )}
           </div>
 
           {/* 2. 단어 선택 영역 (Grid) */}
@@ -204,7 +224,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-2 space-y-1">
+              <div className="flex-1 overflow-y-auto p-2 space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {isSearching ? (
                   <div className="text-center py-10 text-gray-400 text-sm">검색 중...</div>
                 ) : (
@@ -246,7 +266,7 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
                 <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-md">{myWords.length}개</span>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-blue-50/10">
+              <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-blue-50/10 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {myWords.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-gray-400 text-sm gap-2 opacity-60">
                     <span>단어를 추가해주세요</span>
@@ -275,19 +295,37 @@ export function VocabularyEditModal({ mode, subscriptionId, onClose, onSuccess, 
         </div>
 
         {/* 푸터 */}
-        <div className="p-5 border-t border-gray-100 bg-white flex justify-end gap-3 shrink-0">
-          <button
-            onClick={onClose}
-            className="px-6 py-3 text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
-          >
-            취소
-          </button>
-          <button
-            onClick={handleSave}
-            className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 text-sm"
-          >
-            {mode === "edit" ? "수정 완료" : "단어장 생성 및 구독"}
-          </button>
+        <div className="p-5 border-t border-gray-100 bg-white flex items-center justify-between gap-3 shrink-0">
+          {showRequiredCount ? (
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-bold text-gray-600">필수 학습 단어</label>
+              <input
+                type="number"
+                min={1}
+                max={myWords.length}
+                value={deckReqStudyCount ?? ""}
+                onChange={(e) => setDeckReqStudyCount(e.target.value === "" ? undefined : Number(e.target.value))}
+                className="w-28 px-3 py-2 text-sm rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                placeholder="개수"
+              />
+            </div>
+          ) : (
+            <div />
+          )}
+          <div className="flex gap-3">
+            <button
+              onClick={onClose}
+              className="px-6 py-3 text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition-colors text-sm"
+            >
+              취소
+            </button>
+            <button
+              onClick={handleSave}
+              className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 text-sm"
+            >
+              {mode === "edit" || mode === "admin-edit" ? "수정 완료" : "단어장 생성"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

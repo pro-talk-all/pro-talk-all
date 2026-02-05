@@ -1,58 +1,105 @@
-
+import { useMemo, useState, useEffect } from "react";
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
-import { useNavigate } from "react-router-dom";
-
-import { useMemo, useState } from "react";
-import { VocabularyDetailModal } from "@features/vocabulary/components/VocabularyDetailModal.tsx";
-import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
+import { CompanyVocabularyListCard } from "@features/vocabulary/components/CompanyVocabularyListCard.tsx";
 import { CreateButton } from "@/shared/ui/create-button";
 import { VocabularyEditModal } from "@features/vocabulary/components/VocabularyEditModal";
+import { VocabularyListDetailModal } from "@features/vocabulary/components/VocabularyListDetailModal";
+import { vocabularyApi, type DeckSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
-// 목업 데이터
-const MOCK_DATA: Vocabulary[] = [
-  { id: '1', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
-  { id: '2', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true },
-  { id: '3', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: true },
-  { id: '4', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
-  { id: '5', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true },
-  { id: '6', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: true },
-  { id: '7', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
-  { id: '8', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true },
-  { id: '9', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: true },
-  { id: '10', title: '비즈니스 영어 회화', creator: 'PROTALKALL', status: 'learning', progress: { current: 10, total: 50 }, wordCount: 50, isCompany: true },
-  { id: '11', title: '경제 용어 마스터', creator: '경제학자', status: 'completed', progress: { current: 0, total: 30 }, wordCount: 30, isCompany: true },
-  { id: '12', title: '필수 IT 용어 100', creator: '데브장', status: 'completed', progress: { current: 0, total: 100 }, wordCount: 100, isCompany: true },
+const mapDeckToVocabulary = (deck: DeckSearchResponseDto): Vocabulary => {
+  const current = deck.correctCount || 0;
+  const total = deck.totalWordCount || 0;
 
-];
+  return {
+    id: deck.deckId,
+    title: deck.deckTitle,
+    creator: deck.ownerName,
+    wordCount: total,
+    createdAt: deck.createDate,
+    status: deck.passed ? "completed" : "learning",
+    progress: { current, total },
+    score: deck.passed ? Math.round((current / total) * 100) : undefined,
+    isCompany: deck.deckType === "SHARED",
+    completionCriteria: deck.deckReqStudyCount,
+  };
+};
 
 export function CompanyVocabulary() {
-  const navigate = useNavigate();
-
   const [searchTerm, setSearchTerm] = useState("");
+  const [vocabularies, setVocabularies] = useState<Vocabulary[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // 선택된 단어장의 데이터 관리하는 useState //
   const [selectedVocab, setSelectedVocab] = useState<Vocabulary | null>(null);
+  const [editingDeckId, setEditingDeckId] = useState<string | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchDecks = async () => {
+      try {
+        setIsLoading(true);
+        const response = await vocabularyApi.getAdminDecks();
+        const decks = Array.isArray(response) ? response : (response?.decks || []);
+        setVocabularies(
+          decks
+            .map(mapDeckToVocabulary)
+            .sort((a, b) => {
+              const aTime = a.createdAt ? Date.parse(a.createdAt) : 0;
+              const bTime = b.createdAt ? Date.parse(b.createdAt) : 0;
+              return bTime - aTime;
+            })
+        );
+      } catch (err) {
+        console.error("Failed to fetch admin decks:", err);
+        setError("단어장을 불러오는데 실패했습니다.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDecks();
+  }, []);
 
   const handleClick = (id: string) => {
-    const target = MOCK_DATA.find(v => v.id === id);
+    const target = vocabularies.find(v => v.id === id);
     if (target) setSelectedVocab(target);
+  };
+
+  const handleEdit = (id: string) => {
+    setEditingDeckId(id);
+    setIsEditModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setSelectedVocab(null);
   };
 
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-
   const handleGoCreate = () => {
+    setEditingDeckId(null);
     setIsEditModalOpen(true);
   };
 
   const filteredData = useMemo(() => {
-    return MOCK_DATA.filter((vocab) =>
+    return vocabularies.filter((vocab) =>
       vocab.title.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [searchTerm]);
+  }, [searchTerm, vocabularies]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-gray-600">단어장을 불러오는 중...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-red-600">{error}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
@@ -62,7 +109,6 @@ export function CompanyVocabulary() {
         </div>
 
         <div className="flex gap-3">
-          {/* 검색창 */}
           <div className="relative">
             <input
               type="text"
@@ -76,19 +122,18 @@ export function CompanyVocabulary() {
             </svg>
           </div>
 
-          {/* 생성하기 버튼 */}
           <CreateButton onClick={handleGoCreate} />
         </div>
       </div>
 
-      {/* 리스트 그리드 */}
       {filteredData.length > 0 ? (
         <div className="grid gap-x-6 gap-y-12 justify-start [grid-template-columns:repeat(auto-fit,240px)] pb-10">
           {filteredData.map((vocab) => (
-            <VocabularyListCard
+            <CompanyVocabularyListCard
               key={vocab.id}
               data={vocab}
               onClick={handleClick}
+              onEdit={handleEdit}
             />
           ))}
         </div>
@@ -99,24 +144,39 @@ export function CompanyVocabulary() {
         </div>
       )}
 
-      {/* 모달 조건부 렌더링 */}
       {selectedVocab && (
-        <VocabularyDetailModal
+        <VocabularyListDetailModal
           vocab={selectedVocab}
           onClose={handleCloseModal}
+          isSubscribed={false}
+          onSubscribe={() => {}}
+          onUnsubscribe={() => {}}
+          onEdit={() => {
+            handleCloseModal();
+            handleEdit(selectedVocab.id);
+          }}
         />
       )}
 
       {isEditModalOpen && (
         <VocabularyEditModal
-          mode="create"
+          mode={editingDeckId ? "admin-edit" : "create"}
+          deckId={editingDeckId ?? undefined}
+          showRequiredCount
           onSave={(words) => {
             console.log("생성 단어:", words);
           }}
-          onClose={() => setIsEditModalOpen(false)}
+          onClose={() => {
+            setIsEditModalOpen(false);
+            setEditingDeckId(null);
+          }}
+          onSuccess={async () => {
+            const response = await vocabularyApi.getAdminDecks();
+            const decks = Array.isArray(response) ? response : (response?.decks || []);
+            setVocabularies(decks.map(mapDeckToVocabulary));
+          }}
         />
       )}
-
     </div>
   );
 }

@@ -48,19 +48,19 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
 
       {/* 상단 정보 */}
       <div>
+        <p
+          className={`text-[12px] font-medium mb-2
+            ${isCompany ? "text-blue-100" : "text-gray-500"}
+          `}
+        >
+          created by {creator}
+        </p>
         <h3 className={`text-[28px] font-bold mb-3 line-clamp-2 break-keep break-words
            ${isCompany ? "text-white" : "text-gray-900"}
           `}
         >
           {title}
         </h3>
-        <p
-          className={`text-[12px] font-medium
-            ${isCompany ? "text-blue-100" : "text-gray-500"}
-          `}
-        >
-          created by {creator}
-        </p>
       </div>
       <div className="flex flex-col gap-3">
 

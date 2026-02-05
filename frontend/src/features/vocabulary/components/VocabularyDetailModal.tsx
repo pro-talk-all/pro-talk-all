@@ -6,19 +6,23 @@ import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary
 
 import { wordApi } from "@/features/vocabulary/api/wordApi";
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
+import { useAuthStore } from "@/features/auth/model/useAuthStore";
 
 // 모달 임시 //
 
 interface VocabularyDetailModalProps {
   vocab: Vocabulary;
   onClose: () => void;
+  onUpdated?: () => void; // 단어장 메타/구성이 변경되었을 때 상위에서 목록 리로드용
 }
 
-export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalProps) {
+export function VocabularyDetailModal({ vocab, onClose, onUpdated }: VocabularyDetailModalProps) {
   const navigate = useNavigate();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [words, setWords] = useState<WordSearchResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const userRole = useAuthStore((state) => state.userInfo?.role);
+  const canEdit = userRole !== 'USER' ? true : !!vocab.isPrivate;
 
   // 단어 목록 불러오는 함수
   const fetchWords = async () => {
@@ -94,7 +98,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
       >
         {/* 모달 컨테이너: 최대 높이 화면의 85%, felx-col로 내부 영역 분리 */}
         <div
-          className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200
+          className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200
           flex flex-col max-h-[80vh]"
         >
 
@@ -108,6 +112,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
                 </h2>
 
                 {/* 수정하기 버튼 */}
+                {canEdit && (
                 <button
                   onClick={handleOpenEdit}
                   className="p-1.5 text-gray-400 hover: text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
@@ -129,6 +134,7 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
                     />
                   </svg>
                 </button>
+                )}
               </div>
 
               {/* 닫기 버튼 */}
@@ -149,11 +155,16 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
               <span className="bg-gray-100 text-gray-600 px-2.5 py-0.5 text-xs font-semibold">
                 {words.length} 단어
               </span>
+              {vocab.isCompany && vocab.completionCriteria !== undefined && (
+                <span className="bg-blue-50 text-blue-700 px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
+                  필수 학습 {vocab.completionCriteria}
+                </span>
+              )}
             </div>
           </div>
 
           {/* 모달 본문 - 단어 리스트 영역 (스크롤 가능) */}
-          <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
+          <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {isLoading ? (
               <div className="flex justify-center items-center h-full">
                 <LoadingSpinner size="md" />
@@ -199,13 +210,16 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
       </div>
 
       {/* 수정 모달 조건부 렌더링 */}
-      {isEditOpen && (
+      {isEditOpen && canEdit && (
           <VocabularyEditModal
             mode="edit"
             subscriptionId={vocab.subId}
             onClose={handleCloseEdit}
             onSuccess={() => {
+              // 단어 구성 및 제목이 변경되었을 수 있으므로
+              // 단어 리스트와 상위 카드 목록을 모두 새로고침
               fetchWords();
+              onUpdated?.();
             }}
           />
       )}
@@ -215,5 +229,3 @@ export function VocabularyDetailModal({ vocab, onClose }: VocabularyDetailModalP
   );
 
 };
-
-

@@ -1,6 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMemo } from "react";
-import { BackButton } from "@/shared/ui/back-button";
 
 import type { TestQuestion } from "@features/vocabulary/types/vocabularyTest.types.ts";
 import type { VocabTestSubmitResponseDto } from "@/features/vocabulary/api/vocabTestApi";
@@ -24,7 +23,8 @@ export function VocabularyTestResultPage() {
   if (!serverResult) return <div>결과 데이터가 없습니다.</div>;
 
   const { correctCount, totalCount, wrongVocabList } = serverResult;
-  const wrongVocabs = wrongVocabList || [];
+  const wrongVocabs =
+    wrongVocabList || (serverResult as unknown as { wrongVocabs?: WordItem[] }).wrongVocabs || [];
   const score = Math.round((correctCount / totalCount) * 100);
 
   // 피드백 메세지
@@ -40,13 +40,12 @@ export function VocabularyTestResultPage() {
         {/* 상단 타이틀 */}
 
         <div className="mb-10 flex items-start gap-3">
-          <BackButton onClick={() => navigate('/app/vocabulary')} />
           <h1 className="text-2xl font-black text-gray-900">테스트 결과</h1>
         </div>
 
         {/* 점수 & 총평 */}
         <div className="flex gap-6 mb-6 w-full">
-          <div className="w-2/5 flex-shrink bg-white p-6 rounded-2xl border border-gray-100">
+          <div className="w-2/5 flex-shrink bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-tight mb-4">총점</h3>
 
             <div className="flex items-end gap-6">
@@ -64,7 +63,7 @@ export function VocabularyTestResultPage() {
           </div>
 
           {/* 총평 */}
-          <div className="w-3/5 flex-shrink bg-white p-6 rounded-2xl border border-gray-100">
+          <div className="w-3/5 flex-shrink bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-tight mb-4">총평</h3>
 
             <p className="text-lg text-gray-700 font-medium leading-relaxed">
@@ -76,7 +75,7 @@ export function VocabularyTestResultPage() {
       </div>
 
       {/* 틀린 단어 보여주는 영역 */}
-      <div className="w-full bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div className="w-full bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/50">
           <h3 className="font-bold text-gray-800">틀린 단어</h3>
         </div>
@@ -101,13 +100,21 @@ export function VocabularyTestResultPage() {
       </div>
 
       {/* 하단 버튼 */}
-      <div className="mt-10 flex gap-4">
-        <button
-          onClick={() => navigate(`/app/vocabulary/test`, { state: { deckId, vocabTitle } })}
-          className="w-full max-w-[420px] mt-8 py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all"
-        >
-          다시 테스트하기
-        </button>
+      <div className="mt-10 mb-5 flex justify-center">
+        <div className="flex gap-4 w-full max-w-[760px] px-6">
+          <button
+            onClick={() => navigate('/app/vocabulary')}
+            className="flex-1 px-6 py-2 bg-gray-100 text-gray-700 rounded-md font-bold hover:bg-gray-200 transition-all"
+          >
+            목록으로
+          </button>
+          <button
+            onClick={() => navigate(`/app/vocabulary/test`, { state: { deckId, vocabTitle } })}
+            className="flex-1 px-6 py-2 bg-blue-600 text-white rounded-md font-bold hover:bg-blue-700 transition-all"
+          >
+            다시 테스트
+          </button>
+        </div>
       </div>
 
     </div>

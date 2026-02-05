@@ -37,7 +37,7 @@ export function VocabularyLearningPage() {
     const fetchLearningWords = async () => {
       if (!vocabId) {
         alert("잘못된 접근입니다.");
-        navigate(-1);
+        navigate('/app/vocabulary');
         return;
       }
 
@@ -93,6 +93,7 @@ export function VocabularyLearningPage() {
     }
   };
 
+
   const handleGoToTest = () => {
     navigate(`/app/vocabulary/test`, {
       state: { deckId, vocabTitle }
@@ -103,8 +104,8 @@ export function VocabularyLearningPage() {
     <div className="h-full flex flex-col relative">
       {/* 페이지 타이틀 */}
       <div className="flex items-start gap-3 mb-8">
-        <BackButton onClick={() => navigate(-1)} />
-        <h1 className="text-2xl font-black text-gray-900">단어 학습</h1>
+        <BackButton onClick={() => navigate('/app/vocabulary')} />
+        <h1 className="text-2xl font-black text-gray-900 font-nexon">단어 학습</h1>
       </div>
 
 
@@ -148,5 +149,3 @@ export function VocabularyLearningPage() {
   );
 
 };
-
-
