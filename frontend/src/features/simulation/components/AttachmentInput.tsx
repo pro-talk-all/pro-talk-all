@@ -12,6 +12,12 @@ interface AttachmentInputProps {
     placeholder?: string;
     label?: string;
     maxItems?: number;
+    customStyles?: {
+        container?: string;
+        input?: string;
+        chip?: string;
+        button?: string;
+    };
 }
 
 export const AttachmentInput = ({
@@ -21,6 +27,7 @@ export const AttachmentInput = ({
     placeholder = '',
     label,
     maxItems,
+    customStyles = {},
 }: AttachmentInputProps) => {
     const [inputValue, setInputValue] = useState('');
     const [isOpen, setIsOpen] = useState(false);
@@ -103,16 +110,16 @@ export const AttachmentInput = ({
     return (
         <div
             ref={containerRef}
-            className="grid grid-cols-[100px_1fr] items-start pt-2 pb-2"
+            className={customStyles.container || "grid grid-cols-[100px_1fr] items-start pt-2 pb-2"}
             onClick={() => inputRef.current?.focus()}
         >
-            <label className="font-bold text-gray-800 dark:text-gray-200 text-sm py-1.5">{label}</label>
+            {label && <label className="font-bold text-gray-800 dark:text-gray-200 text-sm py-1.5">{label}</label>}
             <div className="relative">
                 <div className="w-full flex flex-wrap gap-2 min-h-[32px] border-b border-gray-400 dark:border-gray-500 pb-1 focus-within:border-indigo-500 dark:focus-within:border-indigo-500 transition-colors">
                     {value.map((fileName) => (
                         <span
                             key={fileName}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700"
+                            className={customStyles.chip || "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700"}
                         >
                             <Paperclip className="w-3 h-3 text-gray-500" />
                             {fileName}
