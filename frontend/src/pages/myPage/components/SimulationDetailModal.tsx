@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { X, Mail, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 import { simulationApi, type SimulationResultDetailResponseDto } from '@/features/simulation/api/simulationApi';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
@@ -39,14 +39,14 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
             onClick={onClose}
         >
             <div
-                className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
+                className="bg-white rounded-2xl w-full max-w-4xl max-h-[84vh] shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 relative"
                 onClick={(e) => e.stopPropagation()}
             >
 
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/50">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900">시뮬레이션 상세 결과</h2>
+                        <h2 className="text-xl font-bold text-gray-900 font-nexon">시뮬레이션 상세 결과</h2>
                         <p className="text-sm text-gray-500 mt-1">
                             {isLoading ? '로딩 중...' : detail ? detail.userSubject : '기록을 불러올 수 없습니다.'}
                         </p>
@@ -60,7 +60,7 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6 bg-gray-50/30">
+                <div className="flex-1 overflow-y-auto p-6 pb-10 bg-gray-50/30 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     {isLoading ? (
                         <div className="flex items-center justify-center h-64">
                             <LoadingSpinner size="lg" />
@@ -71,24 +71,24 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
                             {/* Score Section */}
                             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 text-center">
                                 <span className="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Score</span>
-                                <div className="mt-2 text-5xl font-black text-primary">{detail.score}</div>
+                                <div className="mt-2 text-5xl font-black text-p-blue-primary">{detail.score}</div>
                             </div>
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 {/* Left Column: Scenario & User Input */}
                                 <div className="space-y-6">
                                     {/* Scenario Info */}
-                                    <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                                    <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 h-[340px] flex flex-col">
                                         <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900 mb-4">
                                             <FileText className="w-5 h-5 text-blue-500" />
                                             시나리오 정보
                                         </h3>
-                                        <div className="space-y-3 text-sm">
+                                        <div className="space-y-3 text-sm flex-1 min-h-0 flex flex-col">
                                             <div className="flex justify-between py-2 border-b border-gray-50">
                                                 <span className="text-gray-500">보내는 사람</span>
                                                 <span className="font-medium text-gray-900">{detail.recipientRole} {detail.senderEmail}</span>
                                             </div>
-                                            <p className="text-gray-600 leading-relaxed bg-gray-50 p-3 rounded-lg mt-2">
+                                            <p className="text-gray-600 leading-relaxed bg-gray-50 p-3 rounded-lg mt-2 flex-1 overflow-y-auto">
                                                 {detail.description}
                                             </p>
                                         </div>
@@ -149,13 +149,13 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
                                 {/* Right Column: AI Analysis & Requirements */}
                                 <div className="space-y-6">
                                     {/* Score Radar Chart */}
-                                    <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+                                    <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 h-[340px] flex flex-col">
                                         <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900 mb-4">
                                             <CheckCircle2 className="w-5 h-5 text-green-500" />
                                             점수 상세 정보
                                         </h3>
                                         {detail.evaluationScore ? (
-                                            <div className="h-[250px] w-full flex items-center justify-center -ml-4">
+                                            <div className="flex-1 min-h-0 w-full flex items-center justify-center">
                                                 <ResponsiveContainer width="100%" height="100%">
                                                     <RadarChart cx="50%" cy="50%" outerRadius="70%" data={[
                                                         { subject: '이해력', A: detail.evaluationScore.scoreComprehension, fullMark: 100 },
@@ -179,7 +179,7 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
                                                 </ResponsiveContainer>
                                             </div>
                                         ) : (
-                                            <div className="flex items-center justify-center h-[200px] text-gray-400 text-sm">
+                                            <div className="flex items-center justify-center flex-1 text-gray-400 text-sm">
                                                 상세 점수 정보가 없습니다.
                                             </div>
                                         )}
@@ -212,17 +212,10 @@ export const SimulationDetailModal: React.FC<SimulationDetailModalProps> = ({ si
                         </div>
                     )}
                 </div>
-
-                {/* Footer */}
-                <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
-                    <button
-                        onClick={onClose}
-                        className="px-6 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-gray-300 transition-colors font-medium text-sm"
-                    >
-                        닫기
-                    </button>
-                </div>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white/95 to-white/0" />
             </div>
         </div>
     );
 };
+
+

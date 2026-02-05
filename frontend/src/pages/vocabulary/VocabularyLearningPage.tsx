@@ -103,12 +103,10 @@ export function VocabularyLearningPage() {
   return (
     <div className="h-full flex flex-col relative">
       {/* 페이지 타이틀 */}
-      <div className="flex items-start gap-3 mb-8">
+      <div className="flex items-center gap-3">
         <BackButton onClick={() => navigate('/app/vocabulary')} />
         <h1 className="text-2xl font-black text-gray-900 font-nexon">단어 학습</h1>
       </div>
-
-
 
       {/* 메인 학습 영역 */}
       <div className="flex-1 flex items-center justify-center">

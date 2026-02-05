@@ -88,10 +88,13 @@ export const SimulationCard = ({ simulation, onClick }: SimulationCardProps) => 
                     ) : (
                         // 진행 전
                         // 플레이 버튼 (큰 삼각형)
-                        <div className="w-14 h-14 border-2 border-gray-100 rounded-full flex items-center justify-center bg-gray-50">
-                            <div className="w-20 h-20 flex items-center justify-center">
-                                <svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor" className="text-[#5B85EA] group-hover: drop-shadow-md">
-                                    <path d="M8 5v14l11-7z" />
+                        <div className="relative w-20 h-20 flex items-center justify-center">
+                            <div className="w-14 h-14 border-2 border-gray-100 rounded-full flex items-center justify-center bg-gray-50">
+                                <svg width="56" height="56" viewBox="0 0 24 24" className="text-[#5B85EA] group-hover:drop-shadow-md">
+                                    <path
+                                        d="M8.8 5.7C8.1 5.2 7 5.7 7 6.6v10.8c0 .9 1.1 1.4 1.8.9l8.4-5.4c.6-.4.6-1.3 0-1.7L8.8 5.7z"
+                                        fill="currentColor"
+                                    />
                                 </svg>
                             </div>
                         </div>

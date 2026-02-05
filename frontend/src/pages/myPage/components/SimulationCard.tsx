@@ -26,7 +26,7 @@ export const SimulationCard: React.FC<SimulationCardProps> = ({ record, onClick 
     return (
         <div
             onClick={onClick}
-            className="bg-card-light rounded-xl p-5 shadow-custom border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group hover:border-blue-200 transition-all cursor-pointer hover:-translate-y-1 hover:shadow-lg"
+            className="bg-gray-100 rounded-xl p-5 shadow-custom border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group transition-all cursor-pointer hover:-translate-y-1 hover:shadow-lg"
         >
             <div className="flex flex-col gap-1">
                 <span className="text-sm text-gray-500">{formattedDate}</span>

@@ -1,92 +1,98 @@
 import { Button } from '@/shared/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
+import horizonBlueLogo from '@/assets/logo/horizon_blue.svg';
 
 interface HeaderProps {
-    userType?: string; // This prop might become redundant if we fetch internally, but keeping for compatibility
+  userType?: string;
 }
 
-
-
 export const Header = ({ userType: initialUserType }: HeaderProps) => {
-    const navigate = useNavigate();
-    const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-    const userInfo = useAuthStore((state) => state.userInfo);
-    const logout = useAuthStore((state) => state.logout);
-    const isLoggedIn = isAuthenticated;
-    // const [userInfo, setUserInfo] = useState<UserInfo | null>(null); // Removed internal state
-    // const isLoggedIn = localStorage.getItem('accessToken') !== null; // Removed localStorage check
+  void initialUserType;
+  const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const userInfo = useAuthStore((state) => state.userInfo);
+  const isLoggedIn = isAuthenticated;
 
-    // useEffect for fetching user info removed as AuthContext handles it (or we rely on login/refresh)
-    // If AuthContext doesn't fetch on refresh, we might need it here, but AuthContext implementation *did* fetch it.
+  const handleLogoClick = () => {
+    if (isLoggedIn) {
+      navigate('/app/simulation');
+    } else {
+      navigate('/');
+    }
+  };
 
-    const handleLogoClick = () => {
-        if (isLoggedIn) {
-            navigate('/app');
-        } else {
-            navigate('/');
-        }
-    };
-
-    // const handleLogout = () => {
-    //     logout();
-    //     navigate('/'); // AuthContext logout might not redirect, or we want explicit redirect
-    // };
-
-    const runRole = (role: string) => {
-        switch (role) {
-            case 'SERVICEADMIN': return '관리자';
-            case 'COMPANYADMIN': return '기업 관리자';
-            case 'USER': return '일반 회원';
-            default: return '회원';
-        }
+  const getUserBadge = () => {
+    if (!userInfo) {
+      return {
+        label: '회원',
+        className: 'bg-gray-100 text-gray-700 hover:bg-gray-200',
+      };
     }
 
-    return (
-        <header className="h-14 bg-[#EFEFEF] flex items-center justify-between px-8 fixed top-0 left-0 right-0 z-50 border border-1 border-[#D9D9D9]">
-            {/* 로고 */}
-            <div
-                className="flex items-center gap-2 cursor-pointer"
-                onClick={handleLogoClick}
-            >
-                <span className="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded font-bold">로고</span>
-                <span className="text-xl font-extrabold text-black tracking-tight">PROTALKALL</span>
-            </div>
+    if (userInfo.role === 'COMPANYADMIN') {
+      return {
+        label: '기업관리자',
+        className: 'bg-p-blue-dark text-p-white hover:bg-p-gray-medium',
+      };
+    }
 
-            {/* 우측 상단 메뉴 */}
-            <div className="flex items-center gap-3">
-                {isLoggedIn && userInfo ? (
-                    <>
-                        <Button
-                            variant="ghost"
-                            className="px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-bold hover:bg-blue-200 transition-colors h-auto"
-                        >
-                            {runRole(userInfo.role)}
-                        </Button>
-                        {/*<Button*/}
-                        {/*    onClick={handleLogout}*/}
-                        {/*    className="text-gray-500 hover:text-gray-700 text-sm font-medium bg-transparent hover:bg-transparent"*/}
-                        {/*>*/}
-                        {/*    로그아웃*/}
-                        {/*</Button>*/}
-                    </>
-                ) : (
-                    <>
-                        <Button
-                            onClick={() => navigate('/login')}
-                            className="text-gray-600 hover:text-blue-600 font-medium text-sm bg-transparent hover:bg-transparent"
-                        >
-                            로그인
-                        </Button>
-                        <Button
-                            onClick={() => navigate('/signup')}
-                            className="px-4 py-2 bg-black text-white rounded-full text-sm font-bold hover:bg-gray-800 transition-colors h-auto"
-                        >
-                            회원가입
-                        </Button>
-                    </>
-                )}
-            </div>
-        </header>
-    );
+    if (userInfo.role === 'USER' && userInfo.company?.companyId) {
+      return {
+        label: '기업회원',
+        className: 'bg-p-blue-light text-p-black hover:bg-p-gray-2',
+      };
+    }
+
+    if (userInfo.role === 'USER') {
+      return {
+        label: '일반회원',
+        className: 'bg-p-gray-3 text-p-black hover:bg-p-gray-2',
+      };
+    }
+
+    return {
+      label: '관리자',
+      className: 'bg-violet-100 text-violet-700 hover:bg-violet-200',
+    };
+  };
+
+  return (
+    <header className="h-14 bg-[#EFEFEF] flex items-center justify-between p-8 fixed top-0 left-0 right-0 z-50 border border-1 border-[#D9D9D9]">
+      <div className="flex items-center cursor-pointer" onClick={handleLogoClick}>
+        <img src={horizonBlueLogo} alt="PROTALKALL" className="h-8 w-auto" />
+      </div>
+
+      <div className="flex items-center gap-3">
+        {isLoggedIn && userInfo ? (
+          (() => {
+            const badge = getUserBadge();
+            return (
+          <Button
+            variant="ghost"
+            className={`px-4 py-1.5 rounded-full text-sm font-bold transition-colors h-auto ${badge.className}`}
+          >
+            {badge.label}
+          </Button>
+            );
+          })()
+        ) : (
+          <>
+            <Button
+              onClick={() => navigate('/login')}
+              className="text-gray-600 hover:text-blue-600 font-medium text-sm bg-transparent hover:bg-transparent"
+            >
+              로그인
+            </Button>
+            <Button
+              onClick={() => navigate('/signup')}
+              className="px-4 py-2 bg-black text-white rounded-full text-sm font-bold hover:bg-gray-800 transition-colors h-auto"
+            >
+              회원가입
+            </Button>
+          </>
+        )}
+      </div>
+    </header>
+  );
 };
