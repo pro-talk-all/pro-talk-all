@@ -23,10 +23,10 @@ export function EmployeeRow({ employee, onClick }: EmployeeRowProps) {
         <div className="w-full bg-gray-200 rounded-full h-2.5">
           <div
             className="bg-gray-500 h-2.5 rounded-full transition-all duration-300"
-            style={{ width: `${employee.progress}%` }}
+            style={{ width: `${employee.ojtProgressPercentage}%` }}
           ></div>
         </div>
-        <span className="text-sm font-semibold min-w-[3ch] text-text-light">{employee.progress}%</span>
+        <span className="text-sm font-semibold min-w-[3ch] text-text-light">{employee.ojtProgressPercentage.toFixed(1)}%</span>
       </div>
 
       {/* 이해력 */}

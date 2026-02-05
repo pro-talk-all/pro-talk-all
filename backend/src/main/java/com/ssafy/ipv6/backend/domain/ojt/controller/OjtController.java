@@ -9,6 +9,7 @@ import com.ssafy.ipv6.backend.domain.ojt.certification.dto.response.UserOjtCerti
 import com.ssafy.ipv6.backend.domain.ojt.certification.service.OjtCertificationService;
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegistRequestDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.response.CompanyOjtPolicyListResponseDto;
+import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
 import com.ssafy.ipv6.backend.domain.ojt.policy.service.CompanyOjtPolicyService;
 import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.CompanyOjtProgressListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.UserOjtProgressListResponseDto;
@@ -40,6 +41,16 @@ public class OjtController {
         CompanyOjtPolicyListResponseDto response = companyOjtPolicyService.getCompanyOjtPolicies(loginUser);
 
         return ResponseDto.success(HttpStatus.OK, "기업 OJT 정책 리스트 조회에 성공했습니다.", response);
+    }
+
+    @Operation(summary = "기업 OJT 특정 정책 조회", description = "기업 관리자는 policyId로 특정 OJT 정책을 조회할 수 있습니다.")
+    @GetMapping("/policy/{policyId}")
+    public ResponseEntity<ResponseDto<CompanyOjtPolicyEntity>> getCompanyOjtPolicyById(
+            @LoginUser LoginUserDto loginUser,
+            @PathVariable("policyId") String policyId) {
+        CompanyOjtPolicyEntity response = companyOjtPolicyService.getCompanyOjtPolicyById(policyId, loginUser);
+
+        return ResponseDto.success(HttpStatus.OK, "기업 OJT 특정 정책 조회에 성공했습니다.", response);
     }
 
     @Operation(summary = "기업 OJT 정책 등록", description = "기업 관리자는 OJT 정책을 등록할 수 있습니다.")
@@ -84,7 +95,7 @@ public class OjtController {
     @Operation(summary = "기업 OJT 인증서 발급", description = "사용자에게 OJT 인증서를 발급할 수 있습니다.")
     @PostMapping("/certification/{userId}")
     public ResponseEntity<ResponseDto<OjtCertificationResponseDto>> registUserOjtCertification(
-            @Valid UserOjtCertificationRequestDto request,
+            @Valid @RequestBody UserOjtCertificationRequestDto request,
             @LoginUser LoginUserDto loginUser) {
         OjtCertificationResponseDto response = ojtCertificationService.registUserOjtCertification(request, loginUser);
 

@@ -12,6 +12,7 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestSubmitResponseD
 import com.ssafy.ipv6.backend.domain.vocab.entity.*;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
 import com.ssafy.ipv6.backend.domain.vocab.repository.*;
+import com.ssafy.ipv6.backend.domain.ojt.progress.service.UserOjtProgressService;
 import com.ssafy.ipv6.backend.domain.statistic.service.LearningStatisticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class VocabTestServiceImpl implements VocabTestService {
     private final UserRepository userRepository;
     private final VocabTestUserAnswerRepository vocabTestUserAnswerRepository;
     private final LearningStatisticsService learningStatisticsService;
+    private final UserOjtProgressService userOjtProgressService; // NEW INJECTION
 
     /*
      테스트 조회
@@ -169,21 +171,11 @@ public class VocabTestServiceImpl implements VocabTestService {
             })
             .toList();
 
-        // 최종 Response DTO 생성
+        // 일일 학습 통계 업데이트
         learningStatisticsService.updateDailyCorrectCount(user.getUserId(), after.getCorrectCount());
 
-        int totalCount;
-        if (deck.getDeckType() == DeckType.PRIVATE) {
-            UserDeckSubscriptionEntity subscription =
-                userDeckSubscriptionRepository.findByUser_UserIdAndDeck_DeckId(user.getUserId(), deckId)
-                    .orElseThrow(() -> new CustomException(ErrorCode.SUBSCRIPTION_NOT_FOUND));
-
-            totalCount = userWordCardRepository
-                .findActiveWordIdsBySubscription(subscription.getSubscriptionId())
-                .size();
-        } else {
-            totalCount = after.getDeck().getWordsCount();
-        }
+        // OJT 진행 상태 업데이트
+        userOjtProgressService.updateProgressAfterVocabTest(user.getUserId(), isPassed);
 
         return VocabTestSubmitResponseDto.builder()
             .correctCount(after.getCorrectCount())

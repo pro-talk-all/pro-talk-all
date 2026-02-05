@@ -18,6 +18,9 @@ export interface EmployeeDetailData {
     mannerScore: number;
     expression: number;
     clarity: number;
+    // OJT 정책 요구사항 추가
+    reqDecCount: number;
+    reqSimulCount: number;
 }
 
 interface EmployeeDetailModalProps {
@@ -228,6 +231,12 @@ export function EmployeeDetailModal({ employee, isOpen, onClose }: EmployeeDetai
                                 <div className="grid grid-cols-2 gap-6">
                                     <StatCardSmall title="맞춘 단어" value={`${employee.learnedWords}개`} />
                                     <StatCardSmall title="완료한 시뮬레이션" value={`${employee.completedSimulations}개`} />
+                                    {employee.reqDecCount > 0 && (
+                                        <StatCardSmall title="필수 단어 수" value={`${employee.reqDecCount}개`} />
+                                    )}
+                                    {employee.reqSimulCount > 0 && (
+                                        <StatCardSmall title="필수 시뮬레이션" value={`${employee.reqSimulCount}개`} />
+                                    )}
                                 </div>
 
                                 {/* 차트 영역 */}
