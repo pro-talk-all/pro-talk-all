@@ -14,13 +14,13 @@ import type { DashboardEmployeeData } from './types';
 import type { EmployeeDetailData } from '../EmployeeDetailModal';
 
 // OJT 진행상황과 시뮬레이션 점수를 매핑하여 DashboardEmployeeData로 변환
-const mapEmployeeToData = (
+const mapEmployeeToData = async (
   employee: EmployeeSummaryDto,
   progressMap: Map<string, OjtProgressDto>,
   scoresMap: Map<string, { scores: EvaluationScoreDto[]; count: number }>,
   learningStatisticsMap: Map<string, LearningStatisticsResponseDto>,
   activePolicies: PolicyEntity[]
-): DashboardEmployeeData => {
+): Promise<DashboardEmployeeData> => {
   const progress = progressMap.get(employee.userId);
   const scoreData = scoresMap.get(employee.userId);
   const learningStats = learningStatisticsMap.get(employee.userId);
@@ -42,73 +42,98 @@ const mapEmployeeToData = (
   }
 
   let integratedCompletionRate = 0;
-  let ojtProgressPercentage = 0;
-
   if (activePolicies.length > 0) {
-    let totalPolicyOjtProgress = 0;
-    let policiesConsideredForOjtProgress = 0;
-
-    activePolicies.forEach((policy) => {
-      let policyOjtProgress = 0;
-      let componentsCount = 0;
-      let passDeckProgress = 0;
-      let simulProgress = 0;
-
-      // Calculate passDeck progress
-      if (policy.reqDecCount > 0) {
-        passDeckProgress = Math.min((progress?.passDeckCount ?? 0) / policy.reqDecCount, 1) * 100;
-        componentsCount++;
-      } else {
-        // If no requirement, consider it 100% complete for this component
-        passDeckProgress = 100;
-      }
-
-      // Calculate simulation progress
-      if (policy.reqSimulCount > 0) {
-        simulProgress = Math.min((progress?.simulCount ?? 0) / policy.reqSimulCount, 1) * 100;
-        componentsCount++;
-      } else {
-        // If no requirement, consider it 100% complete for this component
-        simulProgress = 100;
-      }
-
-      if (componentsCount > 0) {
-        policyOjtProgress = (passDeckProgress + simulProgress) / componentsCount;
-      } else {
-        // If both reqDecCount and reqSimulCount are 0, and employee has 0 for both, consider 100%
-        // Otherwise, if requirements are 0 but employee has progress, still 100%
-        policyOjtProgress = 100;
-      }
-      
-      totalPolicyOjtProgress += policyOjtProgress;
-      policiesConsideredForOjtProgress++;
-
-
-      // Existing integratedCompletionRate calculation
-      const avgLearningScore = learningStats
-        ? (learningStats.scoreComprehension +
+    let totalPoliciesMetCount = 0;
+    const avgLearningScore = learningStats
+      ? (learningStats.scoreComprehension +
           learningStats.scoreAccuracy +
           learningStats.scoreEtiquette +
           learningStats.scoreExpression +
           learningStats.scoreClarity) /
-        5
-        : 0;
+          5
+      : 0;
 
-      let policiesMetCount = 0;
+    activePolicies.forEach((policy) => {
       const metDecCount = learningStats ? learningStats.totalVocabCount >= policy.reqDecCount : false;
       const metSimulCount = learningStats ? learningStats.totalSimulCount >= policy.reqSimulCount : false;
       const metMinScore = avgLearningScore >= policy.minScore;
 
       if (metDecCount && metSimulCount && metMinScore) {
-        policiesMetCount++;
+        totalPoliciesMetCount++;
       }
-      integratedCompletionRate = (policiesMetCount / activePolicies.length) * 100;
     });
-
-    if (policiesConsideredForOjtProgress > 0) {
-      ojtProgressPercentage = totalPolicyOjtProgress / policiesConsideredForOjtProgress;
-    }
+    integratedCompletionRate = (totalPoliciesMetCount / activePolicies.length) * 100;
   }
+
+  let ojtProgressPercentage = 0;
+  // This will store the policy that is actually used for calculation
+  let policyForCalculation: PolicyEntity | undefined;
+
+  if (progress) { // Only proceed if there's progress data for the employee
+    // 1. Try to find the policy in the currently active and effective policies
+    policyForCalculation = activePolicies.find(
+      (policy) => policy.policyId === progress.policyId
+    );
+
+    // 2. If not found among active policies, try to fetch it by ID (historical policy)
+    if (!policyForCalculation) {
+      try {
+        policyForCalculation = await ojtApi.getCompanyOjtPolicyById(progress.policyId);
+        // Add a console log here to indicate a historical policy was loaded
+        console.log(`DEBUG: Loaded historical policy for ${employee.name} (ID: ${employee.userId}) with policyId: ${progress.policyId}`);
+      } catch (err) {
+        console.warn(`Failed to fetch historical policy for ${employee.name} (ID: ${employee.userId}) with policyId: ${progress.policyId}:`, err);
+        // If historical policy fetching fails, policyForCalculation remains undefined
+      }
+    }
+
+    // 3. Perform calculation if a policyForCalculation is found
+    if (policyForCalculation) {
+      let policyOjtProgress = 0;
+      let componentsCount = 0;
+      let passDeckProgress = 0;
+      let simulProgress = 0;
+      let scoreProgress = 0;
+
+      // Calculate passDeck progress
+      if (policyForCalculation.reqDecCount > 0) {
+        passDeckProgress = Math.min((progress.passDeckCount ?? 0) / policyForCalculation.reqDecCount, 1) * 100;
+        componentsCount++;
+      } else {
+        passDeckProgress = 100;
+      }
+
+      // Calculate simulation progress
+      if (policyForCalculation.reqSimulCount > 0) {
+        simulProgress = Math.min((progress.simulCount ?? 0) / policyForCalculation.reqSimulCount, 1) * 100;
+        componentsCount++;
+      } else {
+        simulProgress = 100;
+      }
+
+      // Calculate score progress
+      if (policyForCalculation.minScore > 0) {
+        scoreProgress = Math.min((progress.totalScore ?? 0) / policyForCalculation.minScore, 1) * 100;
+        componentsCount++;
+      } else {
+        scoreProgress = 100;
+      }
+
+      if (componentsCount > 0) {
+        policyOjtProgress = (passDeckProgress + simulProgress + scoreProgress) / componentsCount;
+      } else {
+        policyOjtProgress = 100;
+      }
+      ojtProgressPercentage = policyOjtProgress;
+    } else {
+      // Log if no policy (active or historical) was found
+      console.warn(`No policy (active or historical) found for progress.policyId: ${progress?.policyId} for employee ${employee.name} (ID: ${employee.userId}). OJT progress will be 0%.`);
+    }
+  } else {
+    // Log if no progress data was found for the employee
+    console.warn(`No OJT progress data found for employee ${employee.name} (ID: ${employee.userId}). OJT progress will be 0%.`);
+  }
+  console.log("DEBUG: Final ojtProgressPercentage:", ojtProgressPercentage);
 
   return {
     id: employee.userId,
@@ -128,12 +153,14 @@ const mapEmployeeToData = (
         )
       : 0,
     expression: avgExpression,
+    etiquette: avgEtiquette,
     clarity: avgClarity,
     learnedWords: progress?.passDeckCount ?? 0,
     completedSimulations: scoreData?.count ?? progress?.simulCount ?? 0,
     streakDays: learningStats?.streakDays ?? 0,
     integratedCompletionRate: integratedCompletionRate,
     ojtProgressPercentage: ojtProgressPercentage,
+    policyId: progress?.policyId, // Populate the new policyId field
   };
 };
 
@@ -259,9 +286,13 @@ export function useDashboard() {
         );
 
         // 5. 데이터 매핑
-        const mappedEmployees = employeeList.map((emp) =>
-          mapEmployeeToData(emp, progressMap, scoresMap, learningStatisticsMap, activePolicies)
+        const mappedEmployees = await Promise.all(
+          employeeList.map(async (emp) =>
+            mapEmployeeToData(emp, progressMap, scoresMap, learningStatisticsMap, activePolicies)
+          )
         );
+        // Sort employees by ojtProgressPercentage in descending order
+        mappedEmployees.sort((a, b) => b.ojtProgressPercentage - a.ojtProgressPercentage);
         setEmployees(mappedEmployees);
         setError(null);
       } catch (err) {
@@ -281,6 +312,21 @@ export function useDashboard() {
 
     try {
       const detail = await companyApi.getEmployeeDetail(companyId, employee.id);
+
+      let requiredDecCount = 0;
+      let requiredSimulCount = 0;
+
+      // Fetch policy details if employee has a policyId
+      if (employee.policyId) {
+        try {
+          const policy = await ojtApi.getCompanyOjtPolicyById(employee.policyId);
+          requiredDecCount = policy.reqDecCount;
+          requiredSimulCount = policy.reqSimulCount;
+        } catch (policyErr) {
+          console.warn(`Failed to fetch policy for employee ${employee.id} (policyId: ${employee.policyId}):`, policyErr);
+        }
+      }
+
       setSelectedEmployee({
         employeeId: employee.employeeId,
         name: detail.name,
@@ -291,6 +337,8 @@ export function useDashboard() {
         clarity: employee.clarity,
         learnedWords: employee.learnedWords,
         completedSimulations: employee.completedSimulations,
+        reqDecCount: requiredDecCount, // New field
+        reqSimulCount: requiredSimulCount, // New field
       });
       setIsModalOpen(true);
     } catch (err) {

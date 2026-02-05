@@ -11,6 +11,7 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestSubmitResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.*;
 import com.ssafy.ipv6.backend.domain.vocab.repository.*;
+import com.ssafy.ipv6.backend.domain.ojt.progress.service.UserOjtProgressService;
 import com.ssafy.ipv6.backend.domain.statistic.service.LearningStatisticsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class VocabTestServiceImpl implements VocabTestService {
     private final UserRepository userRepository;
     private final VocabTestUserAnswerRepository vocabTestUserAnswerRepository;
     private final LearningStatisticsService learningStatisticsService;
+    private final UserOjtProgressService userOjtProgressService; // NEW INJECTION
 
     /*
      테스트 조회
@@ -161,8 +163,11 @@ public class VocabTestServiceImpl implements VocabTestService {
             })
             .toList();
 
-        // 최종 Response DTO 생성
+        // 일일 학습 통계 업데이트
         learningStatisticsService.updateDailyCorrectCount(user.getUserId(), after.getCorrectCount());
+
+        // OJT 진행 상태 업데이트
+        userOjtProgressService.updateProgressAfterVocabTest(user.getUserId(), isPassed);
 
         return VocabTestSubmitResponseDto.builder()
             .correctCount(after.getCorrectCount())

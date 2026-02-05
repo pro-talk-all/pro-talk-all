@@ -7,6 +7,8 @@ import type { OjtProgressDto } from '@/features/ojt/api/ojtApi';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
 import { toast } from 'sonner';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
+import { policyApi } from '@/features/companySetting/api/policyApi';
+import type { PolicyEntity } from '@/features/companySetting/api/policyApi';
 
 // ============================================
 // 타입 정의
@@ -18,26 +20,97 @@ interface Employee {
   employeeId: string;
   name: string;
   rank: string | null;
-  progress: number;
+  ojtProgressPercentage: number; // 정책 기반 계산된 진행율
   isCompleted: boolean;
-  isActive: boolean; // 수료 요건 충족 여부
+  isOjtActive: boolean; // OJT 활성화 여부 (과거 isActive 필드 대체)
   policyId: string | null;
 }
 
 // API 응답을 프론트엔드 타입으로 변환
-const mapEmployeeToData = (
+const mapEmployeeToData = async ( // make it async
   employee: EmployeeSummaryDto,
-  progressMap: Map<string, OjtProgressDto>
-): Employee => {
+  progressMap: Map<string, OjtProgressDto>,
+  activePolicies: PolicyEntity[] // Pass active policies
+): Promise<Employee> => { // Return a Promise
   const progress = progressMap.get(employee.userId);
+  let ojtProgressPercentage = 0;
+  let isOjtActive = false;
+  let policyForCalculation: PolicyEntity | undefined;
+
+  if (progress) {
+    // 1. Try to find the policy in the currently active and effective policies
+    policyForCalculation = activePolicies.find(
+      (policy) => policy.policyId === progress.policyId
+    );
+
+    // 2. If not found among active policies, try to fetch it by ID (historical policy)
+    if (!policyForCalculation) {
+      try {
+        policyForCalculation = await ojtApi.getCompanyOjtPolicyById(progress.policyId);
+      } catch (err) {
+        console.warn(`Failed to fetch policy for ${employee.name} (ID: ${employee.userId}) with policyId: ${progress.policyId}:`, err);
+      }
+    }
+
+    // 3. Perform calculation if a policyForCalculation is found
+    if (policyForCalculation) {
+      let policyOjtProgress = 0;
+      let componentsCount = 0;
+      let passDeckProgress = 0;
+      let simulProgress = 0;
+      let scoreProgress = 0;
+
+      // Calculate passDeck progress
+      if (policyForCalculation.reqDecCount > 0) {
+        passDeckProgress = Math.min((progress.passDeckCount ?? 0) / policyForCalculation.reqDecCount, 1) * 100;
+        componentsCount++;
+      } else {
+        passDeckProgress = 100;
+      }
+
+      // Calculate simulation progress
+      if (policyForCalculation.reqSimulCount > 0) {
+        simulProgress = Math.min((progress.simulCount ?? 0) / policyForCalculation.reqSimulCount, 1) * 100;
+        componentsCount++;
+      } else {
+        simulProgress = 100;
+      }
+
+      // Calculate score progress
+      if (policyForCalculation.minScore > 0) {
+        scoreProgress = Math.min((progress.totalScore ?? 0) / policyForCalculation.minScore, 1) * 100;
+        componentsCount++;
+      } else {
+        scoreProgress = 100;
+      }
+
+      if (componentsCount > 0) {
+        policyOjtProgress = (passDeckProgress + simulProgress + scoreProgress) / componentsCount;
+      } else {
+        policyOjtProgress = 100;
+      }
+      ojtProgressPercentage = policyOjtProgress;
+
+      // Determine if OJT is active based on policy and progress
+      isOjtActive = progress.isActive && policyForCalculation.active &&
+                    new Date(policyForCalculation.effectiveFrom) <= new Date() &&
+                    new Date(policyForCalculation.effectiveTo) >= new Date();
+
+    } else {
+      console.warn(`No policy found for progress.policyId: ${progress.policyId} for employee ${employee.name}. OJT progress will be 0%.`);
+    }
+  } else {
+    console.warn(`No OJT progress data found for employee ${employee.name}. OJT progress will be 0%.`);
+  }
+
   return {
     id: employee.userId,
     employeeId: employee.userId.slice(0, 8),
     name: employee.name,
     rank: employee.rank,
-    progress: progress?.totalScore ?? 0,
+    ojtProgressPercentage: ojtProgressPercentage,
     isCompleted: progress?.completedAt != null,
-    isActive: progress?.isActive ?? false, // 수료 요건 충족 여부
+    isOjtActive: isOjtActive, // Use the newly calculated isOjtActive
     policyId: progress?.policyId ?? null,
   };
 };
@@ -70,15 +143,15 @@ function EmployeeRow({ employee, onDelete, onCertify, isDeleting, isCertifying }
         <div className="w-32 h-2.5 bg-gray-200 rounded-full overflow-hidden">
           <div
             className="h-full bg-gray-500 rounded-full transition-all duration-300"
-            style={{ width: `${employee.progress}%` }}
+            style={{ width: `${employee.ojtProgressPercentage}%` }}
           ></div>
         </div>
-        <span className="text-sm font-medium text-gray-700">{employee.progress}%</span>
+        <span className="text-sm font-medium text-gray-700">{employee.ojtProgressPercentage.toFixed(1)}%</span>
       </div>
 
       {/* 수료 요건 충족 */}
       <div className="col-span-2 text-center font-medium text-text-light">
-        {employee.isActive ? 'Y' : 'N'}
+        {employee.isOjtActive ? 'Y' : 'N'}
       </div>
 
       {/* 액션 버튼 */}
@@ -86,11 +159,11 @@ function EmployeeRow({ employee, onDelete, onCertify, isDeleting, isCertifying }
         <button
           className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={() => onCertify(employee)}
-          disabled={employee.isCompleted || isCertifying || !employee.policyId || !employee.isActive}
+          disabled={employee.isCompleted || isCertifying || !employee.policyId || !employee.isOjtActive}
           title={
             employee.isCompleted ? '이미 수료됨'
               : !employee.policyId ? '정책이 없습니다'
-                : !employee.isActive ? '수료 요건 미충족'
+                : !employee.isOjtActive ? '수료 요건 미충족'
                   : '수료 처리'
           }
         >
@@ -146,7 +219,34 @@ export function EmployeeManagement() {
         // 1. 직원 목록 조회
         const response = await companyApi.getEmployees(companyId);
 
-        // 2. OJT 진행상황 조회
+        // 2. OJT 정책 목록 조회 및 활성 정책 필터링
+        let activePolicies: PolicyEntity[] = [];
+        try {
+          const policyListResponse = await policyApi.getPolicies();
+          const today = new Date();
+          activePolicies = policyListResponse.policies.filter((policy) => {
+            const effectiveFrom = new Date(policy.effectiveFrom);
+            const effectiveTo = new Date(policy.effectiveTo);
+            effectiveFrom.setHours(0, 0, 0, 0);
+            effectiveTo.setHours(23, 59, 59, 999);
+            today.setHours(0, 0, 0, 0); // Ensure today is also normalized
+
+            const active = policy.active;
+            const isEffectiveFrom = effectiveFrom <= today;
+            const isEffectiveTo = effectiveTo >= today;
+
+
+            return (
+              active &&
+              isEffectiveFrom &&
+              isEffectiveTo
+            );
+          });
+        } catch (err) {
+          console.warn('Failed to fetch policies:', err);
+        }
+
+        // 3. OJT 진행상황 조회
         let progressMap = new Map<string, OjtProgressDto>();
         try {
           const progressResponse = await ojtApi.getCompanyOjtProgressList();
@@ -157,10 +257,14 @@ export function EmployeeManagement() {
           console.warn('Failed to fetch OJT progress:', err);
         }
 
-        // 3. 데이터 매핑
-        const mappedEmployees = response.employees.map((emp) =>
-          mapEmployeeToData(emp, progressMap)
+        // 4. 데이터 매핑
+        const mappedEmployees = await Promise.all(
+          response.employees.map(async (emp) =>
+            mapEmployeeToData(emp, progressMap, activePolicies)
+          )
         );
+        // Sort employees by ojtProgressPercentage in descending order
+        mappedEmployees.sort((a, b) => b.ojtProgressPercentage - a.ojtProgressPercentage);
         setEmployees(mappedEmployees);
         setError(null);
       } catch (err) {
@@ -221,7 +325,7 @@ export function EmployeeManagement() {
         userId: employee.id,
         companyId: companyId,
         policyId: employee.policyId,
-        finalScore: employee.progress,
+        finalScore: employee.ojtProgressPercentage,
       });
       // 수료 완료 후 상태 업데이트
       setEmployees((prev) =>

@@ -11,6 +11,11 @@ import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.mail.service.MailService;
+import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
+import com.ssafy.ipv6.backend.domain.ojt.policy.repository.CompanyOjtPolicyRepository;
+import com.ssafy.ipv6.backend.domain.ojt.progress.dto.OjtProgressStatus;
+import com.ssafy.ipv6.backend.domain.ojt.progress.entity.UserOjtProgressEntity;
+import com.ssafy.ipv6.backend.domain.ojt.progress.repository.UserOjtProgressRespository;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
 import com.ssafy.ipv6.backend.domain.statistic.entity.LearningStatisticsEntity;
@@ -23,15 +28,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-
-import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
-import com.ssafy.ipv6.backend.domain.ojt.policy.repository.CompanyOjtPolicyRepository;
-import com.ssafy.ipv6.backend.domain.ojt.progress.dto.OjtProgressStatus;
-import com.ssafy.ipv6.backend.domain.ojt.progress.entity.UserOjtProgressEntity;
-import com.ssafy.ipv6.backend.domain.ojt.progress.repository.UserOjtProgressRespository;
 import java.sql.Date;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -126,17 +125,21 @@ public class AuthServiceImpl implements AuthService {
             Optional<CompanyOjtPolicyEntity> activePolicy = companyOjtPolicyRepository.findActivePolicyByDate(savedUser.getCompany().getCompanyId(), today);
 
             activePolicy.ifPresent(policy -> {
-                UserOjtProgressEntity newProgress = UserOjtProgressEntity.builder()
-                        .userId(savedUser.getUserId())
-                        .companyId(savedUser.getCompany().getCompanyId())
-                        .policyId(policy.getPolicyId())
-                        .passDeckCount(0)
-                        .simulCount(0)
-                        .totalScore(0)
-                        .status(OjtProgressStatus.IN_PROGRESS)
-                        .isActive(true)
-                        .build();
-                userOjtProgressRespository.save(newProgress);
+                // Check if progress already exists to prevent duplicates
+                if (!userOjtProgressRespository.existsByUserIdAndPolicyId(savedUser.getUserId(), policy.getPolicyId())) {
+                    UserOjtProgressEntity newProgress = UserOjtProgressEntity.builder()
+                            .progressId(UUID.randomUUID()) // Use random UUID
+                            .userId(savedUser.getUserId())
+                            .companyId(savedUser.getCompany().getCompanyId())
+                            .policyId(policy.getPolicyId())
+                            .passDeckCount(0)
+                            .simulCount(0)
+                            .totalScore(0)
+                            .status(OjtProgressStatus.IN_PROGRESS)
+                            .isActive(true)
+                            .build();
+                    userOjtProgressRespository.save(newProgress);
+                }
             });
         }
     }
@@ -201,3 +204,5 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 }
+
+

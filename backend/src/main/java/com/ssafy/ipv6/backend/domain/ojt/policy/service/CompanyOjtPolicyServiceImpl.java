@@ -34,20 +34,25 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
 
         List<CompanyOjtPolicyEntity> policyEntities = companyOjtPolicyRepository.findByCompanyId(companyId);
 
-        // 오늘 날짜를 기준으로 정책 활성화 여부 동적으로 결정
-        LocalDate today = LocalDate.now();
-        for (CompanyOjtPolicyEntity policy : policyEntities) {
-            LocalDate from = policy.getEffectiveFrom().toLocalDate();
-            LocalDate to = policy.getEffectiveTo().toLocalDate();
-
-            if (!today.isBefore(from) && !today.isAfter(to)) {
-                policy.activate();
-            } else {
-                policy.deactivate();
-            }
-        }
+        // 정책 활성화 여부 동적 결정 로직 제거 (프런트엔드에서 처리하도록 위임)
 
         return CompanyOjtPolicyListResponseDto.from(companyId, policyEntities);
+    }
+
+    @Override
+    public CompanyOjtPolicyEntity getCompanyOjtPolicyById(String policyId, LoginUserDto loginUser) {
+        UUID companyId = loginUser.getCompanyId();
+        authService.validateCompanyAdmin(loginUser, companyId);
+
+        UUID policyUuid = UUID.fromString(policyId);
+        CompanyOjtPolicyEntity policy = companyOjtPolicyRepository.findById(policyUuid)
+                .orElseThrow(() -> new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND));
+
+        if (!policy.getCompanyId().equals(companyId)) {
+            throw new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND);
+        }
+
+        return policy;
     }
 
     @Override
