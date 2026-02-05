@@ -115,7 +115,7 @@ export function VocabularyDetailModal({ vocab, onClose, onUpdated }: VocabularyD
                 {canEdit && (
                 <button
                   onClick={handleOpenEdit}
-                  className="p-1.5 text-gray-400 hover: text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                  className="p-1.5 text-gray-400 hover: text-p-blue-primary hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
                   title="단어장 수정"
                 >
                   <svg
@@ -156,7 +156,7 @@ export function VocabularyDetailModal({ vocab, onClose, onUpdated }: VocabularyD
                 {words.length} 단어
               </span>
               {vocab.isCompany && vocab.completionCriteria !== undefined && (
-                <span className="bg-blue-50 text-blue-700 px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
+                <span className="bg-blue-50 text-p-blue-primary px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
                   필수 학습 {vocab.completionCriteria}
                 </span>
               )}
@@ -201,7 +201,7 @@ export function VocabularyDetailModal({ vocab, onClose, onUpdated }: VocabularyD
             </button>
             <button
               onClick={handleGoToTest}
-              className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors cursor-pointer"
+              className="flex-1 py-3 bg-p-blue-primary text-white rounded-xl font-bold hover:bg-p-blue-primary transition-colors cursor-pointer"
             >
               테스트하기
             </button>

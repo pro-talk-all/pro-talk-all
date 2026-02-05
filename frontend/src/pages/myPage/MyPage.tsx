@@ -85,21 +85,27 @@ export default function MyPage() {
     if (!userInfo) return <div>로그인 정보가 없습니다.</div>;
 
     return (
-        <div className="w-full h-full flex flex-col">
+        <div className="w-full">
 
             {/* 상단 타이틀 */}
-            <div className="flex justify-between items-start mb-8">
-                <h1 className="text-2xl font-bold text-gray-900">회원 정보</h1>
+            
+            <div className="flex items-center gap-3 mb-8">
+                <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-p-blue-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                </div>
+                <h1 className="font-nexon text-2xl font-bold text-p-black">회원 정보</h1>
             </div>
 
             {/* 회원 정보 섹션 */}
             <UserInfoSection userInfo={userInfo} />
 
             {/* 내 시뮬레이션 기록 섹션 */}
-            <section className="flex-1 flex flex-col mt-12">
+            <section className="flex-1 min-h-0 flex flex-col mt-8">
                 {/* 섹션 헤더 */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
-                    <h1 className="text-2xl font-bold text-gray-900">내 시뮬레이션 기록</h1>
+                    <h1 className="font-nexon text-2xl font-bold text-p-black">내 시뮬레이션 기록</h1>
                     <div className="flex items-center gap-2">
                         {/* 날짜 선택 버튼 */}
                         <div ref={datePickerRef} className="relative">
@@ -132,23 +138,25 @@ export default function MyPage() {
                         </button>
                     </div>
                 </div>
-
-                {/* 시뮬레이션 기록 리스트 */}
-                <div className="flex-1 overflow-y-auto space-y-3 mt-4 p-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
-                    {filteredRecords.length > 0 ? (
-                        filteredRecords.map((record) => (
-                            <SimulationCard
-                                key={record.simulAttemptId}
-                                record={record}
-                                onClick={() => handleCardClick(record.simulAttemptId)}
-                            />
-                        ))
-                    ) : (
-                        <div className="text-center text-gray-500 py-8">
-                            {selectedDate ? "해당 날짜의 기록이 없습니다." : "시뮬레이션 기록이 없습니다."}
-                        </div>
-                    )}
+                <div className="bg-p-white px-4 py-3 rounded-2xl shadow-sm border border-gray-200 flex-1 min-h-0 overflow-hidden">
+                    <div className="h-full overflow-y-auto space-y-3 px-2 pt-2 pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:display-none">
+                        {filteredRecords.length > 0 ? (
+                            filteredRecords.map((record) => (
+                                <SimulationCard
+                                    key={record.simulAttemptId}
+                                    record={record}
+                                    onClick={() => handleCardClick(record.simulAttemptId)}
+                                />
+                            ))
+                        ) : (
+                            <div className="text-center text-gray-500 py-8">
+                                {selectedDate ? "해당 날짜의 기록이 없습니다." : "시뮬레이션 기록이 없습니다."}
+                            </div>
+                        )}
+                    </div>
                 </div>
+                {/* 시뮬레이션 기록 리스트 */}
+
             </section>
 
             {/* 상세 모달 */}

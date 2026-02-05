@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { companyApi } from '@/features/company/api/companyApi';
@@ -79,7 +79,7 @@ interface EmployeeRowProps {
 
 function EmployeeRow({ employee, onDelete, onCertify, isDeleting, isCertifying }: EmployeeRowProps) {
   return (
-    <div className="bg-card-light rounded-lg shadow-custom p-4 md:px-6 md:py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center border border-transparent hover:border-primary/20 transition-all">
+    <div className="bg-p-white rounded-lg shadow-custom p-4 md:px-6 md:py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center border border-transparent hover:border-primary/20 transition-all">
       <div className="col-span-2 font-medium text-text-light">{employee.employeeId}</div>
       <div className="col-span-2 font-medium text-text-light">{employee.name}</div>
 
@@ -132,7 +132,7 @@ export function EmployeeManagement() {
   const [certificateData, setCertificateData] = useState<OjtCertificateData | null>(null);
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
 
-  const itemsPerPage = 5;
+  const itemsPerPage = 7;
 
   useEffect(() => {
     const fetchEmployees = async () => {
@@ -268,12 +268,19 @@ export function EmployeeManagement() {
   }
 
   return (
-    <div className="px-8 pb-12 max-w-7xl mx-auto w-full">
+    <div className="w-full">
       <section>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
-          <h2 className="text-lg font-bold text-text-light">
-            직원 목록 ({employees.length}명)
-          </h2>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-start gap-4">
+          
+          <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
+                  <svg className="w-5 h-5 text-p-blue-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+              </div>
+              <h1 className="font-nexon text-2xl font-bold text-p-black">임직원 관리</h1>
+          </div>
+
           <div className="relative">
             <input
               type="text"
@@ -283,7 +290,7 @@ export function EmployeeManagement() {
                 setCurrentPage(1);
               }}
               placeholder="이름 또는 사원번호 검색"
-              className="w-64 pl-4 pr-10 py-2 rounded-full border-none bg-white shadow-custom text-sm focus:ring-2 focus:ring-primary placeholder-gray-400"
+              className="w-64 pl-4 pr-10 py-2 rounded-lg border-none bg-white shadow-custom text-sm focus:ring-2 focus:ring-primary placeholder-gray-400"
             />
             <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors">
               <Search className="w-5 h-5" />
@@ -359,3 +366,6 @@ export function EmployeeManagement() {
     </div>
   );
 }
+
+
+

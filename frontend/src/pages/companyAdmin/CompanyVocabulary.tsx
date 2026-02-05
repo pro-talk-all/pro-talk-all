@@ -1,4 +1,5 @@
-import { useMemo, useState, useEffect } from "react";
+﻿import { useMemo, useState, useEffect } from "react";
+import { Search } from "lucide-react";
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { CompanyVocabularyListCard } from "@features/vocabulary/components/CompanyVocabularyListCard.tsx";
 import { CreateButton } from "@/shared/ui/create-button";
@@ -104,9 +105,14 @@ export function CompanyVocabulary() {
   return (
     <div className="w-full">
       <div className="flex justify-between items-start mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-10">기업 단어장 관리</h1>
-        </div>
+          <div className="flex items-center gap-3 ">
+              <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
+                  <svg className="w-5 h-5 text-p-blue-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+              </div>
+              <h1 className="font-nexon text-2xl font-bold text-p-black">기업단어장 관리</h1>
+          </div>
 
         <div className="flex gap-3">
           <div className="relative">
@@ -115,11 +121,11 @@ export function CompanyVocabulary() {
               placeholder="단어장 제목 검색"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-white border border-gray-400 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64 transition-all"
+              className="w-64 pl-4 pr-10 py-2 rounded-lg border-none bg-white shadow-custom text-sm focus:ring-2 focus:ring-primary placeholder-gray-400"
             />
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors">
+              <Search className="w-5 h-5" />
+            </button>
           </div>
 
           <CreateButton onClick={handleGoCreate} />
@@ -180,3 +186,5 @@ export function CompanyVocabulary() {
     </div>
   );
 }
+
+

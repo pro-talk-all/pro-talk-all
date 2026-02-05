@@ -261,21 +261,32 @@ export const LearningRecordPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-background-light w-full h-full p-6 flex flex-col gap-4 overflow-y-auto font-sans rounded-[10px]">
-      <section className="w-full lg:h-[38%] lg:min-h-[280px] flex flex-col lg:flex-row gap-4">
-        <div className="w-full lg:w-[30%] lg:min-w-[260px] flex flex-col sm:flex-row lg:flex-col gap-4">
-          <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-5 flex flex-col justify-center min-h-[120px]">
+    <div className="w-full">
+
+      <div className="flex items-center gap-3 mb-8">
+          <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
+              <svg className="w-5 h-5 text-p-blue-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+          </div>
+          <h1 className="font-nexon text-2xl font-bold text-p-black">학습 기록</h1>
+      </div>
+
+
+      <section className="w-full lg:h-[38%] lg:min-h-[280px] flex flex-col lg:flex-row gap-4 mb-12">
+        <div className="bf- w-full lg:w-[30%] lg:min-w-[260px] flex flex-col sm:flex-row lg:flex-col gap-4">
+          <div className="bg-p-white rounded-2xl shadow-custom border border-gray-200 flex-1 p-5 flex flex-col justify-center min-h-[120px]">
             <div className="flex items-start justify-between mb-2">
               <span className="text-2xl">🔥</span>
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-1">연속 학습 {streakDays} 일째</h3>
-            <p className="text-sm text-gray-500">학습 습관을 유지하고 있어요</p>
+            <p className="font-medium text-sm text-p-gray-6">학습 습관을 유지하고 있어요</p>
           </div>
 
-          <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 relative flex flex-col z-10 min-h-[120px]">
+          <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 flex-1 relative flex flex-col z-10 min-h-[120px]">
             <div className="p-5 z-20">
               <div className="flex items-center gap-1 mb-4 relative z-30" ref={mannerTooltipRef}>
-                <span className="text-sm text-gray-500 font-medium">현재 매너 온도</span>
+                <span className="text-sm text-p-gray-6 font-medium">현재 매너 온도</span>
                 <button
                   onClick={() => setIsMannerTooltipOpen(!isMannerTooltipOpen)}
                   className="p-0.5 rounded-full hover:bg-gray-100 transition-colors"
@@ -298,14 +309,14 @@ export const LearningRecordPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-center overflow-hidden min-h-[200px]">
+        <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-center overflow-hidden min-h-[200px]">
           <YearlyCalendar year={new Date().getFullYear()} studiedLogs={studiedLogs} className="w-full" />
         </div>
       </section>
 
-      <section className="flex-1 flex flex-col gap-3 lg:min-h-[480px]">
-        <div className="flex flex-wrap justify-between items-center gap-2 shrink-0">
-          <h2 className="text-lg font-bold text-gray-900">사용자 분석 기록</h2>
+      <section className="flex-1 flex flex-col gap-3 lg:min-h-[480px] mb-12">
+        <div className="flex flex-wrap justify-between items-center gap-2 shrink-0 mb-4">
+          <h1 className="font-nexon text-2xl font-bold text-p-black">사용자 분석 기록</h1>
           <div className="flex gap-2">
             <div className="relative" ref={datePickerRef}>
               <button
@@ -338,22 +349,22 @@ export const LearningRecordPage: React.FC = () => {
         <div className="flex flex-col lg:flex-row w-full gap-4 flex-1 min-h-0">
           <div className="flex flex-col gap-4 w-full lg:w-[60%]">
             <div className="grid grid-cols-2 gap-4 shrink-0">
-              <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
+              <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
                 <p className="text-xs text-gray-500 mb-1">맞힌 단어</p>
                 <div className="text-2xl font-bold text-gray-900">{displayedLearnedWords}개</div>
               </div>
-              <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
+              <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
                 <p className="text-xs text-gray-500 mb-1">완료한 시뮬레이션</p>
                 <div className="text-2xl font-bold text-gray-900">{displayedCompletedSimulations}개</div>
               </div>
             </div>
 
-            <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 flex-1 flex items-center justify-center relative min-h-[280px] lg:min-h-0 p-4">
+            <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 flex-1 flex items-center justify-center relative min-h-[280px] lg:min-h-0 p-4">
               <PentagonChart data={chartData} labels={chartLabels} />
             </div>
           </div>
 
-          <div className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 w-full lg:w-[40%] flex flex-col p-5 gap-0 overflow-y-auto min-h-[300px] lg:min-h-0">
+          <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 w-full lg:w-[40%] flex flex-col p-5 gap-0 overflow-y-auto min-h-[300px] lg:min-h-0">
             {skills.map((skill, index) => (
               <div key={index} className="flex items-center gap-4 py-3 border-b border-gray-100 last:border-0 last:pb-0 first:pt-0">
                 <CircularProgress score={skill.score} size={48} />
@@ -368,8 +379,8 @@ export const LearningRecordPage: React.FC = () => {
       </section>
 
       {isCompanyMember && (
-        <section className="bg-card-light rounded-[10px] shadow-custom border border-gray-200 p-6">
-          <h2 className="text-4xl font-bold text-gray-900 mb-6">OJT 진행 현황</h2>
+        <section className="w-full">
+          <h1 className="font-nexon text-2xl font-bold text-p-black mb-4">OJT 진행 현황</h1>
 
           {isOjtLoading ? (
             <div className="py-10 flex items-center justify-center">
@@ -378,7 +389,7 @@ export const LearningRecordPage: React.FC = () => {
           ) : !ojtProgress || !ojtPolicy ? (
             <div className="py-8 text-sm text-gray-500">진행 중인 OJT 정보가 없습니다.</div>
           ) : (
-            <div className="rounded-2xl bg-gray-100 p-4">
+            <div className="rounded-2xl bg-p-white p-4">
               <div className="hidden md:grid grid-cols-[1.6fr_1fr_1fr_1fr_1.5fr_1.2fr_0.9fr] px-4 py-3 text-sm font-semibold text-gray-800">
                 <div>교육명</div>
                 <div>필수 학습 단어</div>
@@ -389,7 +400,7 @@ export const LearningRecordPage: React.FC = () => {
                 <div className="text-right">증명서</div>
               </div>
 
-              <div className="rounded-xl bg-white p-4 md:p-5 border border-gray-200">
+              <div className="rounded-xl bg-p-gray-2 p-4 md:p-5 border border-gray-200">
                 <div className="grid grid-cols-1 md:grid-cols-[1.6fr_1fr_1fr_1fr_1.5fr_1.2fr_0.9fr] gap-3 items-center text-sm">
                   <div className="font-semibold text-gray-900">{`${ojtPolicy.year}년도 ${ojtPolicy.version}`}</div>
 

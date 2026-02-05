@@ -27,19 +27,19 @@ export const SimulationList = ({ simulations, onSelect }: SimulationListProps) =
     return (
         <div className="w-full">
             {/* 상단 헤더 영역 */}
-            <div className="flex flex-col gap-6 mb-8">
+            <div className="flex flex-col mb-8">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center shadow-inner">
-                        <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
+                        <svg className="w-5 h-5 text-p-blue-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                         </svg>
                     </div>
-                    <h1 className="text-2xl font-bold text-gray-900">시뮬레이션 리스트</h1>
+                    <h1 className="font-nexon text-2xl font-bold text-p-black">시뮬레이션 리스트</h1>
                 </div>
 
                 {/* 필터 및 설명 */}
                 <div className="flex items-center justify-between">
-                    <p className="text-gray-700 font-medium">시뮬레이션 스크립트를 선택하세요.</p>
+                    <p className="text-p-gray-6 font-medium">시뮬레이션 스크립트를 선택하세요.</p>
 
                     <ButtonGroup className="p-1 rounded-xl bg-gray-200">
                         {categories.map((cat) => {
