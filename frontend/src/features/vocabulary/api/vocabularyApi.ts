@@ -32,32 +32,31 @@ export interface WordSearchListResponseDto {
 
 export interface DeckEditResponseDto {
   deckTitle: string;
+  deckType?: string;
   deckReqStudyCount?: number;
   inDeck: WordSearchResponseDto[];
-  notInDeck: WordSearchResponseDto;
+  notInDeck: WordSearchResponseDto[];
 }
 
 export interface DeckCreateRequestDto {
   deckTitle: string;
+  deckReqStudyCount?: number;
   wordIds: number[];
 }
 
 export interface DeckUpdateRequestDto {
-  addWordIds: number[];
-  removeWordIds: number[];
+  deckTitle: string;
+  wordIds: number[];
 }
 
+export interface AdminDeckUpdateRequestDto {
+  deckTitle: string;
+  deckReqStudyCount?: number;
+  wordIds: number[];
+}
 export interface MyDeckCreateRequestDto {
   deckId: string; // UUID
 }
-
-export interface DeckDetailResponseDto {
-  deckId: string;
-  deckTitle: string;
-  words: WordSearchResponseDto[];
-}
-
-
 
 export interface DeckCreateResponseDto {
   deckId: string;
@@ -79,10 +78,17 @@ export const vocabularyApi = {
     return response.data.data ?? { decks: [] };
   },
 
+  // Get admin decks (company/service admin)
+  getAdminDecks: async () => {
+    const response = await axiosInstance.get<ResponseDto<DeckSearchListResponseDto>>('/vocab/admin/decks');
+    return response.data.data ?? { decks: [] };
+  },
+
   // Get deck detail
-  getDeckDetail: async (deckId: string) => {
-    const response = await axiosInstance.get<ResponseDto<DeckDetailResponseDto>>(`/vocab/decks/${deckId}`);
-    return response.data.data;
+  // (구독 여부와 무관하게) 단어장 단어 목록 조회
+  getDeckWords: async (deckId: string) => {
+    const response = await axiosInstance.get<ResponseDto<WordSearchListResponseDto>>(`/vocab/decks/${deckId}`);
+    return response.data.data?.words ?? [];
   },
 
   // Subscribe to a deck
@@ -120,11 +126,36 @@ export const vocabularyApi = {
     return response.data.data;
   },
 
+  // 관리자 수정용 단어장 정보 조회
+  getAdminDeckEditInfo: async (deckId: string) => {
+    const response = await axiosInstance.get<ResponseDto<DeckEditResponseDto>>(
+      `/vocab/admin/decks/${deckId}/edit`
+    );
+    return response.data.data;
+  },
+
   // 단어장 단어 목록 수정 (Diff 전송)
   updateDeckWords: async (subscriptionId: string, data: DeckUpdateRequestDto) => {
     const response = await axiosInstance.put<ResponseDto<void>>(
       `/vocab/my/decks/${subscriptionId}/words`,
       data
+    );
+    return response.data;
+  },
+
+  // 관리자 단어장 수정
+  updateAdminDeck: async (deckId: string, data: AdminDeckUpdateRequestDto) => {
+    const response = await axiosInstance.put<ResponseDto<void>>(
+      `/vocab/admin/decks/${deckId}`,
+      data
+    );
+    return response.data;
+  },
+
+  // 내 단어장 동기화
+  syncMyDeck: async (subscriptionId: string) => {
+    const response = await axiosInstance.post<ResponseDto<void>>(
+      `/vocab/my/decks/${subscriptionId}/sync`
     );
     return response.data;
   },

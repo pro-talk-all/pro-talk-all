@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { useLocation, useNavigate } from "react-router-dom";
 import { vocabTestApi, type TestItemDto, type VocabTestRequestDto } from "@/features/vocabulary/api/vocabTestApi";
 import { BackButton } from "@/shared/ui/back-button";
@@ -25,7 +26,7 @@ export function VocabularyTestPage() {
     const fetchQuestions = async () => {
       if (!deckId) {
         alert("단어장 정보가 없습니다.");
-        navigate(-1);
+        navigate('/app/vocabulary');
         return;
       }
       try {
@@ -47,6 +48,11 @@ export function VocabularyTestPage() {
   const progress = isFinished ? 100 : ((currentIndex + 1) / questions.length) * 100;
 
   const handleNext = () => {
+    const hasAnswer = userAnswers[currentIndex] !== undefined;
+    if (!hasAnswer) {
+      toast.error("답을 선택해주세요.");
+      return;
+    }
     if (currentIndex < questions.length) setCurrentIndex(prev => prev + 1);
   };
 
@@ -101,7 +107,7 @@ export function VocabularyTestPage() {
   if (isFinished) {
     return (
       <div className="h-full flex items-center justify-center p-8">
-        <div className="bg-white p-10 rounded-3xl text-center max-w-sm w-full">
+        <div className="bg-white p-10 rounded-3xl text-center max-w-sm w-full shadow-sm border border-gray-100">
           <h2 className="text-2xl font-black mb-4">테스트 종료</h2>
           <p className="text-gray-500 mb-8">모든 문제를 풀었습니다.<br />결과를 확인해보세요!</p>
           <button
@@ -120,9 +126,9 @@ export function VocabularyTestPage() {
 
       {/* 헤더 영역 */}
       <div className="flex items-start gap-3 mb-1">
-        <BackButton onClick={() => navigate(-1)} />
+        <BackButton onClick={() => navigate('/app/vocabulary')} />
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-10">단어 테스트</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-10 font-nexon">단어 테스트</h1>
           <p className="text-gray-500 font-medium">{vocabTitle}</p>
         </div>
       </div>
@@ -206,5 +212,3 @@ export function VocabularyTestPage() {
     </div>
   );
 };
-
-

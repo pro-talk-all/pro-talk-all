@@ -41,6 +41,7 @@ export interface VocabTestSubmitResponseDto {
   correctCount: number;
   pass: boolean;
   wrongVocabList?: WrongVocabDto[];
+  wrongVocabs?: WrongVocabDto[];
 }
 
 // API

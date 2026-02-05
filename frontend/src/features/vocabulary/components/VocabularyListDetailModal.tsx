@@ -1,7 +1,7 @@
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useState, useEffect } from "react";
 import { wordApi } from "@/features/vocabulary/api/wordApi";
-import { type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
+import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
 
 interface VocabularyListDetailModalProps {
   vocab: Vocabulary;
@@ -9,6 +9,7 @@ interface VocabularyListDetailModalProps {
   isSubscribed: boolean;
   onSubscribe: () => void;
   onUnsubscribe: () => void;
+  onEdit?: () => void;
 }
 
 export function VocabularyListDetailModal({
@@ -17,22 +18,25 @@ export function VocabularyListDetailModal({
                                             isSubscribed,
                                             onSubscribe,
                                             onUnsubscribe,
+                                            onEdit,
                                           }: VocabularyListDetailModalProps) {
   const [words, setWords] = useState<WordSearchResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const fetchWords = async () => {
-      // 리스트 페이지에서는 subId가 없을 수 있으므로 deckId를 기반으로 단어를 가져오는 API가 필요할 수 있습니다.
-      // 여기서는 기존 flow를 유지하되, subId가 없는 경우를 대비해 처리합니다.
       try {
         setIsLoading(true);
-        // 전체 리스트에서는 구독 전이라도 단어 목록을 볼 수 있어야 하므로
-        // 백엔드에 deckId로 단어 목록을 가져오는 API가 있다면 그것을 사용해야 합니다.
-        // 현재는 기존 wordApi를 활용합니다.
-        const targetId = vocab.subId || vocab.id;
-        const data = await wordApi.getStudyWords(targetId);
-        setWords(data?.words || []);
+        // 구독한 단어장: 학습용 단어(subscriptionId 기준)
+        if (isSubscribed && vocab.subId) {
+          const data = await wordApi.getStudyWords(vocab.subId);
+          setWords((data?.words as unknown as WordSearchResponseDto[]) || []);
+          return;
+        }
+
+        // 구독 전/전체 목록 상세: deckId로 단어 목록 조회
+        const deckWords = await vocabularyApi.getDeckWords(vocab.id);
+        setWords(deckWords);
       } catch (err) {
         console.error("Failed to fetch word list:", err);
       } finally {
@@ -40,7 +44,7 @@ export function VocabularyListDetailModal({
       }
     };
     fetchWords();
-  }, [vocab.subId, vocab.id]);
+  }, [vocab.subId, vocab.id, isSubscribed]);
 
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) {
@@ -49,6 +53,10 @@ export function VocabularyListDetailModal({
   };
 
   const handleActionButtonClick = () => {
+    if (onEdit) {
+      onEdit();
+      return;
+    }
     if (isSubscribed) {
       onUnsubscribe();
     } else {
@@ -61,7 +69,7 @@ export function VocabularyListDetailModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
       onClick={handleBackdropClick}
     >
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[80vh]">
+      <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 flex flex-col max-h-[80vh]">
 
         {/* 헤더 */}
         <div className="p-6 pb-4 border-b border-gray-100 flex-none z-10">
@@ -94,11 +102,16 @@ export function VocabularyListDetailModal({
             <span className="bg-gray-100 text-gray-600 px-2.5 py-0.5 text-xs font-semibold rounded-md">
               {vocab.wordCount || words.length} 단어
             </span>
+            {vocab.isCompany && vocab.completionCriteria !== undefined && (
+              <span className="bg-blue-50 text-blue-700 px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
+                필수 학습 {vocab.completionCriteria}
+              </span>
+            )}
           </div>
         </div>
 
         {/* 본문 (단어 리스트) */}
-        <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0">
+        <div className="flex-1 overflow-y-auto p-6 bg-white min-h-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {isLoading ? (
             <div className="flex justify-center items-center h-full">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -123,12 +136,14 @@ export function VocabularyListDetailModal({
           <button
             onClick={handleActionButtonClick}
             className={`w-full py-4 rounded-xl font-bold transition-all shadow-md ${
-              isSubscribed
-                ? "bg-gray-200 text-gray-600 hover:bg-gray-300"
-                : "bg-blue-600 text-white hover:bg-blue-700"
+              onEdit
+                ? "bg-blue-600 text-white hover:bg-blue-700"
+                : isSubscribed
+                  ? "bg-gray-200 text-gray-600 hover:bg-gray-300"
+                  : "bg-blue-600 text-white hover:bg-blue-700"
             }`}
           >
-            {isSubscribed ? "제거하기" : "추가하기"}
+            {onEdit ? "수정하기" : (isSubscribed ? "제거하기" : "추가하기")}
           </button>
         </div>
       </div>

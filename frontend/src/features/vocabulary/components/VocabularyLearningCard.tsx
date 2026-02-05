@@ -11,7 +11,7 @@ export function VocabularyLearningCard({ wordData, isFinished, onGoToTest }: Voc
 
   if (isFinished) {
     return (
-      <div className="w-full max-w-sm aspect-[3/4] bg-white rounded-2xl border border-gray-100 flex flex-col p-8 animate-in fade-in duration-300">
+      <div className="w-full max-w-sm aspect-[3/4] bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col p-8 animate-in fade-in duration-300">
 
         <div className="flex-1 flex items-center justify-center">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center animate-check-pop">
@@ -54,7 +54,7 @@ export function VocabularyLearningCard({ wordData, isFinished, onGoToTest }: Voc
   if (!wordData) return null;
 
   return (
-    <div className="w-full max-w-sm aspect-[3/4] bg-white rounded-2xl border border-gray-100 flex flex-col p-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="w-full max-w-sm aspect-[3/4] bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col p-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
       {/* 카드 구성 */}
       <div className="flex-[2] flex flex-col gap-4">
