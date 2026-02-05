@@ -6,6 +6,7 @@ import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
 import com.ssafy.ipv6.backend.domain.simulation.service.SimulationService;
+import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -69,9 +70,9 @@ public class SimulationController {
     @PostMapping("/attempts")
     public ResponseEntity<ResponseDto<SimulationResponseDto>> submitSimulationAttempt(
             @Valid @RequestBody SimulationRequestDto dto,
-            @Parameter(hidden = true) @LoginUser UUID userId) { // @Parameter 는 swagger 테스트용
+            @Parameter(hidden = true) @LoginUser UserEntity user) { // @Parameter 는 swagger 테스트용
         // 시뮬레이션 수행 결과 등록 후 응답
-        SimulationResponseDto result = simulationService.submitSimulationAttemptWithAi(dto, userId);
+        SimulationResponseDto result = simulationService.submitSimulationAttemptWithAi(dto, user);
         return ResponseDto.success(HttpStatus.CREATED, "시뮬레이션을 성공적으로 완료했습니다.", result);
     }
 
