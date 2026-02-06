@@ -106,7 +106,7 @@ pipeline {
                     
                     # DB 데이터 초기화 (권한 문제 방지를 위해 Docker를 이용해 Root 권한으로 삭제)
                     echo "🧹 Removing DB data volume using Docker..."
-                    sh 'docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data'
+                    docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data
 
                     docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
 
