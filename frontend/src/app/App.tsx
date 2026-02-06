@@ -37,9 +37,7 @@ import { CompanyDashBoardLayout } from "@pages/layout/companyAdmin/CompanyDashBo
 import { DashBoard } from "@pages/companyAdmin/DashBoard.tsx";
 import { CompanyEmployeeManagementLayout } from "@pages/layout/companyAdmin/CompanyEmployeeManagementLayout.tsx";
 import { EmployeeManagement } from "@/pages/companyAdmin/EmployeeManagement.tsx";
-//import { CompanyVocabularyLayout } from "@/pages/layout/companyAdmin/CompanyVocabularyLayout.tsx";
 import { CompanyVocabulary } from "@/pages/companyAdmin/CompanyVocabulary.tsx";
-//import { CompanySettingLayout } from "@/pages/layout/companyAdmin/CompanySettingLayout.tsx";
 import { CompanySetting } from "@pages/companyAdmin/CompanySetting.tsx";
 
 import HomePage from '@pages/HomePage.tsx';

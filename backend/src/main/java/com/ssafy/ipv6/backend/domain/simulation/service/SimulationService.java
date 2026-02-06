@@ -3,6 +3,7 @@ package com.ssafy.ipv6.backend.domain.simulation.service;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
+import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public interface SimulationService {
 
     // 시뮬레이션 데이터 저장
     @Transactional
-    SimulationResponseDto submitSimulationAttemptWithAi(SimulationRequestDto dto, UUID user);
+    SimulationResponseDto submitSimulationAttemptWithAi(SimulationRequestDto dto, UserEntity user);
 
     // 특정 회원의 시뮬레이션 기록 리스트를 반환
     @Transactional

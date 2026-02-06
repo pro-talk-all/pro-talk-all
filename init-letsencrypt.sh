@@ -10,7 +10,7 @@ else
   exit 1
 fi
 
-domains=(i14a206.p.ssafy.io)
+domains=(protalkall.site www.protalkall.site)
 rsa_key_size=4096
 data_path="./certbot"
 email="jaonz0824@gmail.com" # 이메일 주소
