@@ -326,7 +326,8 @@ export default function HomePage() {
               당신의 직장 적응을 돕는 세 가지 핵심 기능
             </h2>
             <p className="font-body text-lg text-slate-600 dark:text-slate-400">
-              어려운 비즈니스 용어 학습부터 AI 메일 교정, 직무별 맞춤 용어까지.
+              어려운 비즈니스 용어 학습부터 AI 메일 교정, 직무별 맞춤 용어까지
+              <br />
               사회초년생의 성공적인 직장 생활을 위한 모든 것.
             </p>
           </div>
