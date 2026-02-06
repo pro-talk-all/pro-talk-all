@@ -88,20 +88,23 @@ public class SimulationServiceImpl implements SimulationService {
 
     // 입력값을 받아 AI 총평을 포함하여 DB에 등록
     @Transactional
-    public SimulationResponseDto submitSimulationAttemptWithAi(SimulationRequestDto dto, UUID userId) {
-        // 유저 검증 및 엔티티 조회
-        UserEntity user = validateAndGetUser(userId);
-
+    public SimulationResponseDto submitSimulationAttemptWithAi(SimulationRequestDto dto, UserEntity user) {
         // 존재하는 시나리오인지 확인, 404
         ScenarioEntity scenario = scenarioRepository.findById(dto.getScenarioId())
                 .orElseThrow(() -> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
 
         // entity 생성 (score, totalContent 값 없음) 및 AI 호출
         SimulationAttemptEntity attempt = SimulationAttemptEntity.of(dto, user, scenario);
-        FeedbackResponseDto aiResponse = aiService.getFeedback(attempt);
+
+        // 컬처핏 결정 로직 (Service Layer에서 처리)
+        String cultureFit = (user.getCompany() != null && user.getCompany().getCultureFit() != null && !user.getCompany().getCultureFit().isBlank())
+                ? user.getCompany().getCultureFit()
+                : "부서 간의 협력과 긍정적인 파트너십을 강조하는 문구를 포함하세요.";
+
+        FeedbackResponseDto aiResponse = aiService.getFeedback(attempt, cultureFit);
 
         // 결과를 DB에 반영
-        processSimulationResults(userId, attempt, aiResponse);
+        processSimulationResults(user.getUserId(), attempt, aiResponse);
 
         // 응답 DTO 로 변환하여 반환
         return SimulationResponseDto.fromEntity(attempt, aiResponse.getReplyContent(), aiResponse.getImprovementList());

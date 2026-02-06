@@ -42,8 +42,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
             return;
         }
 
+        const socketUrl = import.meta.env.DEV
+            ? 'http://localhost:8080/ws-stomp'
+            : '/ws-stomp';
+
         const client = new Client({
-            webSocketFactory: () => new SockJS('http://localhost:8080/ws-stomp'),
+            webSocketFactory: () => new SockJS(socketUrl),
             connectHeaders: {
                 Authorization: `Bearer ${token}`
             },
