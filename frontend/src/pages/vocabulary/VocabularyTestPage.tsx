@@ -112,7 +112,7 @@ export function VocabularyTestPage() {
           <p className="text-gray-500 mb-8">모든 문제를 풀었습니다.<br />결과를 확인해보세요!</p>
           <button
             onClick={handleGoToResult}
-            className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all"
+            className="w-full py-4 bg-p-blue-primary text-white rounded-2xl font-bold hover:bg-p-blue-primary transition-all"
           >
             결과 확인하기
           </button>
@@ -125,13 +125,13 @@ export function VocabularyTestPage() {
     <div className="h-full flex flex-col relative">
 
       {/* 헤더 영역 */}
-      <div className="flex items-start gap-3 mb-1">
+
+      <div className="flex items-center gap-3 mb-4">
         <BackButton onClick={() => navigate('/app/vocabulary')} />
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-10 font-nexon">단어 테스트</h1>
-          <p className="text-gray-500 font-medium">{vocabTitle}</p>
-        </div>
+        <h1 className="text-2xl font-black text-gray-900 font-nexon">단어 테스트</h1>
       </div>
+      <p className="text-gray-500 font-medium">{vocabTitle}</p>
+
 
       {/* 문제 영역 */}
       <div className="flex-1 flex items-center justify-center">
@@ -148,7 +148,7 @@ export function VocabularyTestPage() {
 
             {/* 문제 카드 */}
             <div className="bg-white px-10 py-12 rounded-2xl shadow-sm border border-gray-100 text-center relative overflow-hidden">
-              <span className="inline-block px-4 py-1.5 bg-blue-50 text-blue-600 font-black text-xs uppercase tracking-widest rounded-full mb-6">
+              <span className="inline-block px-4 py-1.5 bg-blue-50 text-p-blue-primary font-black text-xs uppercase tracking-widest rounded-full mb-6">
                 Question {currentIndex + 1}
               </span>
               <h2 className="text-xl text-gray-400 font-medium mb-4 leading-relaxed">
@@ -167,9 +167,9 @@ export function VocabularyTestPage() {
                     key={choice.testChoiceNum}
                     onClick={() => handleSelectOption(choice.testChoiceNum)}
                     className={`
-                      group relative flex items-center p-5 rounded-2xl border-2 transition-all duration-200 text-left
+                      group relative flex items-center p-5 rounded-2xl border-2 transition-all duration-200 text-left shadow-sm
                       ${isSelected
-                        ? "border-blue-600 bg-blue-50"
+                        ? "border-p-blue-primary bg-blue-50"
                         : "border-white bg-white hover:border-blue-200"
                       }
                     `}
@@ -177,12 +177,12 @@ export function VocabularyTestPage() {
                     {/* 번호 인디케이터 */}
                     <span className={`
                       flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm mr-4 transition-colors
-                      ${isSelected ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500"}
+                      ${isSelected ? "bg-p-blue-primary text-white" : "bg-gray-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-p-blue-primary"}
                     `}>
                       {choice.testChoiceNum}
                     </span>
 
-                    <span className={`text-lg font-bold leading-snug transition-colors ${isSelected ? "text-blue-700" : "text-gray-700"}`}>
+                    <span className={`text-lg font-bold leading-snug transition-colors ${isSelected ? "text-p-blue-primary" : "text-gray-700"}`}>
                       {choice.testChoiceContent}
                     </span>
                   </button>

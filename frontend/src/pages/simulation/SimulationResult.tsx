@@ -31,6 +31,20 @@ export const SimulationResult = () => {
         minute: '2-digit',
     });
 
+    const analysisMessage =
+        result.score >= 80
+            ? '훌륭합니다! 매우 잘 작성하셨어요.'
+            : result.score >= 60
+                ? '잘하고 있어요! 조금만 더 다듬으면 완벽해요.'
+                : '아직 개선할 부분이 있어요. 피드백을 참고해 보세요.';
+
+    const scoreBadgeClass =
+        result.score >= 80
+            ? 'bg-blue-600 text-white'
+            : result.score >= 60
+                ? 'bg-blue-100 text-blue-700'
+                : 'bg-gray-200 text-gray-700';
+
     return (
         <div>
             <div className="mb-5">
@@ -95,34 +109,44 @@ export const SimulationResult = () => {
             </section>
 
             {/* AI Analysis Section */}
-            <section>
-                <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">AI 분석 리포트</h3>
+            <section className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div className="flex items-center justify-between mb-5">
+                    <h3 className="text-xl font-bold text-gray-900">AI 분석 리포트</h3>
+                    
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
-                        <p className="text-sm font-bold text-gray-800 dark:text-gray-200 mb-2">{result.recipient} 님의 매너점수는</p>
-                        <div className="text-5xl font-extrabold text-black dark:text-white">{result.score}점</div>
+                    <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700">
+                        <p className="text-sm font-semibold text-gray-500 mb-3">{result.recipient} 님의 매너 점수</p>
+                        <div className="flex items-end gap-3">
+                            <span className="text-5xl font-black text-p-blue-primary">{result.score}</span>
+                            
+                        </div>
+                        
                     </div>
-                    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col justify-center">
-                        <p className="text-sm font-bold text-gray-800 dark:text-gray-200 mb-4">총평</p>
-                        <p className="text-xl font-bold text-black dark:text-white">
-                            {result.score >= 80 ? '훌륭합니다! 매우 잘 작성하셨어요!' :
-                                result.score >= 60 ? '잘하고 있어요! 조금만 더 노력하면 완벽해요!' :
-                                    '아직 개선할 점이 많아요. 피드백을 참고해주세요!'}
-                        </p>
+
+                    <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-700">
+                        <p className="text-sm font-semibold text-gray-500 mb-3">총평</p>
+                        <p className="text-lg font-bold text-gray-900 leading-relaxed">{analysisMessage}</p>
                     </div>
                 </div>
 
-                {/* AI Feedback List */}
                 {result.improvementList && result.improvementList.length > 0 && (
-                    <div className="space-y-4">
-                        <p className="text-sm font-bold text-gray-800 dark:text-gray-200 mb-2">AI 피드백</p>
-                        {result.improvementList.map((feedback, index) => (
-                            <div key={index} className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                    {feedback}
-                                </p>
-                            </div>
-                        ))}
+                    <div>
+                        <p className="text-sm font-semibold text-gray-500 mb-3">AI 피드백</p>
+                        <div className="space-y-3">
+                            {result.improvementList.map((feedback, index) => (
+                                <div
+                                    key={index}
+                                    className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-700 px-4 py-3 flex items-start gap-3"
+                                >
+                                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-p-blue-primary text-xs font-bold text-white">
+                                        {index + 1}
+                                    </span>
+                                    <p className="text-sm font-medium text-gray-800 leading-relaxed">{feedback}</p>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 )}
             </section>

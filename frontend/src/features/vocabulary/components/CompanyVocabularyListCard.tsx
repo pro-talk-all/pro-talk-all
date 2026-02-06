@@ -24,7 +24,7 @@ export const CompanyVocabularyListCard = ({
       className={`flex flex-col justify-between w-[240px] h-[340px] p-6 rounded-xl shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 cursor-pointer group
       border
       ${isCompany
-        ? "bg-blue-600 border-blue-600 text-white hover:shadow-lg hover:-translate-y-0.5"
+        ? "bg-p-blue-primary border-p-blue-primary text-white hover:shadow-lg hover:-translate-y-0.5"
         : "bg-white border-gray-100 text-gray-900 hover:shadow-lg hover:-translate-y-0.5"
       }
       `}
@@ -37,7 +37,7 @@ export const CompanyVocabularyListCard = ({
           created by {creator}
         </p>
         <h3 className={`text-[28px] font-bold mb-3 line-clamp-2 break-keep break-words
-        ${isCompany ? "text-white" : "text-gray-900 group-hover:text-blue-600"}
+        ${isCompany ? "text-white" : "text-gray-900 group-hover:text-p-blue-primary"}
         `}
         >
           {title}
@@ -49,7 +49,7 @@ export const CompanyVocabularyListCard = ({
           <div className={`w-1/2 py-1 text-sm font-bold rounded-full text-center
           ${isCompany
             ? "text-white border border-white"
-            : "bg-white text-blue-600 border border-blue-300"}`}
+            : "bg-white text-p-blue-primary border border-blue-300"}`}
           >
             {wordCount} 단어
           </div>
@@ -59,8 +59,8 @@ export const CompanyVocabularyListCard = ({
           onClick={handleEditClick}
           className={`w-full flex items-center justify-center py-3 text-sm font-bold rounded-full transition-colors shadow-sm
           ${isCompany
-            ? "bg-white text-blue-600 hover:bg-blue-100"
-            : "bg-blue-600 text-white hover:bg-blue-700"
+            ? "bg-white text-p-blue-primary hover:bg-blue-100"
+            : "bg-p-blue-primary text-white hover:bg-p-blue-primary"
           }`}
         >
           수정하기

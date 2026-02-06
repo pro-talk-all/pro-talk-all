@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+﻿import { useState, useEffect, useMemo } from 'react';
+import { Search } from 'lucide-react';
 import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useNavigate } from "react-router-dom";
 import { VocabularyListCard } from "@features/vocabulary/components/VocabularyListCard.tsx";
@@ -158,57 +159,61 @@ export function VocabularyListPage() {
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-start mb-8">
-        <div className="flex items-start gap-3">
-          <BackButton onClick={handleGoBack} />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-10 font-nexon">전체 단어장</h1>
-            <p className="text-gray-600">나의 단어장에 새로운 단어장을 추가해보세요</p>
+      <div className="flex justify-between items-start mb-4">
+          <div className="flex items-center gap-3">
+              <BackButton onClick={handleGoBack} />
+            <h1 className="text-2xl font-bold text-gray-900 font-nexon">전체 단어장</h1>
           </div>
-        </div>
 
-        <div className="flex flex-col items-end gap-3">
-          <div className="flex gap-3">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="단어장 제목 검색"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 bg-white border border-gray-400 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64 transition-all"
-              />
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <CreateButton onClick={handleGoCreate} />
+          <div className="flex flex-col items-end gap-3">
+              <div className="flex gap-3">
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="단어장 제목 검색"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-64 pl-4 pr-10 py-2 rounded-lg border-none bg-white shadow-custom text-sm focus:ring-2 focus:ring-primary placeholder-gray-400"
+                  />
+                  <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors">
+                    <Search className="w-5 h-5" />
+                  </button>
+                </div>
+                <CreateButton onClick={handleGoCreate} />
+              </div>
+          
+          
           </div>
-          {companyId && (
-            <ButtonGroup className="p-1 rounded-xl bg-gray-200">
-              {[
-                { key: 'COMPANY', label: '기업' },
-                { key: 'GENERAL', label: '일반' },
-                { key: 'ALL', label: '전체' },
-              ].map((tab) => {
-                const isSelected = selectedCategory === tab.key;
-                return (
-                  <Button
-                    key={tab.key}
-                    onClick={() => setSelectedCategory(isSelected ? 'ALL' : (tab.key as 'ALL' | 'COMPANY' | 'GENERAL'))}
-                    variant="ghost"
-                    className={`px-4 py-1.5 text-sm font-bold transition-all h-auto ${isSelected
-                      ? 'bg-[#5B85EA] text-white shadow-md hover:bg-[#4a70d0] hover:text-white'
-                      : 'text-gray-500 hover:text-gray-700 bg-transparent'
-                      }`}
-                  >
-                    {tab.label}
-                  </Button>
-                );
-              })}
-            </ButtonGroup>
-          )}
         </div>
-      </div>
+        
+        <div className="flex justify-between mb-12">
+            <p className="text-p-gray-6 font-medium mb-1">나의 단어장에 새로운 단어장을 추가해보세요</p>
+            {companyId && (
+              <ButtonGroup className="p-1 rounded-xl bg-gray-200">
+                {[
+                  { key: 'COMPANY', label: '기업' },
+                  { key: 'GENERAL', label: '일반' },
+                  { key: 'ALL', label: '전체' },
+                ].map((tab) => {
+                  const isSelected = selectedCategory === tab.key;
+                  return (
+                    <Button
+                      key={tab.key}
+                      onClick={() => setSelectedCategory(isSelected ? 'ALL' : (tab.key as 'ALL' | 'COMPANY' | 'GENERAL'))}
+                      variant="ghost"
+                      className={`px-4 py-1.5 text-sm font-bold transition-all h-auto ${isSelected
+                        ? 'bg-[#5B85EA] text-white shadow-md hover:bg-[#4a70d0] hover:text-white'
+                        : 'text-gray-500 hover:text-gray-700 bg-transparent'
+                        }`}
+                    >
+                      {tab.label}
+                    </Button>
+                  );
+                })}
+              </ButtonGroup>
+            )}
+          </div>
+      
 
       {filteredData.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 pb-10">
@@ -256,3 +261,4 @@ export function VocabularyListPage() {
     </div>
   );
 }
+

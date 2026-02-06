@@ -17,7 +17,7 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
 
   const progressTextColor =
     isCompany || !isPerfect
-      ? "text-blue-600"
+      ? "text-p-blue-primary"
       : "text-white";
 
   return (
@@ -25,7 +25,7 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
       onClick={() => onClick(id)}
       className={`relative flex flex-col justify-between w-[240px] h-[340px] p-6 rounded-xl transition-all duration-300 cursor-pointer group border
         ${isCompany
-          ? "bg-blue-600 border-blue-600 text-white hover:shadow-lg hover:-translate-y-0.5"
+          ? "bg-p-blue-primary border-p-blue-primary text-white hover:shadow-lg hover:-translate-y-0.5"
           : "bg-white border-gray-100 hover:shadow-lg hover:-translate-y-0.5"
         }
       `}
@@ -38,7 +38,7 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
             flex items-center justify-center
             rounded-full
             bg-white
-            text-blue-600
+            text-p-blue-primary
             shadow-md
           "
         >
@@ -82,7 +82,7 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
                       ? "bg-white"
                       : "bg-blue-200"
                     : isPerfect
-                      ? "bg-blue-600"
+                      ? "bg-p-blue-primary"
                       : "bg-blue-200"
                   }
               `}

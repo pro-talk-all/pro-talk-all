@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 interface CultureFitModalProps {
   isOpen: boolean;
@@ -17,8 +17,8 @@ export function CultureFitModal({ isOpen, onClose, onSubmit }: CultureFitModalPr
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-[480px] bg-white rounded-2xl p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="w-[480px] bg-white rounded-2xl p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         {/* 타이틀 */}
         <div className="flex justify-between items-center mb-6">
           <h2 className="font-bold text-lg">컬쳐핏 등록</h2>
@@ -35,7 +35,7 @@ export function CultureFitModal({ isOpen, onClose, onSubmit }: CultureFitModalPr
 
         <button
           onClick={handleSubmit}
-          className="w-full mt-4 py-2 rounded-lg bg-primary text-white font-semibold hover:bg-blue-600 transition"
+          className="w-full mt-4 py-3.5 px-4 rounded-lg border border-transparent shadow-sm text-lg font-bold text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors duration-200"
         >
           등록
         </button>
@@ -43,3 +43,7 @@ export function CultureFitModal({ isOpen, onClose, onSubmit }: CultureFitModalPr
     </div>
   );
 }
+
+
+
+

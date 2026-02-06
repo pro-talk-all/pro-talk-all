@@ -1,4 +1,4 @@
-import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
+﻿import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
 import { useState, useEffect } from "react";
 import { wordApi } from "@/features/vocabulary/api/wordApi";
 import { vocabularyApi, type WordSearchResponseDto } from "@/features/vocabulary/api/vocabularyApi";
@@ -103,7 +103,7 @@ export function VocabularyListDetailModal({
               {vocab.wordCount || words.length} 단어
             </span>
             {vocab.isCompany && vocab.completionCriteria !== undefined && (
-              <span className="bg-blue-50 text-blue-700 px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
+              <span className="bg-blue-50 text-p-blue-primary px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
                 필수 학습 {vocab.completionCriteria}
               </span>
             )}
@@ -137,16 +137,17 @@ export function VocabularyListDetailModal({
             onClick={handleActionButtonClick}
             className={`w-full py-4 rounded-xl font-bold transition-all shadow-md ${
               onEdit
-                ? "bg-blue-600 text-white hover:bg-blue-700"
+                ? "bg-p-blue-primary text-white hover:bg-p-blue-primary"
                 : isSubscribed
                   ? "bg-gray-200 text-gray-600 hover:bg-gray-300"
-                  : "bg-blue-600 text-white hover:bg-blue-700"
+                  : "bg-p-blue-primary text-white hover:bg-p-blue-primary0"
             }`}
           >
-            {onEdit ? "수정하기" : (isSubscribed ? "제거하기" : "추가하기")}
+            {onEdit ? "수정하기" : (isSubscribed ? "구독취소" : "구독하기")}
           </button>
         </div>
       </div>
     </div>
   );
 }
+

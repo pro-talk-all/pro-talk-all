@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+﻿import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { EmployeeDetailModal } from './EmployeeDetailModal';
 import { StatCard } from './dashboard/StatCard';
 import { EmployeeRow } from './dashboard/EmployeeRow';
@@ -38,11 +38,16 @@ export function DashBoard() {
 
   return (
     <>
-      <div className="w-full max-w-7xl mx-auto p-6 md:p-8">
+      <div className="w-full">
         {/* 페이지 헤더 */}
-        <header className="mb-8">
-          <h1 className="text-xl font-bold text-text-light">대시보드</h1>
-        </header>
+        <div className="flex items-center gap-3 mb-8">
+                <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-p-blue-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                </div>
+                <h1 className="font-nexon text-2xl font-bold text-p-black">대시보드</h1>
+            </div>
 
         {/* 통계 카드 그리드 */}
         {(() => {
@@ -66,10 +71,10 @@ export function DashBoard() {
 
           return (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-              <StatCard title="기업 통합 매너온도" value={String(avgMannerScore)} unit="℃" />
-              <StatCard title="통합 수료율" value={String(avgIntegratedCompletionRate)} unit="%" />
-              <StatCard title="총 시도 횟수" value={String(totalAttempts)} />
-              <StatCard title="참여율" value={String(participationRate)} unit="%" />
+              <StatCard title="기업 통합 매너온도" value={String(avgMannerScore)} unit="℃" fillPercent={Number(avgMannerScore)} />
+              <StatCard title="통합 수료율" value={String(avgIntegratedCompletionRate)} unit="%" fillPercent={Number(avgIntegratedCompletionRate)} />
+              <StatCard title="총 시도 횟수" value={String(totalAttempts)} fillPercent={100} />
+              <StatCard title="참여율" value={String(participationRate)} unit="%" fillPercent={participationRate} />
             </div>
           );
         })()}
@@ -77,11 +82,9 @@ export function DashBoard() {
 
         {/* 직원 대시보드 테이블 */}
         <section>
-          <div className="mb-6">
-            <h2 className="text-lg font-bold text-text-light">
-              대시보드 ({employees.length}명)
-            </h2>
-          </div>
+        <header className="mb-4">
+          <h1 className="font-nexon text-2xl font-bold text-p-black">임직원 학습</h1>
+        </header>
 
           {/* 테이블 헤더 (데스크탑만) */}
           <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -162,3 +165,4 @@ export function DashBoard() {
     </>
   );
 }
+

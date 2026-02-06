@@ -41,8 +41,8 @@ export function VocabularyLearningCard({ wordData, isFinished, onGoToTest }: Voc
 
         <button
           onClick={onGoToTest}
-          className="mt-auto w-full py-4 bg-blue-600 text-white rounded-2xl text-lg font-bold
-                   hover:bg-blue-700 transition-all
+          className="mt-auto w-full py-4 bg-p-blue-primary text-white rounded-2xl text-lg font-bold
+                   hover:bg-p-blue-primary transition-all
                    active:scale-95"
         >
           테스트하기
@@ -60,7 +60,7 @@ export function VocabularyLearningCard({ wordData, isFinished, onGoToTest }: Voc
       <div className="flex-[2] flex flex-col gap-4">
         {/* 단어 */}
         <div>
-          <h2 className="text-4xl font-black text-blue-600 tracking-tight">
+          <h2 className="text-4xl font-black text-p-blue-primary tracking-tight">
             {wordData.word}
           </h2>
         </div>

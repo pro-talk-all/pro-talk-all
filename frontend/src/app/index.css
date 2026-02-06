@@ -3,14 +3,16 @@
 @theme {
   /* Colors */
 
-  --color-p-blue-primary: #3A789; /* 메인 파랑 */
+  --color-p-blue-primary: #3A78E9; /* 메인 파랑 */
   --color-p-blue-dark: #0D3F9C; /* 어두운 파랑 */
   --color-p-blue-light: #C9D6FE; /* 밝은 파랑 */
 
-  --color-p-gray-dark: #C0C0C0; /* 그레이 4 */
-  --color-p-gray-heavy: #D9D9D9;  /* 그레이 3 */
-  --color-p-gray-medium: #EFEFEF; /* 그레이 2 */
-  --color-p-gray-light: #F9F9F9; /* 그레이 1 */
+  --color-p-gray-6: #616161; /* 그레이 6 */
+  --color-p-gray-5: #99A1AF; /* 그레이 5 */
+  --color-p-gray-4: #C0C0C0; /* 그레이 4  dark*/
+  --color-p-gray-3: #D9D9D9;  /* 그레이 3  heavy*/
+  --color-p-gray-2: #EFEFEF; /* 그레이 2  medium */
+  --color-p-gray-1: #F9F9F9; /* 그레이 1  light*/   
 
 
   --color-p-black: #111111; /* 검정 */
