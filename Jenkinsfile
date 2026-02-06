@@ -103,6 +103,10 @@ pipeline {
                     else
                         docker-compose down || true
                     fi
+                    
+                    # DB 데이터 초기화 (data.sql 적용을 위해)
+                    echo "🧹 Removing DB data volume..."
+                    rm -rf ./db-data
 
                     docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
 
