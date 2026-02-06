@@ -261,7 +261,7 @@ export const LearningRecordPage: React.FC = () => {
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-[1600px] mx-auto">
 
       <div className="flex items-center gap-3 mb-8">
           <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
@@ -364,7 +364,7 @@ export const LearningRecordPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 w-full lg:w-[40%] flex flex-col p-5 gap-0 overflow-y-auto min-h-[300px] lg:min-h-0">
+          <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 w-full lg:w-[40%] flex flex-col justify-center p-5 gap-0 overflow-y-auto min-h-[300px] lg:min-h-0">
             {skills.map((skill, index) => (
               <div key={index} className="flex items-center gap-4 py-3 border-b border-gray-100 last:border-0 last:pb-0 first:pt-0">
                 <CircularProgress score={skill.score} size={48} />
