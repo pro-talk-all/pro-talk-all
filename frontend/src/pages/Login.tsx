@@ -148,19 +148,19 @@ export default function Login() {
     // -----------------------------------------
     return (
         // 전체 페이지 컨테이너 (배경색, 중앙 정렬)
-        <div className="bg-background-light font-sans flex items-center justify-center min-h-screen">
+        <div className="bg-p-gray-2 font-sans flex items-center justify-center min-h-screen">
             <Header/>
             {/* 메인 콘텐츠 영역 (최대 너비 제한) */}
             <main className="w-full max-w-md p-6">
                 {/* 로그인 카드 (흰색 배경, 둥근 모서리, 그림자) */}
-                <div className="bg-card-light rounded-xl shadow-custom p-8 md:p-10">
+                <div className="bg-p-white rounded-xl shadow-custom p-8 md:p-10">
                     {/* 페이지 타이틀 */}
-                    <h1 className="text-3xl font-bold text-text-light mb-10 tracking-tight text-left">
+                    <h1 className="text-3xl font-bold text-text-light mb-8 tracking-tight text-left font-nexon">
                         로그인
                     </h1>
 
                     {/* 로그인 폼 */}
-                    <form className="space-y-6" onSubmit={handleSubmit}>
+                    <form className="space-y-4" onSubmit={handleSubmit}>
                         {/* ===== 에러 메시지 표시 영역 ===== */}
                         {/* error가 null이 아닐 때만 표시 (조건부 렌더링) */}
                         {error && (
@@ -196,7 +196,7 @@ export default function Login() {
                         </div>
 
                         {/* ===== 비밀번호 입력 필드 ===== */}
-                        <div className="space-y-2 pt-2">
+                        <div className="space-y-2 pt-1">
                             <label className="block text-text-light font-medium text-sm text-left" htmlFor="password">
                                 비밀번호
                             </label>
@@ -219,7 +219,7 @@ export default function Login() {
                         </div>
 
                         {/* ===== 로그인 버튼 ===== */}
-                        <div className="pt-8 pb-4">
+                        <div className="pt-5 pb-1">
                             <button
                                 type="submit"
                                 disabled={isLoading}  // 로딩 중 버튼 비활성화
@@ -230,17 +230,16 @@ export default function Login() {
                             </button>
                         </div>
 
-                        {/* ===== 하단 링크 영역 ===== */}
-                        {/* 아이디 찾기, 비밀번호 찾기, 회원가입 */}
-                        <div className="flex items-center justify-center space-x-4 text-sm text-gray-500 pt-2">
-                            {/* Link: React Router의 페이지 이동 컴포넌트 (a 태그 대체) */}
-                            <Link to="/find-id" className="hover:text-primary transition-colors">아이디 찾기</Link>
-                            {/* 구분선 */}
-                            <span className="h-3 w-px bg-gray-300"></span>
-                            <Link to="/find-password" className="hover:text-primary transition-colors">비밀번호 찾기</Link>
-                            {/* 구분선 */}
-                            <span className="h-3 w-px bg-gray-300"></span>
-                            <Link to="/signup" className="hover:text-primary transition-colors">회원가입</Link>
+                        {/* ===== 회원가입 버튼 ===== */}
+                        <div >
+                            <Link to="/signup" className="block">
+                                <button
+                                    type="button"
+                                    className="w-full flex justify-center py-3.5 px-4 border border-p-blue-primary rounded-xl shadow-sm text-base font-semibold text-p-blue-primary bg-white hover:bg-p-blue-light focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors duration-200"
+                                >
+                                    회원가입
+                                </button>
+                            </Link>
                         </div>
                     </form>
                 </div>

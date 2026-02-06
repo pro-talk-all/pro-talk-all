@@ -211,7 +211,7 @@ export function VocabularyEditModal({ mode, subscriptionId, deckId, showRequired
 
             {/* 좌측: 검색 영역 */}
             <div className="flex flex-col bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-3 border-b border-gray-100 bg-gray-50/50">
+              <div className="p-3 border-b border-gray-100 bg-gray-50/50 h-[52px] flex items-center">
                 <div className="relative">
                   <input
                     type="text"
@@ -261,7 +261,7 @@ export function VocabularyEditModal({ mode, subscriptionId, deckId, showRequired
 
             {/* 우측: 내 단어장 */}
             <div className="flex flex-col bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-3 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center h-[54px]">
+              <div className="p-3 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center h-[52px]">
                 <h3 className="font-bold text-gray-700 text-sm ml-1">단어장 단어 목록</h3>
                 <span className="bg-blue-100 text-p-blue-primary text-xs font-bold px-2 py-0.5 rounded-md">{myWords.length}개</span>
               </div>
@@ -321,7 +321,7 @@ export function VocabularyEditModal({ mode, subscriptionId, deckId, showRequired
             </button>
             <button
               onClick={handleSave}
-              className="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-p-blue-primary transition-all shadow-lg text-sm"
+              className="px-8 py-3 bg-p-blue-primary text-white font-bold rounded-xl hover:bg-p-blue-primary transition-all shadow-lg text-sm"
             >
               {mode === "edit" || mode === "admin-edit" ? "수정 완료" : "단어장 생성"}
             </button>
@@ -331,4 +331,5 @@ export function VocabularyEditModal({ mode, subscriptionId, deckId, showRequired
     </div>
   );
 }
+
 

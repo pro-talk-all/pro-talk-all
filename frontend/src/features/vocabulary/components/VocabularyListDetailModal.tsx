@@ -104,7 +104,7 @@ export function VocabularyListDetailModal({
             </span>
             {vocab.isCompany && vocab.completionCriteria !== undefined && (
               <span className="bg-blue-50 text-p-blue-primary px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
-                필수 학습 {vocab.completionCriteria}
+                수료 기준 {vocab.completionCriteria}
               </span>
             )}
           </div>
@@ -150,4 +150,3 @@ export function VocabularyListDetailModal({
     </div>
   );
 }
-

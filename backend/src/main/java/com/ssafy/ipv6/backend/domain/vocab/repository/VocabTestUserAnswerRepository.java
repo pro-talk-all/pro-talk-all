@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface VocabTestUserAnswerRepository extends JpaRepository<TestUserAnswerEntity, Long> {
-
+    void deleteByTestAttempt_TestAttemptIdIn(Iterable<java.util.UUID> testAttemptIds);
 }

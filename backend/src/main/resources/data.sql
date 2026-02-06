@@ -1,10 +1,10 @@
 -- ============================================
--- 더미 데이터 삽입 스크립트 (스키마 기반)
--- INSERT IGNORE를 사용하여 중복 시 오류 없이 건너뜁니다.
+-- 테스트용 데이터 삽입 스크립트
 -- ============================================
 
--- 비밀번호는 BCrypt로 인코딩된 'password123' 입니다
--- $2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K
+-- BCrypt 암호화된 비밀번호
+-- samsung123: $2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW
+-- admin123: $2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
 
 -- ============================================
 -- 1. 기업 (Companies) 삽입
@@ -15,245 +15,140 @@ INSERT IGNORE INTO companies (
     access_code,
     culture_fit,
     created_at,
-    last_modified_at,
-    created_by,
-    last_modified_by
+    last_modified_at
 ) VALUES
-(UUID_TO_BIN(UUID()), '삼성전자', '1111', '기술 중심의 협업 문화', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '카카오', '2222', '수평적이고 자유로운 소통', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '네이버', '3333', '성장과 도전을 중시하는 문화', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '쿠팡', '4444', '데이터 기반의 빠른 의사결정', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '배달의민족', '5555', '송파구에서 일 잘하는 방법', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '토스', '6666', '자율과 책임의 워크 에틱', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '당근마켓', '7777', '이웃과 함께하는 따뜻한 문화', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '라인플러스', '8888', '글로벌 협업과 다양성 존중', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '직방', '9999', '혁신적인 주거 문화 선도', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '야놀자', '1010', '놀이 문화를 새롭게 정의', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '무신사', '2020', '패션과 기술의 결합', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '버킷플레이스', '3030', '누구나 예쁜 집에 사는 세상', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '뱅크샐러드', '4040', '금융의 장벽을 낮추는 기술', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '마켓컬리', '5050', '품질 중심의 정직한 유통', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '하이퍼커넥트', '6060', '전 세계를 연결하는 비디오 기술', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '업비트', '7070', '투명한 가산자산 거래 환경', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '샌드박스', '8080', '크리에이터 중심의 생태계', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '쏘카', '9090', '모빌리티 혁신을 통한 공유 경제', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '뤼이드', '1212', 'AI를 통한 개인화 교육', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')),
-(UUID_TO_BIN(UUID()), '직다방', '3434', '효율적인 오피스 매칭 문화', NOW(), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'));
+(UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), '삼성전자', 'SAMSUNG', '기술 중심의 협업 문화', NOW(), NOW());
 
 -- ============================================
--- 2. 직급 (Ranks) 삽입
+-- 2. 직급 (Ranks) 삽입 - 삼성전자
 -- ============================================
-INSERT INTO ranks (rank_id, company_id, rank_name, level, created_at, last_modified_at)
-SELECT
-    UUID_TO_BIN(UUID()),
-    c.company_id,
-    r.name,
-    r.lvl,
-    NOW(),
-    NOW()
-FROM companies c
-JOIN (
-    -- 1. 그룹 A: 전통적인 직급 (사원~부장)
-    SELECT 'Group_A' as type, '사원' as name, 1 as lvl UNION ALL
-    SELECT 'Group_A', '대리', 2 UNION ALL
-    SELECT 'Group_A', '과장', 3 UNION ALL
-    SELECT 'Group_A', '차장', 4 UNION ALL
-    SELECT 'Group_A', '부장', 5 UNION ALL
-
-    -- 2. 그룹 B: IT/유연한 직급 (Junior~Lead)
-    SELECT 'Group_B', 'Junior', 1 UNION ALL
-    SELECT 'Group_B', 'Senior', 2 UNION ALL
-    SELECT 'Group_B', 'Lead', 3 UNION ALL
-    SELECT 'Group_B', 'Principal', 4 UNION ALL
-
-    -- 3. 그룹 C: 수평적 매니저 체계 (매니저~팀장)
-    SELECT 'Group_C', '매니저', 1 UNION ALL
-    SELECT 'Group_C', '시니어 매니저', 2 UNION ALL
-    SELECT 'Group_C', '팀장', 3
-) r ON (
-    CASE
-        WHEN c.company_name IN ('삼성전자', '쿠팡', '무신사', '마켓컬리', '업비트', '직방')
-            THEN r.type = 'Group_A'
-        WHEN c.company_name IN ('카카오', '네이버', '라인플러스', '배달의민족', '토스', '당근마켓', '하이퍼커넥트', '뤼이드')
-            THEN r.type = 'Group_B'
-        ELSE r.type = 'Group_C'
-    END
-)
-WHERE NOT EXISTS (
-    SELECT 1 FROM ranks r2 WHERE r2.company_id = c.company_id AND r2.rank_name = r.name
-);
+INSERT IGNORE INTO ranks (rank_id, company_id, rank_name, level, created_at, last_modified_at) VALUES
+(UUID_TO_BIN('22222222-2222-2222-2222-222222222201'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), '사원', 1, NOW(), NOW()),
+(UUID_TO_BIN('22222222-2222-2222-2222-222222222202'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), '대리', 2, NOW(), NOW()),
+(UUID_TO_BIN('22222222-2222-2222-2222-222222222203'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), '과장', 3, NOW(), NOW()),
+(UUID_TO_BIN('22222222-2222-2222-2222-222222222204'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), '차장', 4, NOW(), NOW()),
+(UUID_TO_BIN('22222222-2222-2222-2222-222222222205'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), '부장', 5, NOW(), NOW());
 
 -- ============================================
--- 3. 사용자 (Users) 삽입
--- 비밀번호: password123 ($2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K)
--- role: SERVICEADMIN, COMPANYADMIN, USER
+-- 3. 기업 관리자 (COMPANYADMIN) - 1명
+-- admin@samsung.com / admin123
 -- ============================================
-
--- 0. 서비스 관리자 (Service Admin)
-INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, created_at, last_modified_at) VALUES
-(UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), 'admin@admin.com', '테스트', '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K', '01012345678', '20200202', 36.5, b'1', 'SERVICEADMIN', NOW(), NOW());
-
--- 1. 각 회사당 COMPANYADMIN 1명 생성
-INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, company_id, rank_id, created_at, last_modified_at)
-SELECT
-    UUID_TO_BIN(UUID()),
-    CONCAT('admin@',
-           CASE c.company_name
-               WHEN '삼성전자' THEN 'samsung.com'
-               WHEN '카카오' THEN 'kakao.com'
-               WHEN '네이버' THEN 'naver.com'
-               WHEN '쿠팡' THEN 'coupang.com'
-               WHEN '배달의민족' THEN 'woowahan.com'
-               WHEN '토스' THEN 'toss.im'
-               WHEN '당근마켓' THEN 'daangn.com'
-               WHEN '라인플러스' THEN 'linecorp.com'
-               WHEN '직방' THEN 'zigbang.com'
-               WHEN '야놀자' THEN 'yanolja.com'
-               WHEN '무신사' THEN 'musinsa.com'
-               WHEN '버킷플레이스' THEN 'bucketplace.net'
-               WHEN '뱅크샐러드' THEN 'banksalad.com'
-               WHEN '마켓컬리' THEN 'kurlycorp.com'
-               WHEN '하이퍼커넥트' THEN 'hyperconnect.com'
-               WHEN '업비트' THEN 'upbit.com'
-               WHEN '샌드박스' THEN 'sandbox.co.kr'
-               WHEN '쏘카' THEN 'socar.kr'
-               WHEN '뤼이드' THEN 'riiid.co'
-               WHEN '직다방' THEN 'jikdabang.com'
-               ELSE 'test-company.com'
-               END
-    ),
-    CONCAT(c.company_name, ' 관리자'),
-    '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K',
-    '01000000000', '19850101', 40.0, b'1', 'COMPANYADMIN',
-    c.company_id,
-    (SELECT rank_id FROM ranks WHERE company_id = c.company_id ORDER BY level DESC LIMIT 1),
-    NOW(), NOW()
-FROM companies c;
-
--- 2. 각 회사당 일반 USER 10명 생성
--- 위와 동일한 CASE 문 로직을 사용하여 이메일 도메인을 설정
-INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, company_id, rank_id, created_at, last_modified_at)
-SELECT
-    UUID_TO_BIN(UUID()),
-    CONCAT('user', n.num, '@',
-           CASE c.company_name
-               WHEN '삼성전자' THEN 'samsung.com'
-               WHEN '카카오' THEN 'kakao.com'
-               WHEN '네이버' THEN 'naver.com'
-               WHEN '쿠팡' THEN 'coupang.com'
-               WHEN '배달의민족' THEN 'woowahan.com'
-               WHEN '토스' THEN 'toss.im'
-               WHEN '당근마켓' THEN 'daangn.com'
-               WHEN '라인플러스' THEN 'linecorp.com'
-               -- (중략: 관리자 쿼리와 동일한 도메인 리스트)
-               ELSE 'test-user.com'
-               END
-    ),
-    CONCAT(c.company_name, ' 사원', n.num),
-    '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K',
-    CONCAT('010', LPAD(n.num, 8, '0')), '19950101', 36.5, b'1', 'USER',
-    c.company_id,
-    (SELECT rank_id FROM ranks WHERE company_id = c.company_id ORDER BY level ASC LIMIT 1),
-    NOW(), NOW()
-FROM companies c
-    CROSS JOIN (
-    SELECT 1 AS num UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5
-    UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10
-    ) n;
-
--- 3. 일반 사용자 USER 100명 생성
-INSERT IGNORE INTO users (user_id, email, name, password, phone_number, birth, manner_temp, is_approved, role, company_id, rank_id, created_at, last_modified_at)
-SELECT
-    UUID_TO_BIN(UUID()),
-    CONCAT('gen_user', n1.num + (n2.num * 10), '@gmail.com'), -- gen_user0~99@gmail.com
-    CONCAT('일반사용자', n1.num + (n2.num * 10)),
-    '$2a$12$bkiW0ZCBjNDCXCLQtCiinOKyWqHbfSyljqDK5iJrieHYn6FfzCo1K', -- password123
-    CONCAT('0101', LPAD(n1.num + (n2.num * 10), 7, '0')), -- 고유 전화번호
-    '19980505',
+INSERT IGNORE INTO users (
+    user_id, email, name, password, phone_number, birth,
+    manner_temp, is_approved, role, company_id, rank_id,
+    created_at, last_modified_at
+) VALUES (
+    UUID_TO_BIN('33333333-3333-3333-3333-333333333300'),
+    'admin@samsung.com',
+    '삼성관리자',
+    '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    '01000000000',
+    '19800101',
     36.5,
     b'1',
-    'USER',
-    NULL, -- 기업 정보 없음
-    NULL,  -- 직급 정보 없음
+    'COMPANYADMIN',
+    UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+    NULL,
     NOW(),
     NOW()
-FROM
-    (SELECT 0 AS num UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-     UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) n1
-CROSS JOIN
-    (SELECT 0 AS num UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-     UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) n2;
-
--- ============================================
--- 3-1. 학습 통계 (Learning Statistics) 초기화
--- ============================================
-INSERT IGNORE INTO learning_statistics (user_id, score_comprehension, score_accuracy, score_etiquette, score_expression, score_clarity, total_vocab_count, total_simul_count)
-SELECT
-    u.user_id,
-    0, 0, 0, 0, 0, 0, 0
-FROM users u
-WHERE u.company_id IS NOT NULL;
-
--- ============================================
--- 3-1. 기업 OJT 정책 (Company OJT Policy) 삽입
--- ============================================
-INSERT INTO company_ojt_policy (
-    policy_id, year, version, req_dec_count, req_simul_count, min_score,
-    effective_from, effective_to, is_active, company_id, created_at, last_modified_at
-)
-SELECT
-    UUID_TO_BIN(UUID()),
-    v.year,
-    v.version,
-    v.req_dec,
-    v.req_simul,
-    v.min_s,
-    v.start_d,
-    v.end_d,
-    v.active,
-    c.company_id,
-    NOW(),
-    NOW()
-FROM companies c
-CROSS JOIN (
-    -- v1: 2023년 초기 정책
-    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2023 as year, 'v1' as version, 10 as req_dec, 5 as req_simul, 60 as min_s, '2023-01-01' as start_d, '2023-12-31' as end_d, false as active
-    UNION ALL
-    -- v2: 2024년 상반기 정책
-    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2024, 'v2', 15, 8, 70, '2024-01-01', '2024-06-30', false
-    UNION ALL
-    -- v3: 2024년 하반기 정책
-    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2024, 'v3', 20, 10, 75, '2024-07-01', '2024-12-31', false
-    UNION ALL
-    -- v4: 2025년 현재 활성화된 정책
-    SELECT UUID_TO_BIN(UUID()) as generated_policy_id, 2025, 'v4', 25, 15, 80, '2025-01-01', '2025-12-31', true
-) v
-WHERE NOT EXISTS (
-    SELECT 1 FROM company_ojt_policy p
-    WHERE p.company_id = c.company_id
-    AND p.year = v.year
-    AND p.version = v.version
 );
 
 -- ============================================
--- 3-3. 사용자 OJT 진행 상태 (User OJT Progress) 초기화
+-- 4. 기업 회원 (USER) - 10명
+-- user01~10@samsung.com / samsung123
 -- ============================================
-INSERT IGNORE INTO user_ojt_progress (progress_id, pass_deck_count, simul_count, total_score, status, completed_at, is_active, user_id, company_id, policy_id, created_at, last_modified_at)
-SELECT
-    (SELECT UUID_TO_BIN(UUID())),
-    0, 0, 0,
-    'IN_PROGRESS',
-    NULL,
-    TRUE,
-    u.user_id,
-    u.company_id,
-    p.policy_id,
-    NOW(),
-    NOW()
-FROM users u
-JOIN company_ojt_policy p ON u.company_id = p.company_id
-WHERE
-    u.role = 'USER' AND p.is_active = TRUE;
+INSERT IGNORE INTO users (
+    user_id, email, name, password, phone_number, birth,
+    manner_temp, is_approved, role, company_id, rank_id,
+    created_at, last_modified_at
+) VALUES
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333301'), 'user01@samsung.com', '테스트유저01', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000001', '19900101', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222201'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333302'), 'user02@samsung.com', '테스트유저02', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000002', '19900202', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222201'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333303'), 'user03@samsung.com', '테스트유저03', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000003', '19900303', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222202'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333304'), 'user04@samsung.com', '테스트유저04', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000004', '19900404', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222202'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333305'), 'user05@samsung.com', '테스트유저05', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000005', '19900505', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222203'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333306'), 'user06@samsung.com', '테스트유저06', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000006', '19900606', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222203'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333307'), 'user07@samsung.com', '테스트유저07', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000007', '19900707', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222204'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333308'), 'user08@samsung.com', '테스트유저08', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000008', '19900808', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222204'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333309'), 'user09@samsung.com', '테스트유저09', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000009', '19900909', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222205'), NOW(), NOW()),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333310'), 'user10@samsung.com', '테스트유저10', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4beq9tFmLVFXuSoW', '01000000010', '19901010', 36.5, b'1', 'USER', UUID_TO_BIN('11111111-1111-1111-1111-111111111111'), UUID_TO_BIN('22222222-2222-2222-2222-222222222205'), NOW(), NOW());
+
+
+-- ============================================
+-- 5. 학습 통계 (Learning Statistics) 초기화
+-- signUp 시 LearningStatisticsEntity 생성 로직 대응
+-- ============================================
+INSERT IGNORE INTO learning_statistics (
+    user_id,
+    score_comprehension, score_accuracy, score_etiquette,
+    score_expression, score_clarity,
+    total_vocab_count, total_simul_count
+) VALUES
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333300'), 0, 0, 0, 0, 0, 0, 0),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333301'), 80, 80, 80, 80, 80, 100, 30),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333302'), 70, 70, 70, 70, 70, 10, 10),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333303'), 66, 43, 75, 90, 60, 5, 10),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333304'), 30, 43, 37, 73, 64, 5, 10),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333305'), 66, 52, 81, 90, 53, 5, 10),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333306'), 0, 0, 0, 0, 0, 0, 0),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333307'), 0, 0, 0, 0, 0, 0, 0),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333308'), 0, 0, 0, 0, 0, 0, 0),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333309'), 0, 0, 0, 0, 0, 0, 0),
+(UUID_TO_BIN('33333333-3333-3333-3333-333333333310'), 0, 0, 0, 0, 0, 0, 0);
+
+-- ============================================
+-- 6. 기업 OJT 정책 (Company OJT Policy) 삽입
+
+
+-- signUp 시 활성 정책이 있으면 UserOjtProgress 생성
+
+
+-- ============================================
+INSERT IGNORE INTO company_ojt_policy (
+    policy_id, year, version,
+    req_dec_count, req_simul_count, min_score,
+    effective_from, effective_to,
+    is_active, company_id,
+    created_at, last_modified_at
+) VALUES (
+    UUID_TO_BIN('44444444-4444-4444-4444-444444444401'),
+    2026, 'v1',
+    3, 5, 60,
+    '2026-01-01', '2026-12-31',
+    true, UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+    NOW(), NOW()
+);
+
+-- ============================================
+-- 7. 유저 OJT 진행상태 (User OJT Progress) 초기화
+-- signUp 시 기업 유저 + 활성 정책 존재 시 생성 로직 대응
+-- ============================================
+INSERT IGNORE INTO user_ojt_progress (
+    progress_id, user_id, company_id, policy_id,
+    pass_deck_count, simul_count, total_score,
+    status, is_active,
+    created_at, last_modified_at
+) VALUES
+(UUID_TO_BIN('55555555-5555-5555-5555-555555555501'), UUID_TO_BIN('33333333-3333-3333-3333-333333333301'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+          UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 100, 30, 80, 'IN_PROGRESS', true, NOW(), NOW()),
+(UUID_TO_BIN('55555555-5555-5555-5555-555555555502'), UUID_TO_BIN('33333333-3333-3333-3333-333333333302'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+          UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 10, 10, 70, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555503'), UUID_TO_BIN('33333333-3333-3333-3333-333333333303'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 5, 10, 67, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555504'), UUID_TO_BIN('33333333-3333-3333-3333-333333333304'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 5, 10, 49, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555505'), UUID_TO_BIN('33333333-3333-3333-3333-333333333305'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 5, 10, 68, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555506'), UUID_TO_BIN('33333333-3333-3333-3333-333333333306'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 0, 0, 0, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555507'), UUID_TO_BIN('33333333-3333-3333-3333-333333333307'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 0, 0, 0, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555508'), UUID_TO_BIN('33333333-3333-3333-3333-333333333308'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 0, 0, 0, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555509'), UUID_TO_BIN('33333333-3333-3333-3333-333333333309'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 0, 0, 0, 'IN_PROGRESS', true, NOW(), NOW()),
+      (UUID_TO_BIN('55555555-5555-5555-5555-555555555510'), UUID_TO_BIN('33333333-3333-3333-3333-333333333310'), UUID_TO_BIN('11111111-1111-1111-1111-111111111111'),
+        UUID_TO_BIN('44444444-4444-4444-4444-444444444401'), 0, 0, 0, 'IN_PROGRESS', true, NOW(), NOW());
 
 
 -- ============================================
@@ -272,49 +167,49 @@ SELECT
     NOW(),
     UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')
 FROM (
-    -- 1. [STUDENT / MESSENGER] 캡스톤 디자인 팀 회의 소집
-    SELECT 'STUDENT' as category, 'MESSENGER' as channel, '캡스톤 디자인 팀 회의 소집 및 안건 공유' as title, '팀장으로서 팀원들에게 회의 일정을 제안하고 안건을 공유하는 메시지입니다.' as description,
-    '[등장인물 및 역할]\n1. 김수현 (팀원 / shkim@univ.ac.kr): 디자인 담당 학생\n2. 이민호 (팀원 / mhlee@univ.ac.kr): 개발 담당 학생\n3. 박지성 (지도교수 / jspark@univ.ac.kr): 프로젝트 자문\n\n[기초 자료]\n- 핵심 내용: 중간 발표 준비를 위한 오프라인 회의 소집 및 역할 분담\n- 기한: 내일 14:00까지 일정 가능 여부 회신\n- 첨부파일: (없음)\n- 권장 공적 어휘: 회신, 재고, 소집\n\n미션 1: [이해력] 팀원들이 즉각 확인할 수 있도록 적절하게 호출(Mention) 하세요.\n미션 2: [명확도/공적 매너] 회의 목적, 시간, 장소를 번호를 매겨 가독성 있게 작성하세요.\n미션 3: [정확도/표현력] 기한 내 회신이 필요함을 명시하고 제시된 공적 어휘를 사용하세요.' as instruction
-    UNION ALL
-    -- 2. [STUDENT / MAIL] 성적 이의 신청
-    SELECT 'STUDENT', 'MAIL', '성적 이의 신청 및 확인 요청', '기말고사 성적 확인 후 채점 기준에 대해 정중히 여쭤보는 메일입니다.',
-    '[등장인물 및 역할]\n1. 김철수 (교수 / cskim@univ.ac.kr): 강의 담당 교수\n2. 이영희 (조교 / yhlee@univ.ac.kr): 성적 관리 보조\n3. 학과사무실 (공용 / admin@univ.ac.kr): 정정 기간 행정 지원\n\n[기초 자료]\n- 핵심 내용: 기말고사 3번 문항 채점 결과 재검토 요청\n- 기한: 성적 정정 마감일 전까지\n- 첨부파일: (없음)\n- 권장 공적 어휘: 혜량, 재고, 송구하오나\n\n미션 1: [이해력] 상황과 직급에 적절한 수신자와 참조자를 결정하여 설정하세요.\n미션 2: [명확도/공적 매너] 학번과 성명이 포함된 제목과 격식 있는 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 논리적인 근거를 명시하고 제시된 공적 어휘를 사용하여 본문을 작성하세요.\n미션 4: [형식/공적 매너] 교수님의 검토 시간을 배려하는 정중한 맺음말로 마무리하세요.'
-    UNION ALL
-    -- 3. [NEW_EMPLOYEE / MESSENGER] 사내 첫 인사
-    SELECT 'NEW_EMPLOYEE', 'MESSENGER', '신입 사원 부서 메신저 첫 인사', '팀 메신저에 초대된 후 팀원들에게 처음으로 드리는 인사말입니다.',
-    '[등장인물 및 역할]\n1. 박지민 (팀장): 부서 총괄 상급자\n2. 최강석 (대리): 사수 및 실무 선배\n3. 팀원 전원: 협업 대상 동료\n\n[기초 자료]\n- 핵심 내용: 입사 소감 및 앞으로의 포부\n- 기한: 금일 오전 내\n- 첨부파일: (없음)\n- 권장 공적 어휘: 일조, 경청, 배움\n\n미션 1: [이해력] @팀원 전체를 언급하며 상황에 적절한 채널 예절을 지키세요.\n미션 2: [명확도/공적 매너] 본인의 소속과 역할을 명확히 소개하는 인사를 작성하세요.\n미션 3: [정확도/표현력] 배우겠다는 자세와 기여 의지를 권장 어휘를 활용해 표현하세요.'
-    UNION ALL
-    -- 4. [NEW_EMPLOYEE / MAIL] 연차 휴가 신청
-    SELECT 'NEW_EMPLOYEE', 'MAIL', '개인 사유로 인한 연차 신청', '팀장님께 개인 사정으로 인한 연차 사용 승인을 요청하는 메일입니다.',
-    '[등장인물 및 역할]\n1. 최강석 (팀장 / kschoi@company.com): 연차 승인권자\n2. 김나래 (대리 / nrkim@company.com): 업무 대행자\n3. 인사팀 (공용 / hr@company.com): 근태 관리 담당\n\n[기초 자료]\n- 핵심 내용: 11월 25일 연차 사용 및 인수인계 계획\n- 기한: 휴가 시작 3일 전까지 상신\n- 첨부파일: (없음)\n- 권장 공적 어휘: 상신, 부재, 대행\n\n미션 1: [이해력] 직속 상사와 대행자, 참조 부서를 정확히 설정하세요.\n미션 2: [명확도/공적 매너] 일자가 포함된 제목과 정중한 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 업무 백업 계획을 명시하고 제시된 공적 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 긴급 연락처를 남기고 정중한 맺음말로 마무리하세요.'
-    UNION ALL
-    -- 5. [NEW_EMPLOYEE / MAIL] 주간 업무 보고
-    SELECT 'NEW_EMPLOYEE', 'MAIL', '금주 업무 진행 현황 보고', '한 주간 진행한 업무 내용과 차주 계획을 보고하는 정기 메일입니다.',
-    '[등장인물 및 역할]\n1. 이은정 (파트장 / ejlee@company.com): 직속 상급자\n2. 박지민 (팀장 / jmpark@company.com): 부서 총괄\n3. 김나래 (대리 / nrkim@company.com): 파트 동료\n\n[기초 자료]\n- 핵심 내용: 신규 페이지 와이어프레임 작성 완료 및 데이터 분석 보고\n- 기한: 금일 18:00까지\n- 첨부파일: 2026_주간보고서_기획팀_신입.pdf\n- 권장 공적 어휘: 금일, 차주, 상기\n\n미션 1: [이해력] 보고 라인과 공유 대상을 구분하여 수신/참조를 설정하세요.\n미션 2: [명확도/공적 매너] 주차와 성명이 포함된 제목과 격식 있는 인사를 작성하세요.\n미션 3: [정확도/표현력] 업무 성과를 불렛 포인트로 명시하고 제시된 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 첨부파일을 언급하고 지시사항을 여쭙는 맺음말로 마무리하세요.'
-    UNION ALL
-    -- 6. [COMPANY / MAIL] 타 부서 협업 요청
-    SELECT 'COMPANY', 'MAIL', '신규 프로젝트 관련 타 부서 자료 요청', '디자인 팀에 신규 프로젝트에 필요한 브랜드 가이드 자료를 요청합니다.',
-    '[등장인물 및 역할]\n1. 정유미 (디자인팀장 / ym_jung@design.com): 협업 승인권자\n2. 한상우 (대리 / swhan@design.com): 실무 담당자\n3. 최강석 (본인 부서 팀장 / kschoi@company.com): 파트너십 공유자\n\n[기초 자료]\n- 핵심 내용: 캠페인용 브랜드 로고 원본 및 색상 가이드라인 요청\n- 기한: 이번 주 목요일 17:00\n- 첨부파일: (없음)\n- 권장 공적 어휘: 송부, 협조, 귀 부서\n\n미션 1: [이해력] 상대 부서의 팀장과 담당자를 구분하여 수신/참조를 설정하세요.\n미션 2: [명확도/공적 매너] 요청 목적을 제목에 명시하고 타 부서 예절에 맞는 인사를 작성하세요.\n미션 3: [정확도/표현력] 자료의 필요 용도와 기한을 명시하고 권장 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 원활한 협조에 대한 감사와 정중한 맺음말로 마무리하세요.'
-    UNION ALL
-    -- 7. [COMPANY / MESSENGER] 회의 일정 변경 공지
-    SELECT 'COMPANY', 'MESSENGER', '긴급 회의 일정 변경 안내', '예정된 미팅 시간이 겹쳐 부득이하게 회의를 1시간 미루는 공지입니다.',
-    '[등장인물 및 역할]\n1. 박지민 (팀장): 소집권자\n2. 프로젝트 TFT 전원: 참석자\n3. 이은정 (파트장): 일정 조율 공유자\n\n[기초 자료]\n- 핵심 내용: 오후 2시 회의 -> 3시로 연기 (장소 동일)\n- 기한: 회의 시작 1시간 전까지 공지\n- 첨부파일: (없음)\n- 권장 공적 어휘: 부득이하게, 조율, 양해\n\n미션 1: [이해력] 모든 회의 관계자를 포함하여 즉시 공지하세요.\n미션 2: [명확도/공적 매너] 긴급함을 알리는 머리말과 변경된 정보를 강조하여 작성하세요.\n미션 3: [정확도/표현력] 사유를 간결히 밝히고 제시된 공적 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 갑작스러운 일정 변경에 대한 진심 어린 양해를 구하세요.'
-    UNION ALL
-    -- 8. [COMPANY / MAIL] 외부 업체 미팅 제안
-    SELECT 'COMPANY', 'MAIL', '신규 서비스 도입을 위한 파트너사 미팅 제안', '협력 업체에 서비스 도입 논의를 위한 대면 미팅을 제안하는 메일입니다.',
-    '[등장인물 및 역할]\n1. 한상우 (대표 / swhan@partner.com): 외부 업체 대표\n2. 영업팀 (공용 / sales@partner.com): 실무 연락 채널\n3. 박지민 (팀장 / jmpark@company.com): 내부 보고 대상\n\n[기초 자료]\n- 핵심 내용: AI 솔루션 시연 및 견적 협의\n- 기한: 금주 내 회신 요청\n- 첨부파일: 서비스_소개서_및_협력제안서.pdf\n- 권장 공적 어휘: 귀사, 제언, 조율\n\n미션 1: [이해력] 외부 대표와 실무팀, 내부 상급자를 수신/참조에 적절히 배치하세요.\n미션 2: [명확도/공적 매너] 회사명과 용건이 분명한 제목, 외부 격식에 맞는 인사를 작성하세요.\n미션 3: [정확도/표현력] 미팅 후보 일시를 2개 이상 제안하고 권장 어휘를 활용하세요.\n미션 4: [형식/공적 매너] 첨부파일을 안내하고 긍정적인 회신을 유도하는 맺음말을 작성하세요.'
-    UNION ALL
-    -- 9. [STUDENT / MAIL] 취업 추천서 부탁
-    SELECT 'STUDENT', 'MAIL', '교수님께 취업 추천서 작성 요청', '기업 취업을 위해 교수님께 추천서를 부탁드리는 메일입니다.',
-    '[등장인물 및 역할]\n1. 박성진 (교수 / sjpark@univ.ac.kr): 추천서 작성자\n2. 취업지원센터 (공용 / job@univ.ac.kr): 행정 공유\n3. 이영희 (조교 / yhlee@univ.ac.kr): 학적 확인 보조\n\n[기초 자료]\n- 핵심 내용: 삼성전자 인턴 지원용 추천서 요청\n- 기한: 12월 5일까지\n- 첨부파일: 이력서_홍길동.pdf, 활동_요약본.docx\n- 권장 어휘: 송부, 혜량, 사뢰오며\n\n미션 1: [이해력] 교수님께 직접 요청하되 행정 절차를 위한 참조를 포함하세요.\n미션 2: [명확도/공적 매너] 본인의 소속과 안부 인사를 포함한 격식 있는 서두를 작성하세요.\n미션 3: [정확도/표현력] 추천서가 필요한 배경을 명시하고 권장 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 참고 자료 첨부를 안내하고 정중하게 작성을 부탁드리며 마무리하세요.'
-    UNION ALL
-    -- 10. [NEW_EMPLOYEE / MAIL] 업무 기기 고장 수리 요청
-    SELECT 'NEW_EMPLOYEE', 'MAIL', '법인 노트북 고장으로 인한 수리/교체 요청', '지급받은 노트북의 하드웨어 결함으로 인해 IT 지원팀에 수리를 요청합니다.',
-    '[등장인물 및 역할]\n1. 김헬프 (IT담당 / it_support@company.com): 실무자\n2. IT팀장 (공용 / it_lead@company.com): 자산 승인권자\n3. 최강석 (대리 / kschoi@company.com): 부서 보고 대상\n\n[기초 자료]\n- 핵심 내용: 노트북 전원 불량 점검 및 대체 기기 요청\n- 기한: 금일 중 확인\n- 첨부파일: 기기고장_사진.jpg\n- 권장 어휘: 장애, 점검, 수령\n\n미션 1: [이해력] IT 담당자와 자산 승인권자, 내부 사수를 적절히 배치하세요.\n미션 2: [명확도/공적 매너] 자산번호가 포함된 제목과 정중한 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 장애 증상을 구체적으로 기술하고 권장 어휘를 활용하세요.\n미션 4: [형식/공적 매너] 대여 기기 수령 절차를 여쭈며 정중하게 마무리하세요.'
-) T
+         -- 1. [STUDENT / MESSENGER] 캡스톤 디자인 팀 회의 소집
+         SELECT 'STUDENT' as category, 'MESSENGER' as channel, '캡스톤 디자인 팀 회의 소집 및 안건 공유' as title, '팀장으로서 팀원들에게 회의 일정을 제안하고 안건을 공유하는 메시지입니다.' as description,
+                '[등장인물 및 역할]\n1. 김수현 (팀원 / shkim@univ.ac.kr): 디자인 담당 학생\n2. 이민호 (팀원 / mhlee@univ.ac.kr): 개발 담당 학생\n3. 박지성 (지도교수 / jspark@univ.ac.kr): 프로젝트 자문\n\n[기초 자료]\n- 핵심 내용: 중간 발표 준비를 위한 오프라인 회의 소집 및 역할 분담\n- 기한: 내일 14:00까지 일정 가능 여부 회신\n- 첨부파일: (없음)\n- 권장 공적 어휘: 회신, 재고, 소집\n\n미션 1: [이해력] 팀원들이 즉각 확인할 수 있도록 적절하게 호출(Mention) 하세요.\n미션 2: [명확도/공적 매너] 회의 목적, 시간, 장소를 번호를 매겨 가독성 있게 작성하세요.\n미션 3: [정확도/표현력] 기한 내 회신이 필요함을 명시하고 제시된 공적 어휘를 사용하세요.' as instruction
+         UNION ALL
+         -- 2. [STUDENT / MAIL] 성적 이의 신청
+         SELECT 'STUDENT', 'MAIL', '성적 이의 신청 및 확인 요청', '기말고사 성적 확인 후 채점 기준에 대해 정중히 여쭤보는 메일입니다.',
+                '[등장인물 및 역할]\n1. 김철수 (교수 / cskim@univ.ac.kr): 강의 담당 교수\n2. 이영희 (조교 / yhlee@univ.ac.kr): 성적 관리 보조\n3. 학과사무실 (공용 / admin@univ.ac.kr): 정정 기간 행정 지원\n\n[기초 자료]\n- 핵심 내용: 기말고사 3번 문항 채점 결과 재검토 요청\n- 기한: 성적 정정 마감일 전까지\n- 첨부파일: (없음)\n- 권장 공적 어휘: 혜량, 재고, 송구하오나\n\n미션 1: [이해력] 상황과 직급에 적절한 수신자와 참조자를 결정하여 설정하세요.\n미션 2: [명확도/공적 매너] 학번과 성명이 포함된 제목과 격식 있는 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 논리적인 근거를 명시하고 제시된 공적 어휘를 사용하여 본문을 작성하세요.\n미션 4: [형식/공적 매너] 교수님의 검토 시간을 배려하는 정중한 맺음말로 마무리하세요.'
+         UNION ALL
+         -- 3. [NEW_EMPLOYEE / MESSENGER] 사내 첫 인사
+         SELECT 'NEW_EMPLOYEE', 'MESSENGER', '신입 사원 부서 메신저 첫 인사', '팀 메신저에 초대된 후 팀원들에게 처음으로 드리는 인사말입니다.',
+                '[등장인물 및 역할]\n1. 박지민 (팀장): 부서 총괄 상급자\n2. 최강석 (대리): 사수 및 실무 선배\n3. 팀원 전원: 협업 대상 동료\n\n[기초 자료]\n- 핵심 내용: 입사 소감 및 앞으로의 포부\n- 기한: 금일 오전 내\n- 첨부파일: (없음)\n- 권장 공적 어휘: 일조, 경청, 배움\n\n미션 1: [이해력] @팀원 전체를 언급하며 상황에 적절한 채널 예절을 지키세요.\n미션 2: [명확도/공적 매너] 본인의 소속과 역할을 명확히 소개하는 인사를 작성하세요.\n미션 3: [정확도/표현력] 배우겠다는 자세와 기여 의지를 권장 어휘를 활용해 표현하세요.'
+         UNION ALL
+         -- 4. [NEW_EMPLOYEE / MAIL] 연차 휴가 신청
+         SELECT 'NEW_EMPLOYEE', 'MAIL', '개인 사유로 인한 연차 신청', '팀장님께 개인 사정으로 인한 연차 사용 승인을 요청하는 메일입니다.',
+                '[등장인물 및 역할]\n1. 최강석 (팀장 / kschoi@company.com): 연차 승인권자\n2. 김나래 (대리 / nrkim@company.com): 업무 대행자\n3. 인사팀 (공용 / hr@company.com): 근태 관리 담당\n\n[기초 자료]\n- 핵심 내용: 11월 25일 연차 사용 및 인수인계 계획\n- 기한: 휴가 시작 3일 전까지 상신\n- 첨부파일: (없음)\n- 권장 공적 어휘: 상신, 부재, 대행\n\n미션 1: [이해력] 직속 상사와 대행자, 참조 부서를 정확히 설정하세요.\n미션 2: [명확도/공적 매너] 일자가 포함된 제목과 정중한 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 업무 백업 계획을 명시하고 제시된 공적 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 긴급 연락처를 남기고 정중한 맺음말로 마무리하세요.'
+         UNION ALL
+         -- 5. [NEW_EMPLOYEE / MAIL] 주간 업무 보고
+         SELECT 'NEW_EMPLOYEE', 'MAIL', '금주 업무 진행 현황 보고', '한 주간 진행한 업무 내용과 차주 계획을 보고하는 정기 메일입니다.',
+                '[등장인물 및 역할]\n1. 이은정 (파트장 / ejlee@company.com): 직속 상급자\n2. 박지민 (팀장 / jmpark@company.com): 부서 총괄\n3. 김나래 (대리 / nrkim@company.com): 파트 동료\n\n[기초 자료]\n- 핵심 내용: 신규 페이지 와이어프레임 작성 완료 및 데이터 분석 보고\n- 기한: 금일 18:00까지\n- 첨부파일: 2026_주간보고서_기획팀_신입.pdf\n- 권장 공적 어휘: 금일, 차주, 상기\n\n미션 1: [이해력] 보고 라인과 공유 대상을 구분하여 수신/참조를 설정하세요.\n미션 2: [명확도/공적 매너] 주차와 성명이 포함된 제목과 격식 있는 인사를 작성하세요.\n미션 3: [정확도/표현력] 업무 성과를 불렛 포인트로 명시하고 제시된 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 첨부파일을 언급하고 지시사항을 여쭙는 맺음말로 마무리하세요.'
+         UNION ALL
+         -- 6. [COMPANY / MAIL] 타 부서 협업 요청
+         SELECT 'COMPANY', 'MAIL', '신규 프로젝트 관련 타 부서 자료 요청', '디자인 팀에 신규 프로젝트에 필요한 브랜드 가이드 자료를 요청합니다.',
+                '[등장인물 및 역할]\n1. 정유미 (디자인팀장 / ym_jung@design.com): 협업 승인권자\n2. 한상우 (대리 / swhan@design.com): 실무 담당자\n3. 최강석 (본인 부서 팀장 / kschoi@company.com): 파트너십 공유자\n\n[기초 자료]\n- 핵심 내용: 캠페인용 브랜드 로고 원본 및 색상 가이드라인 요청\n- 기한: 이번 주 목요일 17:00\n- 첨부파일: (없음)\n- 권장 공적 어휘: 송부, 협조, 귀 부서\n\n미션 1: [이해력] 상대 부서의 팀장과 담당자를 구분하여 수신/참조를 설정하세요.\n미션 2: [명확도/공적 매너] 요청 목적을 제목에 명시하고 타 부서 예절에 맞는 인사를 작성하세요.\n미션 3: [정확도/표현력] 자료의 필요 용도와 기한을 명시하고 권장 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 원활한 협조에 대한 감사와 정중한 맺음말로 마무리하세요.'
+         UNION ALL
+         -- 7. [COMPANY / MESSENGER] 회의 일정 변경 공지
+         SELECT 'COMPANY', 'MESSENGER', '긴급 회의 일정 변경 안내', '예정된 미팅 시간이 겹쳐 부득이하게 회의를 1시간 미루는 공지입니다.',
+                '[등장인물 및 역할]\n1. 박지민 (팀장): 소집권자\n2. 프로젝트 TFT 전원: 참석자\n3. 이은정 (파트장): 일정 조율 공유자\n\n[기초 자료]\n- 핵심 내용: 오후 2시 회의 -> 3시로 연기 (장소 동일)\n- 기한: 회의 시작 1시간 전까지 공지\n- 첨부파일: (없음)\n- 권장 공적 어휘: 부득이하게, 조율, 양해\n\n미션 1: [이해력] 모든 회의 관계자를 포함하여 즉시 공지하세요.\n미션 2: [명확도/공적 매너] 긴급함을 알리는 머리말과 변경된 정보를 강조하여 작성하세요.\n미션 3: [정확도/표현력] 사유를 간결히 밝히고 제시된 공적 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 갑작스러운 일정 변경에 대한 진심 어린 양해를 구하세요.'
+         UNION ALL
+         -- 8. [COMPANY / MAIL] 외부 업체 미팅 제안
+         SELECT 'COMPANY', 'MAIL', '신규 서비스 도입을 위한 파트너사 미팅 제안', '협력 업체에 서비스 도입 논의를 위한 대면 미팅을 제안하는 메일입니다.',
+                '[등장인물 및 역할]\n1. 한상우 (대표 / swhan@partner.com): 외부 업체 대표\n2. 영업팀 (공용 / sales@partner.com): 실무 연락 채널\n3. 박지민 (팀장 / jmpark@company.com): 내부 보고 대상\n\n[기초 자료]\n- 핵심 내용: AI 솔루션 시연 및 견적 협의\n- 기한: 금주 내 회신 요청\n- 첨부파일: 서비스_소개서_및_협력제안서.pdf\n- 권장 공적 어휘: 귀사, 제언, 조율\n\n미션 1: [이해력] 외부 대표와 실무팀, 내부 상급자를 수신/참조에 적절히 배치하세요.\n미션 2: [명확도/공적 매너] 회사명과 용건이 분명한 제목, 외부 격식에 맞는 인사를 작성하세요.\n미션 3: [정확도/표현력] 미팅 후보 일시를 2개 이상 제안하고 권장 어휘를 활용하세요.\n미션 4: [형식/공적 매너] 첨부파일을 안내하고 긍정적인 회신을 유도하는 맺음말을 작성하세요.'
+         UNION ALL
+         -- 9. [STUDENT / MAIL] 취업 추천서 부탁
+         SELECT 'STUDENT', 'MAIL', '교수님께 취업 추천서 작성 요청', '기업 취업을 위해 교수님께 추천서를 부탁드리는 메일입니다.',
+                '[등장인물 및 역할]\n1. 박성진 (교수 / sjpark@univ.ac.kr): 추천서 작성자\n2. 취업지원센터 (공용 / job@univ.ac.kr): 행정 공유\n3. 이영희 (조교 / yhlee@univ.ac.kr): 학적 확인 보조\n\n[기초 자료]\n- 핵심 내용: 삼성전자 인턴 지원용 추천서 요청\n- 기한: 12월 5일까지\n- 첨부파일: 이력서_홍길동.pdf, 활동_요약본.docx\n- 권장 어휘: 송부, 혜량, 사뢰오며\n\n미션 1: [이해력] 교수님께 직접 요청하되 행정 절차를 위한 참조를 포함하세요.\n미션 2: [명확도/공적 매너] 본인의 소속과 안부 인사를 포함한 격식 있는 서두를 작성하세요.\n미션 3: [정확도/표현력] 추천서가 필요한 배경을 명시하고 권장 어휘를 사용하세요.\n미션 4: [형식/공적 매너] 참고 자료 첨부를 안내하고 정중하게 작성을 부탁드리며 마무리하세요.'
+         UNION ALL
+         -- 10. [NEW_EMPLOYEE / MAIL] 업무 기기 고장 수리 요청
+         SELECT 'NEW_EMPLOYEE', 'MAIL', '법인 노트북 고장으로 인한 수리/교체 요청', '지급받은 노트북의 하드웨어 결함으로 인해 IT 지원팀에 수리를 요청합니다.',
+                '[등장인물 및 역할]\n1. 김헬프 (IT담당 / it_support@company.com): 실무자\n2. IT팀장 (공용 / it_lead@company.com): 자산 승인권자\n3. 최강석 (대리 / kschoi@company.com): 부서 보고 대상\n\n[기초 자료]\n- 핵심 내용: 노트북 전원 불량 점검 및 대체 기기 요청\n- 기한: 금일 중 확인\n- 첨부파일: 기기고장_사진.jpg\n- 권장 어휘: 장애, 점검, 수령\n\n미션 1: [이해력] IT 담당자와 자산 승인권자, 내부 사수를 적절히 배치하세요.\n미션 2: [명확도/공적 매너] 자산번호가 포함된 제목과 정중한 첫인사를 작성하세요.\n미션 3: [정확도/표현력] 장애 증상을 구체적으로 기술하고 권장 어휘를 활용하세요.\n미션 4: [형식/공적 매너] 대여 기기 수령 절차를 여쭈며 정중하게 마무리하세요.'
+     ) T
 WHERE NOT EXISTS (
     SELECT 1 FROM simul_scenarios s WHERE s.title = T.title
-);
+);;
 
 
 -- ============================================
@@ -332,7 +227,7 @@ SELECT
     T.difficulty_level, T.target_mode, T.is_valid,
     NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47')
 FROM simul_scenarios s
-JOIN (
+         JOIN (
     -- 1. 캡스톤 디자인 팀 회의
     SELECT '캡스톤 디자인 팀 회의 소집 및 안건 공유' as title, b'0' as require_attachment, 0 as min_attachment_count, NULL as attachment_title, b'1' as require_deadline, 'RELATIVE' as deadline_type, '내일 14:00까지' as deadline_description, b'0' as require_recipient_role, 0 as min_recipient_rank, b'0' as require_subject, '' as subject_hint, b'1' as require_greeting, b'1' as require_closing, 'EASY' as difficulty_level, 'STUDENT' as target_mode, b'1' as is_valid
     UNION ALL
@@ -395,241 +290,171 @@ VALUES
     (19, '하기', '아래에서 말할 것을 가리킴', '하기 사항을 확인해주세요.'),
     (20, '금번', '이번을 뜻하는 공식적 표현', '금번 프로젝트에 참여하게 되어 영광입니다.');
 
--- [그룹 1: 시간, 일정 및 업무 진행]
-INSERT INTO words (word_term, word_description, word_example_sentence)
-SELECT T.term, T.description, T.example
-FROM (
-    SELECT '금일' as term, '오늘을 격식 있게 표현한 말' as description, '금일 회의 자료를 송부드립니다.' as example UNION ALL
-    SELECT '익일', '다음 날을 의미하는 표현', '익일 오전까지 회신 부탁드립니다.' UNION ALL
-    SELECT '명일', '내일의 격식 있는 표현', '명일 중으로 처리 완료하겠습니다.' UNION ALL
-    SELECT '전일', '어제의 격식 있는 표현', '전일 요청하신 건에 대해 답변드립니다.' UNION ALL
-    SELECT '차일', '바로 다음 날 또는 정해진 날', '차일 내로 입금 확인이 필요합니다.' UNION ALL
-    SELECT '금주', '이번 주', '금주 내에 피드백 부탁드립니다.' UNION ALL
-    SELECT '차주', '다음 주', '차주 중으로 미팅 일정을 잡겠습니다.' UNION ALL
-    SELECT '전주', '지난 주', '전주 대비 매출이 상승했습니다.' UNION ALL
-    SELECT '당월', '이번 달', '당월 실적 보고를 준비해 주세요.' UNION ALL
-    SELECT '익월', '다음 달', '비용은 익월 초에 정산됩니다.' UNION ALL
-    SELECT '전월', '지난 달', '전월 실적을 검토 중입니다.' UNION ALL
-    SELECT '분기', '1년을 4등분한 3개월 기간', '1분기 목표를 달성했습니다.' UNION ALL
-    SELECT '반기', '한 해의 절반(6개월)', '하반기 채용 시장이 열렸습니다.' UNION ALL
-    SELECT '금번', '이번 기회나 이번 차례', '금번 프로젝트는 매우 중요합니다.' UNION ALL
-    SELECT '차석', '다음 자리 또는 두 번째 순서', '차석 회의는 오후에 진행됩니다.' UNION ALL
-    SELECT '상시', '항상 또는 평소에', '상시 모니터링 체계를 가동 중입니다.' UNION ALL
-    SELECT '수시', '필요할 때마다 그때그때', '수시로 업무 보고를 해주세요.' UNION ALL
-    SELECT '정기', '일정한 기간마다 반복됨', '정기 점검이 예정되어 있습니다. ' UNION ALL
-    SELECT '비정기', '정해지지 않은 때에 일어남', '비정기적인 미팅이 잡혔습니다.' UNION ALL
-    SELECT '착수', '일을 시작함', '신규 사업 착수 보고서를 작성하세요.' UNION ALL
-    SELECT '완료', '일을 끝마침', '개발이 완료되어 검수를 시작합니다.' UNION ALL
-    SELECT '지연', '시간이 늦어짐', '서버 장애로 배송이 지연되고 있습니다.' UNION ALL
-    SELECT '보류', '처리를 미룸', '해당 안건은 일단 보류하겠습니다.' UNION ALL
-    SELECT '잠정', '확정 전 임시로 정함', '잠정 일정을 공유드립니다.' UNION ALL
-    SELECT '진척', '업무가 나아가는 정도', '업무 진척 상황을 알려주세요.' UNION ALL
-    SELECT '촉구', '빨리 하도록 재촉함', '답변을 촉구하는 메일을 보냈습니다.' UNION ALL
-    SELECT '독촉', '일이나 채무를 재촉함', '거래처에 대금 독촉을 진행했습니다.' UNION ALL
-    SELECT '조율', '의견이나 일정을 맞춤', '미팅 시간을 조율 중입니다.' UNION ALL
-    SELECT '협의', '함께 의논함', '팀장님과 협의 후 결정하겠습니다.' UNION ALL
-    SELECT '합의', '의견이 일치함', '양사 간 합의가 도래했습니다.' UNION ALL
-    SELECT '조정', '상황에 맞게 고침', '예산안 조정이 필요합니다.' UNION ALL
-    SELECT '기한', '마감 시간', '제출 기한을 엄수해 주세요.' UNION ALL
-    SELECT '납기', '물건을 내는 시기', '납기일 준수가 가장 중요합니다.' UNION ALL
-    SELECT '경과', '시간이 지나감', '사건 경과를 보고해 주세요.' UNION ALL
-    SELECT '도래', '어떤 시기가 닥쳐옴', '계약 만료 시점이 도래했습니다.' UNION ALL
-    SELECT '임박', '머지않아 닥침', '마감 시간이 임박했습니다.' UNION ALL
-    SELECT '연장', '기간을 늘림', '계약 기간 연장을 요청합니다.' UNION ALL
-    SELECT '단축', '기간을 줄임', '공기 단축 방안을 마련하세요.' UNION ALL
-    SELECT '유예', '일을 실행하는 데 날짜를 늦춤', '납입 유예 신청을 했습니다.' UNION ALL
-    SELECT '공지', '널리 알림', '사내 공지 사항을 확인하세요.' UNION ALL
-    SELECT '전파', '내용을 널리 퍼뜨림', '회의 내용을 전 부서에 전파하세요.' UNION ALL
-    SELECT '회람', '여러 사람이 돌려봄', '문서를 회람하여 서명해 주세요.' UNION ALL
-    SELECT '수합', '자료를 모음', '설문 결과를 수합 중입니다.' UNION ALL
-    SELECT '송부', '물건이나 서류를 보냄', '견적서를 메일로 송부했습니다.' UNION ALL
-    SELECT '발송', '물건이나 편지를 보냄', '상품 발송이 완료되었습니다.' UNION ALL
-    SELECT '수신', '보낸 것을 받음', '메일 수신 여부를 확인해 주세요.' UNION ALL
-    SELECT '발신', '우편이나 전보를 보냄', '발신인 성명을 기재해 주세요.' UNION ALL
-    SELECT '회신', '답변을 보냄', '확인 후 조속한 회신 바랍니다.' UNION ALL
-    SELECT '재송', '다시 보냄', '파일이 안 열려 재송 부탁드립니다.' UNION ALL
-    SELECT '누락', '기입해야 할 것이 빠짐', '데이터 누락이 발견되었습니다.'
-) T
-WHERE NOT EXISTS (
-    SELECT 1 FROM words w WHERE w.word_term = T.term AND w.word_description = T.description
-);
 
 -- [그룹 2: 문서, 결재 및 행정]
-INSERT INTO words (word_term, word_description, word_example_sentence)
-SELECT T.term, T.description, T.example
-FROM (
-    SELECT '기안' as term, '문서를 작성하여 결재를 올림' as description, '해당 건에 대해 기안해 주세요.' as example UNION ALL
-    SELECT '상신', '윗사람에게 보고서를 올림', '결재 문서를 상신했습니다.' UNION ALL
-    SELECT '결재', '결정권자가 승인함', '부장님 결재가 진행 중입니다.' UNION ALL
-    SELECT '전결', '위임받아 대신 결재함', '이 건은 과장 전결 사항입니다.' UNION ALL
-    SELECT '후결', '나중에 결재를 받음', '급한 건이라 후결로 처리했습니다.' UNION ALL
-    SELECT '대결', '부재 시 대신 결재함', '팀장님 휴가로 대결 처리합니다.' UNION ALL
-    SELECT '반려', '결재를 승인하지 않고 되돌림', '기획안이 반려되었습니다.' UNION ALL
-    SELECT '재가', '왕이나 상급자의 허가', '회장님 재가를 기다리고 있습니다.' UNION ALL
-    SELECT '가결', '안건이 통과됨', '이사회에서 안건이 가결되었습니다.' UNION ALL
-    SELECT '부결', '안건이 거부됨', '예산 증액안이 부결되었습니다.' UNION ALL
-    SELECT '의결', '회의에서 결정함', '본 안건은 의결이 필요합니다.' UNION ALL
-    SELECT '상정', '토의할 안건을 내놓음', '새 안건을 회의에 상정합니다.' UNION ALL
-    SELECT '수정', '잘못된 것을 고침', '오타를 수정하여 재발송했습니다.' UNION ALL
-    SELECT '보완', '부족한 것을 채움', '보고서 내용을 보완해 주세요.' UNION ALL
-    SELECT '갱신', '새롭게 바꿈', '임대차 계약을 갱신했습니다.' UNION ALL
-    SELECT '폐기', '버리거나 없앰', '중요 서류는 파쇄 폐기합니다.' UNION ALL
-    SELECT '보존', '잘 보호하여 간직함', '회계 서류는 5년간 보존합니다.' UNION ALL
-    SELECT '비치', '비치하여 두어 보게 함', '안내 책자를 비치했습니다.' UNION ALL
-    SELECT '기재', '문서에 적음', '필수 정보를 정확히 기재해 주세요.' UNION ALL
-    SELECT '명시', '분명하게 드러내어 적음', '계약서에 위약금을 명시했습니다.' UNION ALL
-    SELECT '첨부', '다른 문서를 덧붙임', '참고 자료를 첨부했습니다.' UNION ALL
-    SELECT '별첨', '본문 외에 따로 붙임', '세부 내용은 별첨을 참조하세요.' UNION ALL
-    SELECT '참조', '참고로 함', '팀장님을 참조에 넣어 메일 보내세요.' UNION ALL
-    SELECT '회람', '돌려가며 읽음', '공문을 전 직원에게 회람하세요.' UNION ALL
-    SELECT '공람', '공개적으로 여러 사람이 봄', '게시판에 공람 처리했습니다.' UNION ALL
-    SELECT '서면', '글로 된 서류', '서면 계약 체결이 원칙입니다.' UNION ALL
-    SELECT '구두', '말로 직접 전함', '구두로 먼저 보고드렸습니다.' UNION ALL
-    SELECT '대면', '직접 얼굴을 봄', '대면 미팅을 제안드립니다.' UNION ALL
-    SELECT '유선', '전화 통화', '자세한 사항은 유선 문의 바랍니다.' UNION ALL
-    SELECT '부재', '자리에 없음', '담당자 부재로 메모 남깁니다.' UNION ALL
-    SELECT '소관', '맡은 바 범위', '이 업무는 저희 부서 소관입니다.' UNION ALL
-    SELECT '유관', '관계가 있음', '유관 부서 협조를 요청합니다.' UNION ALL
-    SELECT '대외', '외부와의 관계', '대외 협력 업무를 수행합니다.' UNION ALL
-    SELECT '대내', '내부와의 관계', '대내 공지용 문서입니다.' UNION ALL
-    SELECT '공식', '국가나 사회가 인정함', '공식 입장을 발표했습니다.' UNION ALL
-    SELECT '비공식', '공식이 아님', '비공식 채널로 접촉 중입니다.' UNION ALL
-    SELECT '기밀', '비밀로 유지해야 함', '해당 자료는 1급 기밀입니다.' UNION ALL
-    SELECT '보안', '안전을 유지함', '문서 보안에 신경 써 주세요.' UNION ALL
-    SELECT '사본', '원본을 복사한 것', '통장 사본을 제출해 주세요.' UNION ALL
-    SELECT '원본', '처음 작성한 문서', '원본 대조 확인이 필요합니다.' UNION ALL
-    SELECT '부본', '예비로 만든 사본', '계약서 부본을 보관합니다.' UNION ALL
-    SELECT '검토', '자세히 살피어 따짐', '제안서를 검토 중입니다.' UNION ALL
-    SELECT '조사', '살펴서 알아봄', '시장 조사를 실시했습니다.' UNION ALL
-    SELECT '분석', '얽힌 것을 풀어서 분석함', '데이터 분석 결과입니다.' UNION ALL
-    SELECT '확인', '틀림없는지 살핌', '수량을 다시 확인해 주세요.' UNION ALL
-    SELECT '인증', '공식적으로 증명함', 'KS 인증을 획득했습니다.' UNION ALL
-    SELECT '승인', '옳다고 인정함', '지출 승인이 완료되었습니다.' UNION ALL
-    SELECT '허가', '허락함', '시설물 사용 허가를 받았습니다.' UNION ALL
-    SELECT '불허', '허락하지 않음', '예외 조항은 불허합니다.' UNION ALL
-    SELECT '취소', '정했던 것을 없앰', '주문 취소를 요청합니다.'
-) T
-WHERE NOT EXISTS (
-    SELECT 1 FROM words w WHERE w.word_term = T.term AND w.word_description = T.description
-);
+INSERT IGNORE INTO words (word_id, word_term, word_description, word_example_sentence)
+VALUES
+    (263, '기안', '문서를 작성하여 결재를 올림', '해당 건에 대해 기안해 주세요.'),
+    (264, '상신', '윗사람에게 보고서를 올림', '결재 문서를 상신했습니다.'),
+    (265, '결재', '결정권자가 승인함', '부장님 결재가 진행 중입니다.'),
+    (266, '전결', '위임받아 대신 결재함', '이 건은 과장 전결 사항입니다.'),
+    (267, '후결', '나중에 결재를 받음', '급한 건이라 후결로 처리했습니다.'),
+    (268, '대결', '부재 시 대신 결재함', '팀장님 휴가로 대결 처리합니다.'),
+    (269, '반려', '결재를 승인하지 않고 되돌림', '기획안이 반려되었습니다.'),
+    (270, '재가', '왕이나 상급자의 허가', '회장님 재가를 기다리고 있습니다.'),
+    (271, '가결', '안건이 통과됨', '이사회에서 안건이 가결되었습니다.'),
+    (272, '부결', '안건이 거부됨', '예산 증액안이 부결되었습니다.'),
+    (273, '의결', '회의에서 결정함', '본 안건은 의결이 필요합니다.'),
+    (274, '상정', '토의할 안건을 내놓음', '새 안건을 회의에 상정합니다.'),
+    (275, '수정', '잘못된 것을 고침', '오타를 수정하여 재발송했습니다.'),
+    (276, '보완', '부족한 것을 채움', '보고서 내용을 보완해 주세요.'),
+    (277, '갱신', '새롭게 바꿈', '임대차 계약을 갱신했습니다.'),
+    (278, '폐기', '버리거나 없앰', '중요 서류는 파쇄 폐기합니다.'),
+    (279, '보존', '잘 보호하여 간직함', '회계 서류는 5년간 보존합니다.'),
+    (280, '비치', '비치하여 두어 보게 함', '안내 책자를 비치했습니다.'),
+    (281, '기재', '문서에 적음', '필수 정보를 정확히 기재해 주세요.'),
+    (282, '명시', '분명하게 드러내어 적음', '계약서에 위약금을 명시했습니다.'),
+    (283, '첨부', '다른 문서를 덧붙임', '참고 자료를 첨부했습니다.'),
+    (284, '별첨', '본문 외에 따로 붙임', '세부 내용은 별첨을 참조하세요.'),
+    (285, '참조', '참고로 함', '팀장님을 참조에 넣어 메일 보내세요.'),
+    (286, '회람', '돌려가며 읽음', '공문을 전 직원에게 회람하세요.'),
+    (287, '공람', '공개적으로 여러 사람이 봄', '게시판에 공람 처리했습니다.'),
+    (288, '서면', '글로 된 서류', '서면 계약 체결이 원칙입니다.'),
+    (289, '구두', '말로 직접 전함', '구두로 먼저 보고드렸습니다.'),
+    (290, '대면', '직접 얼굴을 봄', '대면 미팅을 제안드립니다.'),
+    (291, '유선', '전화 통화', '자세한 사항은 유선 문의 바랍니다.'),
+    (292, '부재', '자리에 없음', '담당자 부재로 메모 남깁니다.'),
+    (293, '소관', '맡은 바 범위', '이 업무는 저희 부서 소관입니다.'),
+    (294, '유관', '관계가 있음', '유관 부서 협조를 요청합니다.'),
+    (295, '대외', '외부와의 관계', '대외 협력 업무를 수행합니다.'),
+    (296, '대내', '내부와의 관계', '대내 공지용 문서입니다.'),
+    (297, '공식', '국가나 사회가 인정함', '공식 입장을 발표했습니다.'),
+    (298, '비공식', '공식이 아님', '비공식 채널로 접촉 중입니다.'),
+    (299, '기밀', '비밀로 유지해야 함', '해당 자료는 1급 기밀입니다.'),
+    (300, '보안', '안전을 유지함', '문서 보안에 신경 써 주세요.'),
+    (301, '사본', '원본을 복사한 것', '통장 사본을 제출해 주세요.'),
+    (302, '원본', '처음 작성한 문서', '원본 대조 확인이 필요합니다.'),
+    (303, '부본', '예비로 만든 사본', '계약서 부본을 보관합니다.'),
+    (304, '검토', '자세히 살피어 따짐', '제안서를 검토 중입니다.'),
+    (305, '조사', '살펴서 알아봄', '시장 조사를 실시했습니다.'),
+    (306, '분석', '얽힌 것을 풀어서 분석함', '데이터 분석 결과입니다.'),
+    (307, '확인', '틀림없는지 살핌', '수량을 다시 확인해 주세요.'),
+    (308, '인증', '공식적으로 증명함', 'KS 인증을 획득했습니다.'),
+    (309, '승인', '옳다고 인정함', '지출 승인이 완료되었습니다.'),
+    (310, '허가', '허락함', '시설물 사용 허가를 받았습니다.'),
+    (311, '불허', '허락하지 않음', '예외 조항은 불허합니다.'),
+    (312, '취소', '정했던 것을 없앰', '주문 취소를 요청합니다.');
+
 
 -- [그룹 3: 조직, 인적 자원 및 소통]
-INSERT INTO words (word_term, word_description, word_example_sentence)
-SELECT T.term, T.description, T.example
-FROM (
-    SELECT '임명' as term, '직책을 맡김' as description, '새 본부장을 임명했습니다.' as example UNION ALL
-    SELECT '발령', '직무를 맡도록 지시함', '인사 발령이 났습니다.' UNION ALL
-    SELECT '전보', '같은 직급 내 자리 이동', '기획팀으로 전보되었습니다.' UNION ALL
-    SELECT '파견', '임시로 다른 곳에서 일함', '본사로 파견 근무를 나갑니다.' UNION ALL
-    SELECT '상주', '늘 머물러 있음', '협력사 직원이 상주합니다.' UNION ALL
-    SELECT '보직', '직무를 담당하게 함', '새로운 보직을 받았습니다.' UNION ALL
-    SELECT '해임', '직위를 물러나게 함', '대표이사가 해임되었습니다.' UNION ALL
-    SELECT '퇴직', '직장을 그만둠', '정년 퇴직 기념일입니다.' UNION ALL
-    SELECT '사직', '스스로 사퇴함', '사직서를 제출했습니다.' UNION ALL
-    SELECT '인수인계', '업무를 넘겨주고 받음', '꼼꼼한 인수인계 부탁드립니다.' UNION ALL
-    SELECT '근태', '부지런함과 게으름', '근태 관리를 철저히 하세요.' UNION ALL
-    SELECT '휴가', '쉬는 날', '여름 휴가 일정을 공유하세요.' UNION ALL
-    SELECT '연차', '1년 단위 유급 휴가', '연차 소진을 권장합니다.' UNION ALL
-    SELECT '공가', '공적인 이유의 휴가', '예비군 훈련으로 공가 냅니다.' UNION ALL
-    SELECT '병가', '아파서 쉬는 휴가', '독감으로 병가를 신청합니다.' UNION ALL
-    SELECT '조퇴', '일찍 퇴근함', '몸이 안 좋아 조퇴하겠습니다.' UNION ALL
-    SELECT '외근', '밖에서 업무를 봄', '오후에는 외근이 예정되어 있습니다.' UNION ALL
-    SELECT '출장', '먼 곳으로 업무를 나감', '해외 출장 보고서를 쓰세요.' UNION ALL
-    SELECT '재택', '집에서 근무함', '오늘은 재택 근무일입니다.' UNION ALL
-    SELECT '유연근무', '시간을 조절하여 근무함', '유연근무제를 도입했습니다.' UNION ALL
-    SELECT '회식', '함께 음식을 먹음', '금일 팀 회식이 있습니다.' UNION ALL
-    SELECT '면담', '서로 만나 이야기함', '개별 면담을 진행하겠습니다.' UNION ALL
-    SELECT '개진', '의견을 열어 보임', '자유롭게 의견을 개진하세요.' UNION ALL
-    SELECT '질의', '의문 나는 점을 물음', '질의 응답 시간을 갖겠습니다.' UNION ALL
-    SELECT '답변', '물음에 대답함', '서면 답변서를 보냈습니다.' UNION ALL
-    SELECT '보고', '업무 내용을 알림', '주간 업무 보고 시간입니다.' UNION ALL
-    SELECT '지시', '할 일을 시킴', '지시 사항을 이행해 주세요.' UNION ALL
-    SELECT '권고', '권하고 제안함', '사직 권고를 받았습니다.' UNION ALL
-    SELECT '시정', '잘못을 바로잡음', '시정 조치 요구서를 보냈습니다.' UNION ALL
-    SELECT '준수', '지키고 따름', '사내 규정을 준수하세요.' UNION ALL
-    SELECT '위반', '어기어 벗어남', '계약 위반에 따른 책임입니다.' UNION ALL
-    SELECT '포상', '칭찬하고 상을 줌', '우수 사원 포상을 실시합니다.' UNION ALL
-    SELECT '징계', '허물에 대해 벌을 줌', '징계 위원회가 열렸습니다.' UNION ALL
-    SELECT '경고', '주의를 줌', '구두 경고 조치를 취했습니다.' UNION ALL
-    SELECT '교육', '가르치고 기름', '법정 의무 교육 기간입니다.' UNION ALL
-    SELECT '연수', '연구하고 닦음', '신입 사원 연수를 떠납니다.' UNION ALL
-    SELECT '채용', '사람을 뽑아 씀', '경력직 수시 채용 중입니다.' UNION ALL
-    SELECT '면접', '직접 만나서 평가함', '1차 실무진 면접입니다.' UNION ALL
-    SELECT '합격', '조건에 맞음', '최종 합격을 축하드립니다.' UNION ALL
-    SELECT '탈락', '뽑히지 못함', '아쉽게도 서류 탈락했습니다.' UNION ALL
-    SELECT '내정', '속으로 이미 정함', '후임자가 이미 내정되었습니다.' UNION ALL
-    SELECT '공석', '자리가 빔', '현재 과장직이 공석입니다.' UNION ALL
-    SELECT '충원', '사람을 보충함', '인원 충원이 시급합니다.' UNION ALL
-    SELECT '감원', '사람을 줄임', '조직 개편으로 감원을 진행합니다.' UNION ALL
-    SELECT '승진', '직위가 오름', '차장으로 승진했습니다.' UNION ALL
-    SELECT '특진', '특별히 승진함', '실적 우수로 특진했습니다.' UNION ALL
-    SELECT '누락', '승진 등에서 빠짐', '이번 인사에서 누락되었습니다.' UNION ALL
-    SELECT '직위', '직무상의 위치', '현재 직위는 대리입니다.' UNION ALL
-    SELECT '직책', '맡은 바 책임', '팀장이라는 직책을 맡았습니다.' UNION ALL
-    SELECT '직군', '직무 성격이 같은 무리', '개발 직군 역량 강화입니다.'
-) T
-WHERE NOT EXISTS (
-    SELECT 1 FROM words w WHERE w.word_term = T.term AND w.word_description = T.description
-);
+INSERT IGNORE INTO words (word_id, word_term, word_description, word_example_sentence)
+VALUES
+    (313, '임명', '직책을 맡김', '새 본부장을 임명했습니다.'),
+    (314, '발령', '직무를 맡도록 지시함', '인사 발령이 났습니다.'),
+    (315, '전보', '같은 직급 내 자리 이동', '기획팀으로 전보되었습니다.'),
+    (316, '파견', '임시로 다른 곳에서 일함', '본사로 파견 근무를 나갑니다.'),
+    (317, '상주', '늘 머물러 있음', '협력사 직원이 상주합니다.'),
+    (318, '보직', '직무를 담당하게 함', '새로운 보직을 받았습니다.'),
+    (319, '해임', '직위를 물러나게 함', '대표이사가 해임되었습니다.'),
+    (320, '퇴직', '직장을 그만둠', '정년 퇴직 기념일입니다.'),
+    (321, '사직', '스스로 사퇴함', '사직서를 제출했습니다.'),
+    (322, '인수인계', '업무를 넘겨주고 받음', '꼼꼼한 인수인계 부탁드립니다.'),
+    (323, '근태', '부지런함과 게으름', '근태 관리를 철저히 하세요.'),
+    (324, '휴가', '쉬는 날', '여름 휴가 일정을 공유하세요.'),
+    (325, '연차', '1년 단위 유급 휴가', '연차 소진을 권장합니다.'),
+    (326, '공가', '공적인 이유의 휴가', '예비군 훈련으로 공가 냅니다.'),
+    (327, '병가', '아파서 쉬는 휴가', '독감으로 병가를 신청합니다.'),
+    (328, '조퇴', '일찍 퇴근함', '몸이 안 좋아 조퇴하겠습니다.'),
+    (329, '외근', '밖에서 업무를 봄', '오후에는 외근이 예정되어 있습니다.'),
+    (330, '출장', '먼 곳으로 업무를 나감', '해외 출장 보고서를 쓰세요.'),
+    (331, '재택', '집에서 근무함', '오늘은 재택 근무일입니다.'),
+    (332, '유연근무', '시간을 조절하여 근무함', '유연근무제를 도입했습니다.'),
+    (333, '회식', '함께 음식을 먹음', '금일 팀 회식이 있습니다.'),
+    (334, '면담', '서로 만나 이야기함', '개별 면담을 진행하겠습니다.'),
+    (335, '개진', '의견을 열어 보임', '자유롭게 의견을 개진하세요.'),
+    (336, '질의', '의문 나는 점을 물음', '질의 응답 시간을 갖겠습니다.'),
+    (337, '답변', '물음에 대답함', '서면 답변서를 보냈습니다.'),
+    (338, '보고', '업무 내용을 알림', '주간 업무 보고 시간입니다.'),
+    (339, '지시', '할 일을 시킴', '지시 사항을 이행해 주세요.'),
+    (340, '권고', '권하고 제안함', '사직 권고를 받았습니다.'),
+    (341, '시정', '잘못을 바로잡음', '시정 조치 요구서를 보냈습니다.'),
+    (342, '준수', '지키고 따름', '사내 규정을 준수하세요.'),
+    (343, '위반', '어기어 벗어남', '계약 위반에 따른 책임입니다.'),
+    (344, '포상', '칭찬하고 상을 줌', '우수 사원 포상을 실시합니다.'),
+    (345, '징계', '허물에 대해 벌을 줌', '징계 위원회가 열렸습니다.'),
+    (346, '경고', '주의를 줌', '구두 경고 조치를 취했습니다.'),
+    (347, '교육', '가르치고 기름', '법정 의무 교육 기간입니다.'),
+    (348, '연수', '연구하고 닦음', '신입 사원 연수를 떠납니다.'),
+    (349, '채용', '사람을 뽑아 씀', '경력직 수시 채용 중입니다.'),
+    (350, '면접', '직접 만나서 평가함', '1차 실무진 면접입니다.'),
+    (351, '합격', '조건에 맞음', '최종 합격을 축하드립니다.'),
+    (352, '탈락', '뽑히지 못함', '아쉽게도 서류 탈락했습니다.'),
+    (353, '내정', '속으로 이미 정함', '후임자가 이미 내정되었습니다.'),
+    (354, '공석', '자리가 빔', '현재 과장직이 공석입니다.'),
+    (355, '충원', '사람을 보충함', '인원 충원이 시급합니다.'),
+    (356, '감원', '사람을 줄임', '조직 개편으로 감원을 진행합니다.'),
+    (357, '승진', '직위가 오름', '차장으로 승진했습니다.'),
+    (358, '특진', '특별히 승진함', '실적 우수로 특진했습니다.'),
+    (359, '누락', '승진 등에서 빠짐', '이번 인사에서 누락되었습니다.'),
+    (360, '직위', '직무상의 위치', '현재 직위는 대리입니다.'),
+    (361, '직책', '맡은 바 책임', '팀장이라는 직책을 맡았습니다.'),
+    (362, '직군', '직무 성격이 같은 무리', '개발 직군 역량 강화입니다.');
+
 
 -- [그룹 4: 비용, 경제 및 업무 성과]
-INSERT INTO words (word_term, word_description, word_example_sentence)
-SELECT T.term, T.description, T.example
-FROM (
-    SELECT '예산' as term, '미리 계산한 비용' as description, '예산 범위 내에서 집행하세요.' as example UNION ALL
-    SELECT '집행', '돈을 실제로 씀', '마케팅 예산을 집행했습니다.' UNION ALL
-    SELECT '정산', '비용을 계산하여 마침', '출장비 정산을 완료하세요.' UNION ALL
-    SELECT '품의', '비용 사용을 허가받음', '노트북 구매 품의를 올렸습니다.' UNION ALL
-    SELECT '영수', '받아서 간직함', '영수증을 꼭 챙기세요.' UNION ALL
-    SELECT '환급', '돌려줌', '부가세 환급을 신청했습니다.' UNION ALL
-    SELECT '단가', '한 단위의 가격', '단가 계약을 체결했습니다.' UNION ALL
-    SELECT '총액', '모두 합한 금액', '계약 총액은 일억 원입니다.' UNION ALL
-    SELECT '차액', '금액의 차이', '미지급 차액을 입금해 주세요.' UNION ALL
-    SELECT '미납', '내지 않음', '대금이 미납된 상태입니다.' UNION ALL
-    SELECT '체납', '기한이 지나도록 안 냄', '세금을 체납하면 안 됩니다.' UNION ALL
-    SELECT '매출', '판매한 금액', '목표 매출을 달성했습니다.' UNION ALL
-    SELECT '매입', '물건을 사들임', '매입 원가가 상승했습니다.' UNION ALL
-    SELECT '손익', '손해와 이익', '손익 분기점을 넘겼습니다.' UNION ALL
-    SELECT '영업이익', '영업을 통해 번 돈', '영업이익이 크게 늘었습니다.' UNION ALL
-    SELECT '당기순이익', '최종적으로 남은 이익', '당기순이익 흑자 전환입니다.' UNION ALL
-    SELECT '흑자', '수입이 지출보다 많음', '3년 연속 흑자 경영입니다.' UNION ALL
-    SELECT '적자', '지출이 수입보다 많음', '영업 적자가 누적되었습니다.' UNION ALL
-    SELECT '비용절감', '돈을 아낌', '전사적으로 비용절감을 실천합니다.' UNION ALL
-    SELECT '증액', '금액을 늘림', '홍보비를 증액했습니다.' UNION ALL
-    SELECT '감액', '금액을 줄임', '불필요한 지출을 감액합니다.' UNION ALL
-    SELECT '견적', '비용을 예상해 봄', '여러 업체에서 견적을 받으세요.' UNION ALL
-    SELECT '비교견적', '둘 이상의 견적을 비교함', '비교견적서를 첨부하세요.' UNION ALL
-    SELECT '단가', '물건 하나값', '단가 인하 협상 중입니다.' UNION ALL
-    SELECT '성과', '이루어 낸 결과', '성과급을 지급하기로 했습니다.' UNION ALL
-    SELECT '지표', '어떤 기준이 되는 수치', 'KPI 지표를 설정하세요.' UNION ALL
-    SELECT '달성', '목적을 이룸', '개인 목표를 100% 달성했습니다.' UNION ALL
-    SELECT '미달', '기준에 못 미침', '기대 실적에 미달했습니다.' UNION ALL
-    SELECT '초과', '기준을 넘음', '예산을 초과하여 사용했습니다.' UNION ALL
-    SELECT '부진', '성과가 나쁨', '판매 부진 사유를 보고하세요.' UNION ALL
-    SELECT '리스크', '위험 요소', '잠재적 리스크에 대비하세요.' UNION ALL
-    SELECT '대안', '대신할 방안', '차선책 대안을 마련하세요.' UNION ALL
-    SELECT '현황', '현재의 상황', '재고 현황을 파악해 주세요.' UNION ALL
-    SELECT '추이', '변화해 가는 과정', '시장 추이를 살피고 있습니다.' UNION ALL
-    SELECT '동향', '움직이는 방향', '업계 동향 보고서입니다.' UNION ALL
-    SELECT '전망', '앞날을 내다봄', '내년 경기 전망이 어둡습니다.' UNION ALL
-    SELECT '계획', '앞으로 할 일', '연간 사업 계획을 세우세요.' UNION ALL
-    SELECT '수립', '계획을 세워 세움', '전략을 수립하고 있습니다.' UNION ALL
-    SELECT '이행', '계획을 실행함', '약속을 충실히 이행하세요.' UNION ALL
-    SELECT '미이행', '실행하지 않음', '과업 미이행 시 불이익이 있습니다.' UNION ALL
-    SELECT '검수', '물건을 확인하여 받음', '제품 검수 과정을 거칩니다.' UNION ALL
-    SELECT '하자', '결함이나 흠', '하자 보수 기간입니다.' UNION ALL
-    SELECT '담보', '책임을 맡음', '품질을 담보할 수 없습니다.' UNION ALL
-    SELECT '책임', '맡아서 해야 할 의무', '모든 책임은 본사에 있습니다.' UNION ALL
-    SELECT '권한', '권리와 범위', '수정 권한을 부여했습니다.' UNION ALL
-    SELECT '위임', '권한을 넘겨줌', '업무 전권을 위임했습니다.' UNION ALL
-    SELECT '소유', '자기 것으로 가짐', '지적 재산권 소유입니다.' UNION ALL
-    SELECT '공유', '함께 가짐', '폴더 공유를 설정했습니다.' UNION ALL
-    SELECT '독점', '혼자 다 가짐', '시장을 독점하고 있습니다.' UNION ALL
-    SELECT '경쟁', '서로 이기려 함', '경쟁 업체 분석이 필요합니다.'
-) T
-WHERE NOT EXISTS (
-    SELECT 1 FROM words w WHERE w.word_term = T.term AND w.word_description = T.description
-);
+INSERT IGNORE INTO words (word_id, word_term, word_description, word_example_sentence)
+VALUES
+    (363, '예산', '미리 계산한 비용', '예산 범위 내에서 집행하세요.'),
+    (364, '집행', '돈을 실제로 씀', '마케팅 예산을 집행했습니다.'),
+    (365, '정산', '비용을 계산하여 마침', '출장비 정산을 완료하세요.'),
+    (366, '품의', '비용 사용을 허가받음', '노트북 구매 품의를 올렸습니다.'),
+    (367, '영수', '받아서 간직함', '영수증을 꼭 챙기세요.'),
+    (368, '환급', '돌려줌', '부가세 환급을 신청했습니다.'),
+    (369, '단가', '한 단위의 가격', '단가 계약을 체결했습니다.'),
+    (370, '총액', '모두 합한 금액', '계약 총액은 일억 원입니다.'),
+    (371, '차액', '금액의 차이', '미지급 차액을 입금해 주세요.'),
+    (372, '미납', '내지 않음', '대금이 미납된 상태입니다.'),
+    (373, '체납', '기한이 지나도록 안 냄', '세금을 체납하면 안 됩니다.'),
+    (374, '매출', '판매한 금액', '목표 매출을 달성했습니다.'),
+    (375, '매입', '물건을 사들임', '매입 원가가 상승했습니다.'),
+    (376, '손익', '손해와 이익', '손익 분기점을 넘겼습니다.'),
+    (377, '영업이익', '영업을 통해 번 돈', '영업이익이 크게 늘었습니다.'),
+    (378, '당기순이익', '최종적으로 남은 이익', '당기순이익 흑자 전환입니다.'),
+    (379, '흑자', '수입이 지출보다 많음', '3년 연속 흑자 경영입니다.'),
+    (380, '적자', '지출이 수입보다 많음', '영업 적자가 누적되었습니다.'),
+    (381, '비용절감', '돈을 아낌', '전사적으로 비용절감을 실천합니다.'),
+    (382, '증액', '금액을 늘림', '홍보비를 증액했습니다.'),
+    (383, '감액', '금액을 줄임', '불필요한 지출을 감액합니다.'),
+    (384, '견적', '비용을 예상해 봄', '여러 업체에서 견적을 받으세요.'),
+    (385, '비교견적', '둘 이상의 견적을 비교함', '비교견적서를 첨부하세요.'),
+    (386, '단가', '물건 하나값', '단가 인하 협상 중입니다.'),
+    (387, '성과', '이루어 낸 결과', '성과급을 지급하기로 했습니다.'),
+    (388, '지표', '어떤 기준이 되는 수치', 'KPI 지표를 설정하세요.'),
+    (389, '달성', '목적을 이룸', '개인 목표를 100% 달성했습니다.'),
+    (390, '미달', '기준에 못 미침', '기대 실적에 미달했습니다.'),
+    (391, '초과', '기준을 넘음', '예산을 초과하여 사용했습니다.'),
+    (392, '부진', '성과가 나쁨', '판매 부진 사유를 보고하세요.'),
+    (393, '리스크', '위험 요소', '잠재적 리스크에 대비하세요.'),
+    (394, '대안', '대신할 방안', '차선책 대안을 마련하세요.'),
+    (395, '현황', '현재의 상황', '재고 현황을 파악해 주세요.'),
+    (396, '추이', '변화해 가는 과정', '시장 추이를 살피고 있습니다.'),
+    (397, '동향', '움직이는 방향', '업계 동향 보고서입니다.'),
+    (398, '전망', '앞날을 내다봄', '내년 경기 전망이 어둡습니다.'),
+    (399, '계획', '앞으로 할 일', '연간 사업 계획을 세우세요.'),
+    (400, '수립', '계획을 세워 세움', '전략을 수립하고 있습니다.'),
+    (401, '이행', '계획을 실행함', '약속을 충실히 이행하세요.'),
+    (402, '미이행', '실행하지 않음', '과업 미이행 시 불이익이 있습니다.'),
+    (403, '검수', '물건을 확인하여 받음', '제품 검수 과정을 거칩니다.'),
+    (404, '하자', '결함이나 흠', '하자 보수 기간입니다.'),
+    (405, '담보', '책임을 맡음', '품질을 담보할 수 없습니다.'),
+    (406, '책임', '맡아서 해야 할 의무', '모든 책임은 본사에 있습니다.'),
+    (407, '권한', '권리와 범위', '수정 권한을 부여했습니다.'),
+    (408, '위임', '권한을 넘겨줌', '업무 전권을 위임했습니다.'),
+    (409, '소유', '자기 것으로 가짐', '지적 재산권 소유입니다.'),
+    (410, '공유', '함께 가짐', '폴더 공유를 설정했습니다.'),
+    (411, '독점', '혼자 다 가짐', '시장을 독점하고 있습니다.'),
+    (412, '경쟁', '서로 이기려 함', '경쟁 업체 분석이 필요합니다.');
+
 
 -- ============================================
 -- 7. 단어장 (Decks) 삽입
@@ -640,15 +465,15 @@ VALUES
     -- 공식 단어장 (모든 사용자가 사용 가능)
     (UNHEX(REPLACE('dddd1111-1111-1111-1111-111111111111', '-', '')), '비즈니스 기본 용어', 'OFFICIAL', 1, 5, 10, NULL, NULL, NOW(), NOW()),
     (UNHEX(REPLACE('dddd2222-2222-2222-2222-222222222222', '-', '')), '이메일 작성 필수 용어', 'OFFICIAL', 1, 5, 5, NULL, NULL, NOW(), NOW()),
-    (UNHEX(REPLACE('dddd3333-3333-3333-3333-333333333333', '-', '')), '비즈니스 매너 표현', 'OFFICIAL', 1, 5, 5, NULL, NULL, NOW(), NOW());
-
-/*
-    -- SSAFY 회사 공유 단어장
-    (UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 'SSAFY 필수 용어', 'SHARED', 1, 10, 10, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW()),
-
-    -- 삼성전자 회사 공유 단어장
-    (UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), '삼성전자 비즈니스 용어', 'SHARED', 1, 10, 10, NULL, UNHEX(REPLACE('22222222-2222-2222-2222-222222222222', '-', '')), NOW(), NOW()),
-*/
+    (UNHEX(REPLACE('dddd3333-3333-3333-3333-333333333333', '-', '')), '비즈니스 매너 표현', 'OFFICIAL', 1, 5, 5, NULL, NULL, NOW(), NOW()),
+    -- 삼성전자 SHARED 단어장 (추가)
+    (UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), '삼성전자 비즈니스 기본 용어 단어장', 'SHARED', 1, 5, 10, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW()),
+    (UNHEX(REPLACE('a414902d-a2f0-4d56-b18c-f09dfd410756', '-', '')), '삼성전자 이메일 작성 필수 용어 단어장', 'SHARED', 1, 5, 5, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW()),
+    (UNHEX(REPLACE('42512f46-993d-429f-a8b2-5f6067b8449c', '-', '')), '삼성전자 비즈니스 매너 표현 단어장', 'SHARED', 1, 5, 5, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW()),
+    (UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), '삼성전자 시간, 일정 및 업무 진행 단어장', 'SHARED', 1, 5, 46, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW()),
+    (UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), '삼성전자 문서, 결재 및 행정 단어장', 'SHARED', 1, 5, 48, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW()),
+    (UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), '삼성전자 조직, 인적 자원 및 소통 단어장', 'SHARED', 1, 5, 48, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW()),
+    (UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), '삼성전자 비용, 경제 및 업무 성과 단어장', 'SHARED', 1, 5, 49, NULL, UNHEX(REPLACE('11111111-1111-1111-1111-111111111111', '-', '')), NOW(), NOW());
 
 /*
     -- 개인 단어장 (김싸피)
@@ -684,42 +509,226 @@ VALUES
     (17, UNHEX(REPLACE('dddd3333-3333-3333-3333-333333333333', '-', '')), 17, NOW(), NOW()),
     (18, UNHEX(REPLACE('dddd3333-3333-3333-3333-333333333333', '-', '')), 18, NOW(), NOW()),
     (19, UNHEX(REPLACE('dddd3333-3333-3333-3333-333333333333', '-', '')), 19, NOW(), NOW()),
-    (20, UNHEX(REPLACE('dddd3333-3333-3333-3333-333333333333', '-', '')), 20, NOW(), NOW());
-
-/*
-    -- SSAFY 필수 용어 단어장 (1-10번 단어)
-    (21, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 1, NOW(), NOW()),
-    (22, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 2, NOW(), NOW()),
-    (23, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 3, NOW(), NOW()),
-    (24, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 4, NOW(), NOW()),
-    (25, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 5, NOW(), NOW()),
-    (26, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 6, NOW(), NOW()),
-    (27, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 7, NOW(), NOW()),
-    (28, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 8, NOW(), NOW()),
-    (29, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 9, NOW(), NOW()),
-    (30, UNHEX(REPLACE('dddd4444-4444-4444-4444-444444444444', '-', '')), 10, NOW(), NOW()),
-
-    -- 삼성전자 비즈니스 용어 단어장 (1-10번 단어)
-    (31, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 1, NOW(), NOW()),
-    (32, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 2, NOW(), NOW()),
-    (33, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 3, NOW(), NOW()),
-    (34, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 4, NOW(), NOW()),
-    (35, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 5, NOW(), NOW()),
-    (36, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 6, NOW(), NOW()),
-    (37, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 7, NOW(), NOW()),
-    (38, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 8, NOW(), NOW()),
-    (39, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 9, NOW(), NOW()),
-    (40, UNHEX(REPLACE('dddd5555-5555-5555-5555-555555555555', '-', '')), 10, NOW(), NOW()),
-*/
-
-/*
-    -- 개인 단어장 (16-20번 단어)
-    (41, UNHEX(REPLACE('dddd6666-6666-6666-6666-666666666666', '-', '')), 16, NOW(), NOW()),
-    (42, UNHEX(REPLACE('dddd6666-6666-6666-6666-666666666666', '-', '')), 17, NOW(), NOW()),
-    (43, UNHEX(REPLACE('dddd6666-6666-6666-6666-666666666666', '-', '')), 18, NOW(), NOW()),
-    (44, UNHEX(REPLACE('dddd6666-6666-6666-6666-666666666666', '-', '')), 19, NOW(), NOW()),
-    (45, UNHEX(REPLACE('dddd6666-6666-6666-6666-666666666666', '-', '')), 20, NOW(), NOW());
-*/
+    (20, UNHEX(REPLACE('dddd3333-3333-3333-3333-333333333333', '-', '')), 20, NOW(), NOW()),
+    -- 삼성전자 SHARED 단어장 매핑 (추가)
+    (21, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 1, NOW(), NOW()),
+    (22, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 2, NOW(), NOW()),
+    (23, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 3, NOW(), NOW()),
+    (24, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 4, NOW(), NOW()),
+    (25, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 5, NOW(), NOW()),
+    (26, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 6, NOW(), NOW()),
+    (27, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 7, NOW(), NOW()),
+    (28, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 8, NOW(), NOW()),
+    (29, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 9, NOW(), NOW()),
+    (30, UNHEX(REPLACE('669d08e5-3334-4545-a7c8-0248a3182877', '-', '')), 10, NOW(), NOW()),
+    (31, UNHEX(REPLACE('a414902d-a2f0-4d56-b18c-f09dfd410756', '-', '')), 11, NOW(), NOW()),
+    (32, UNHEX(REPLACE('a414902d-a2f0-4d56-b18c-f09dfd410756', '-', '')), 12, NOW(), NOW()),
+    (33, UNHEX(REPLACE('a414902d-a2f0-4d56-b18c-f09dfd410756', '-', '')), 13, NOW(), NOW()),
+    (34, UNHEX(REPLACE('a414902d-a2f0-4d56-b18c-f09dfd410756', '-', '')), 14, NOW(), NOW()),
+    (35, UNHEX(REPLACE('a414902d-a2f0-4d56-b18c-f09dfd410756', '-', '')), 15, NOW(), NOW()),
+    (36, UNHEX(REPLACE('42512f46-993d-429f-a8b2-5f6067b8449c', '-', '')), 16, NOW(), NOW()),
+    (37, UNHEX(REPLACE('42512f46-993d-429f-a8b2-5f6067b8449c', '-', '')), 17, NOW(), NOW()),
+    (38, UNHEX(REPLACE('42512f46-993d-429f-a8b2-5f6067b8449c', '-', '')), 18, NOW(), NOW()),
+    (39, UNHEX(REPLACE('42512f46-993d-429f-a8b2-5f6067b8449c', '-', '')), 19, NOW(), NOW()),
+    (40, UNHEX(REPLACE('42512f46-993d-429f-a8b2-5f6067b8449c', '-', '')), 20, NOW(), NOW()),
+    (41, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 21, NOW(), NOW()),
+    (42, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 22, NOW(), NOW()),
+    (43, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 23, NOW(), NOW()),
+    (44, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 24, NOW(), NOW()),
+    (45, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 25, NOW(), NOW()),
+    (46, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 26, NOW(), NOW()),
+    (47, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 27, NOW(), NOW()),
+    (48, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 28, NOW(), NOW()),
+    (49, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 29, NOW(), NOW()),
+    (50, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 30, NOW(), NOW()),
+    (51, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 31, NOW(), NOW()),
+    (52, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 32, NOW(), NOW()),
+    (53, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 33, NOW(), NOW()),
+    (54, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 20, NOW(), NOW()),
+    (55, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 34, NOW(), NOW()),
+    (56, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 35, NOW(), NOW()),
+    (57, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 36, NOW(), NOW()),
+    (58, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 37, NOW(), NOW()),
+    (59, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 38, NOW(), NOW()),
+    (60, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 39, NOW(), NOW()),
+    (61, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 40, NOW(), NOW()),
+    (62, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 41, NOW(), NOW()),
+    (63, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 42, NOW(), NOW()),
+    (64, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 43, NOW(), NOW()),
+    (65, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 44, NOW(), NOW()),
+    (66, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 45, NOW(), NOW()),
+    (67, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 46, NOW(), NOW()),
+    (68, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 47, NOW(), NOW()),
+    (69, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 48, NOW(), NOW()),
+    (70, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 49, NOW(), NOW()),
+    (71, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 50, NOW(), NOW()),
+    (72, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 51, NOW(), NOW()),
+    (73, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 52, NOW(), NOW()),
+    (74, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 53, NOW(), NOW()),
+    (75, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 54, NOW(), NOW()),
+    (76, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 55, NOW(), NOW()),
+    (77, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 56, NOW(), NOW()),
+    (78, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 57, NOW(), NOW()),
+    (79, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 58, NOW(), NOW()),
+    (80, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 59, NOW(), NOW()),
+    (81, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 60, NOW(), NOW()),
+    (82, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 61, NOW(), NOW()),
+    (83, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 62, NOW(), NOW()),
+    (84, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 11, NOW(), NOW()),
+    (85, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 12, NOW(), NOW()),
+    (86, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 13, NOW(), NOW()),
+    (87, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 65, NOW(), NOW()),
+    (88, UNHEX(REPLACE('e4499d0c-a99a-4c28-98e3-a447817454ee', '-', '')), 66, NOW(), NOW()),
+    (89, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 67, NOW(), NOW()),
+    (90, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 68, NOW(), NOW()),
+    (91, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 69, NOW(), NOW()),
+    (92, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 70, NOW(), NOW()),
+    (93, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 71, NOW(), NOW()),
+    (94, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 72, NOW(), NOW()),
+    (95, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 73, NOW(), NOW()),
+    (96, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 74, NOW(), NOW()),
+    (97, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 75, NOW(), NOW()),
+    (98, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 76, NOW(), NOW()),
+    (99, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 77, NOW(), NOW()),
+    (100, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 78, NOW(), NOW()),
+    (101, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 79, NOW(), NOW()),
+    (102, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 80, NOW(), NOW()),
+    (103, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 81, NOW(), NOW()),
+    (104, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 82, NOW(), NOW()),
+    (105, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 83, NOW(), NOW()),
+    (106, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 84, NOW(), NOW()),
+    (107, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 85, NOW(), NOW()),
+    (108, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 86, NOW(), NOW()),
+    (109, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 15, NOW(), NOW()),
+    (110, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 87, NOW(), NOW()),
+    (111, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 88, NOW(), NOW()),
+    (112, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 61, NOW(), NOW()),
+    (113, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 89, NOW(), NOW()),
+    (114, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 90, NOW(), NOW()),
+    (115, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 91, NOW(), NOW()),
+    (116, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 92, NOW(), NOW()),
+    (117, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 93, NOW(), NOW()),
+    (118, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 94, NOW(), NOW()),
+    (119, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 95, NOW(), NOW()),
+    (120, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 96, NOW(), NOW()),
+    (121, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 97, NOW(), NOW()),
+    (122, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 98, NOW(), NOW()),
+    (123, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 99, NOW(), NOW()),
+    (124, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 100, NOW(), NOW()),
+    (125, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 101, NOW(), NOW()),
+    (126, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 102, NOW(), NOW()),
+    (127, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 103, NOW(), NOW()),
+    (128, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 104, NOW(), NOW()),
+    (129, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 105, NOW(), NOW()),
+    (130, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 106, NOW(), NOW()),
+    (131, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 107, NOW(), NOW()),
+    (132, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 108, NOW(), NOW()),
+    (133, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 109, NOW(), NOW()),
+    (134, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 110, NOW(), NOW()),
+    (135, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 111, NOW(), NOW()),
+    (136, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 112, NOW(), NOW()),
+    (137, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 113, NOW(), NOW()),
+    (138, UNHEX(REPLACE('d6118d6e-f78e-49b0-9c29-8733362a74c7', '-', '')), 114, NOW(), NOW()),
+    (139, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 115, NOW(), NOW()),
+    (140, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 116, NOW(), NOW()),
+    (141, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 117, NOW(), NOW()),
+    (142, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 118, NOW(), NOW()),
+    (143, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 119, NOW(), NOW()),
+    (144, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 120, NOW(), NOW()),
+    (145, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 121, NOW(), NOW()),
+    (146, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 122, NOW(), NOW()),
+    (147, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 123, NOW(), NOW()),
+    (148, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 124, NOW(), NOW()),
+    (149, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 125, NOW(), NOW()),
+    (150, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 126, NOW(), NOW()),
+    (151, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 127, NOW(), NOW()),
+    (152, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 128, NOW(), NOW()),
+    (153, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 129, NOW(), NOW()),
+    (154, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 130, NOW(), NOW()),
+    (155, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 131, NOW(), NOW()),
+    (156, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 132, NOW(), NOW()),
+    (157, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 133, NOW(), NOW()),
+    (158, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 134, NOW(), NOW()),
+    (159, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 135, NOW(), NOW()),
+    (160, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 136, NOW(), NOW()),
+    (161, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 137, NOW(), NOW()),
+    (162, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 138, NOW(), NOW()),
+    (163, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 139, NOW(), NOW()),
+    (164, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 140, NOW(), NOW()),
+    (165, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 141, NOW(), NOW()),
+    (166, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 142, NOW(), NOW()),
+    (167, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 143, NOW(), NOW()),
+    (168, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 144, NOW(), NOW()),
+    (169, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 145, NOW(), NOW()),
+    (170, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 146, NOW(), NOW()),
+    (171, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 147, NOW(), NOW()),
+    (172, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 148, NOW(), NOW()),
+    (173, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 149, NOW(), NOW()),
+    (174, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 150, NOW(), NOW()),
+    (175, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 151, NOW(), NOW()),
+    (176, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 152, NOW(), NOW()),
+    (177, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 153, NOW(), NOW()),
+    (178, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 154, NOW(), NOW()),
+    (179, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 155, NOW(), NOW()),
+    (180, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 156, NOW(), NOW()),
+    (181, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 157, NOW(), NOW()),
+    (182, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 158, NOW(), NOW()),
+    (183, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 159, NOW(), NOW()),
+    (184, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 160, NOW(), NOW()),
+    (185, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 66, NOW(), NOW()),
+    (186, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 161, NOW(), NOW()),
+    (187, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 162, NOW(), NOW()),
+    (188, UNHEX(REPLACE('796e987c-0111-450f-a39c-df1b9979d343', '-', '')), 163, NOW(), NOW()),
+    (189, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 164, NOW(), NOW()),
+    (190, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 165, NOW(), NOW()),
+    (191, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 166, NOW(), NOW()),
+    (192, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 167, NOW(), NOW()),
+    (193, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 168, NOW(), NOW()),
+    (194, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 169, NOW(), NOW()),
+    (195, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 170, NOW(), NOW()),
+    (196, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 171, NOW(), NOW()),
+    (197, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 172, NOW(), NOW()),
+    (198, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 173, NOW(), NOW()),
+    (199, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 174, NOW(), NOW()),
+    (200, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 175, NOW(), NOW()),
+    (201, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 176, NOW(), NOW()),
+    (202, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 177, NOW(), NOW()),
+    (203, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 178, NOW(), NOW()),
+    (204, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 179, NOW(), NOW()),
+    (205, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 180, NOW(), NOW()),
+    (206, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 181, NOW(), NOW()),
+    (207, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 182, NOW(), NOW()),
+    (208, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 183, NOW(), NOW()),
+    (209, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 184, NOW(), NOW()),
+    (210, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 185, NOW(), NOW()),
+    (211, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 186, NOW(), NOW()),
+    (212, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 170, NOW(), NOW()),
+    (213, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 187, NOW(), NOW()),
+    (214, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 188, NOW(), NOW()),
+    (215, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 189, NOW(), NOW()),
+    (216, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 190, NOW(), NOW()),
+    (217, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 191, NOW(), NOW()),
+    (218, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 192, NOW(), NOW()),
+    (219, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 193, NOW(), NOW()),
+    (220, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 194, NOW(), NOW()),
+    (221, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 195, NOW(), NOW()),
+    (222, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 196, NOW(), NOW()),
+    (223, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 197, NOW(), NOW()),
+    (224, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 198, NOW(), NOW()),
+    (225, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 199, NOW(), NOW()),
+    (226, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 200, NOW(), NOW()),
+    (227, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 201, NOW(), NOW()),
+    (228, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 202, NOW(), NOW()),
+    (229, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 203, NOW(), NOW()),
+    (230, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 204, NOW(), NOW()),
+    (231, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 205, NOW(), NOW()),
+    (232, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 206, NOW(), NOW()),
+    (233, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 207, NOW(), NOW()),
+    (234, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 208, NOW(), NOW()),
+    (235, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 209, NOW(), NOW()),
+    (236, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 210, NOW(), NOW()),
+    (237, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 211, NOW(), NOW()),
+    (238, UNHEX(REPLACE('c4656fb3-5182-4f01-9a79-0524f0c978b7', '-', '')), 212, NOW(), NOW());
 
 -- 테스트 문제
 INSERT IGNORE INTO test_questions
@@ -745,6 +754,171 @@ VALUES
     (18, 4, '다음 중 "상기"의 의미로 올바른 것은?', 18, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
     (19, 1, '다음 중 "하기"의 의미로 올바른 것은?', 19, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
     (20, 2, '다음 중 "금번"의 의미로 올바른 것은?', 20, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택');
+
+-- 테스트 문제 (그룹 1)
+INSERT IGNORE INTO test_questions
+(test_question_id, correct_answer, test_question_content, word_id, created_at, created_by, last_modified_at, last_modified_by, test_question)
+VALUES
+    (21, 1, '다음 중 "금일"의 의미로 올바른 것은?', 213, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (22, 2, '다음 중 "익일"의 의미로 올바른 것은?', 214, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (23, 3, '다음 중 "명일"의 의미로 올바른 것은?', 215, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (24, 4, '다음 중 "전일"의 의미로 올바른 것은?', 216, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (25, 2, '다음 중 "차일"의 의미로 올바른 것은?', 217, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (26, 3, '다음 중 "금주"의 의미로 올바른 것은?', 218, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (27, 4, '다음 중 "차주"의 의미로 올바른 것은?', 219, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (28, 1, '다음 중 "전주"의 의미로 올바른 것은?', 220, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (29, 2, '다음 중 "당월"의 의미로 올바른 것은?', 221, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (30, 3, '다음 중 "익월"의 의미로 올바른 것은?', 222, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (31, 4, '다음 중 "전월"의 의미로 올바른 것은?', 223, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (32, 1, '다음 중 "분기"의 의미로 올바른 것은?', 224, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (33, 2, '다음 중 "반기"의 의미로 올바른 것은?', 225, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (34, 3, '다음 중 "금번"의 의미로 올바른 것은?', 226, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (35, 4, '다음 중 "차석"의 의미로 올바른 것은?', 227, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (36, 1, '다음 중 "상시"의 의미로 올바른 것은?', 228, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (37, 2, '다음 중 "수시"의 의미로 올바른 것은?', 229, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (38, 3, '다음 중 "정기"의 의미로 올바른 것은?', 230, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (39, 4, '다음 중 "비정기"의 의미로 올바른 것은?', 231, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (40, 1, '다음 중 "착수"의 의미로 올바른 것은?', 232, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (41, 2, '다음 중 "완료"의 의미로 올바른 것은?', 233, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (42, 3, '다음 중 "지연"의 의미로 올바른 것은?', 234, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (43, 4, '다음 중 "보류"의 의미로 올바른 것은?', 235, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (44, 2, '다음 중 "잠정"의 의미로 올바른 것은?', 236, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (45, 3, '다음 중 "진척"의 의미로 올바른 것은?', 237, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (46, 4, '다음 중 "촉구"의 의미로 올바른 것은?', 238, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (47, 1, '다음 중 "독촉"의 의미로 올바른 것은?', 239, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (48, 2, '다음 중 "조율"의 의미로 올바른 것은?', 240, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (49, 3, '다음 중 "협의"의 의미로 올바른 것은?', 241, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (50, 4, '다음 중 "합의"의 의미로 올바른 것은?', 242, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (51, 1, '다음 중 "조정"의 의미로 올바른 것은?', 243, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (52, 2, '다음 중 "기한"의 의미로 올바른 것은?', 244, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (53, 3, '다음 중 "납기"의 의미로 올바른 것은?', 245, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (54, 4, '다음 중 "경과"의 의미로 올바른 것은?', 246, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (55, 2, '다음 중 "도래"의 의미로 올바른 것은?', 247, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (56, 3, '다음 중 "임박"의 의미로 올바른 것은?', 248, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (57, 4, '다음 중 "연장"의 의미로 올바른 것은?', 249, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (58, 1, '다음 중 "단축"의 의미로 올바른 것은?', 250, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (59, 2, '다음 중 "유예"의 의미로 올바른 것은?', 251, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (60, 3, '다음 중 "공지"의 의미로 올바른 것은?', 252, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (61, 4, '다음 중 "전파"의 의미로 올바른 것은?', 253, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (62, 1, '다음 중 "회람"의 의미로 올바른 것은?', 254, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (63, 2, '다음 중 "수합"의 의미로 올바른 것은?', 255, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (64, 3, '다음 중 "송부"의 의미로 올바른 것은?', 256, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (65, 4, '다음 중 "발송"의 의미로 올바른 것은?', 257, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (66, 1, '다음 중 "수신"의 의미로 올바른 것은?', 258, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (67, 2, '다음 중 "발신"의 의미로 올바른 것은?', 259, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (68, 3, '다음 중 "회신"의 의미로 올바른 것은?', 260, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (69, 4, '다음 중 "재송"의 의미로 올바른 것은?', 261, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (70, 1, '다음 중 "누락"의 의미로 올바른 것은?', 262, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택');
+
+-- 테스트 문제 (그룹 2)
+INSERT IGNORE INTO test_questions
+(test_question_id, correct_answer, test_question_content, word_id, created_at, created_by, last_modified_at, last_modified_by, test_question)
+VALUES
+    (71, 1, '다음 중 "기안"의 의미로 올바른 것은?', 263, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (72, 2, '다음 중 "상신"의 의미로 올바른 것은?', 264, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (73, 3, '다음 중 "결재"의 의미로 올바른 것은?', 265, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (74, 4, '다음 중 "전결"의 의미로 올바른 것은?', 266, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (75, 1, '다음 중 "후결"의 의미로 올바른 것은?', 267, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (76, 2, '다음 중 "대결"의 의미로 올바른 것은?', 268, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (77, 3, '다음 중 "반려"의 의미로 올바른 것은?', 269, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (78, 4, '다음 중 "재가"의 의미로 올바른 것은?', 270, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (79, 1, '다음 중 "가결"의 의미로 올바른 것은?', 271, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (80, 2, '다음 중 "부결"의 의미로 올바른 것은?', 272, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (81, 3, '다음 중 "의결"의 의미로 올바른 것은?', 273, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (82, 4, '다음 중 "상정"의 의미로 올바른 것은?', 274, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (83, 1, '다음 중 "수정"의 의미로 올바른 것은?', 275, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (84, 2, '다음 중 "보완"의 의미로 올바른 것은?', 276, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (85, 3, '다음 중 "갱신"의 의미로 올바른 것은?', 277, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (86, 4, '다음 중 "폐기"의 의미로 올바른 것은?', 278, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (87, 1, '다음 중 "보존"의 의미로 올바른 것은?', 279, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (88, 2, '다음 중 "비치"의 의미로 올바른 것은?', 280, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (89, 3, '다음 중 "기재"의 의미로 올바른 것은?', 281, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (90, 4, '다음 중 "명시"의 의미로 올바른 것은?', 282, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (91, 1, '다음 중 "첨부"의 의미로 올바른 것은?', 283, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (92, 2, '다음 중 "별첨"의 의미로 올바른 것은?', 284, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (93, 3, '다음 중 "참조"의 의미로 올바른 것은?', 285, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (94, 4, '다음 중 "회람"의 의미로 올바른 것은?', 286, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (95, 1, '다음 중 "공람"의 의미로 올바른 것은?', 287, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (96, 2, '다음 중 "서면"의 의미로 올바른 것은?', 288, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (97, 3, '다음 중 "구두"의 의미로 올바른 것은?', 289, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (98, 4, '다음 중 "대면"의 의미로 올바른 것은?', 290, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (99, 1, '다음 중 "유선"의 의미로 올바른 것은?', 291, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (100, 2, '다음 중 "부재"의 의미로 올바른 것은?', 292, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (101, 3, '다음 중 "소관"의 의미로 올바른 것은?', 293, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (102, 4, '다음 중 "유관"의 의미로 올바른 것은?', 294, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (103, 1, '다음 중 "대외"의 의미로 올바른 것은?', 295, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (104, 2, '다음 중 "대내"의 의미로 올바른 것은?', 296, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (105, 3, '다음 중 "공식"의 의미로 올바른 것은?', 297, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (106, 4, '다음 중 "비공식"의 의미로 올바른 것은?', 298, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (107, 1, '다음 중 "기밀"의 의미로 올바른 것은?', 299, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (108, 2, '다음 중 "보안"의 의미로 올바른 것은?', 300, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (109, 3, '다음 중 "사본"의 의미로 올바른 것은?', 301, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (110, 4, '다음 중 "원본"의 의미로 올바른 것은?', 302, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (111, 1, '다음 중 "부본"의 의미로 올바른 것은?', 303, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (112, 2, '다음 중 "검토"의 의미로 올바른 것은?', 304, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (113, 3, '다음 중 "조사"의 의미로 올바른 것은?', 305, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (114, 4, '다음 중 "분석"의 의미로 올바른 것은?', 306, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (115, 1, '다음 중 "확인"의 의미로 올바른 것은?', 307, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (116, 2, '다음 중 "인증"의 의미로 올바른 것은?', 308, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (117, 3, '다음 중 "승인"의 의미로 올바른 것은?', 309, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (118, 4, '다음 중 "허가"의 의미로 올바른 것은?', 310, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (119, 1, '다음 중 "불허"의 의미로 올바른 것은?', 311, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (120, 2, '다음 중 "취소"의 의미로 올바른 것은?', 312, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택');
+
+-- 테스트 문제 (그룹 3)
+INSERT IGNORE INTO test_questions
+(test_question_id, correct_answer, test_question_content, word_id, created_at, created_by, last_modified_at, last_modified_by, test_question)
+VALUES
+    (121, 1, '다음 중 "임명"의 의미로 올바른 것은?', 313, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (122, 2, '다음 중 "발령"의 의미로 올바른 것은?', 314, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (123, 3, '다음 중 "전보"의 의미로 올바른 것은?', 315, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (124, 4, '다음 중 "파견"의 의미로 올바른 것은?', 316, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (125, 1, '다음 중 "상주"의 의미로 올바른 것은?', 317, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (126, 2, '다음 중 "보직"의 의미로 올바른 것은?', 318, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (127, 3, '다음 중 "해임"의 의미로 올바른 것은?', 319, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (128, 4, '다음 중 "퇴직"의 의미로 올바른 것은?', 320, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (129, 1, '다음 중 "사직"의 의미로 올바른 것은?', 321, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (130, 2, '다음 중 "인수인계"의 의미로 올바른 것은?', 322, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (131, 3, '다음 중 "근태"의 의미로 올바른 것은?', 323, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (132, 4, '다음 중 "휴가"의 의미로 올바른 것은?', 324, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (133, 1, '다음 중 "연차"의 의미로 올바른 것은?', 325, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (134, 2, '다음 중 "공가"의 의미로 올바른 것은?', 326, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (135, 3, '다음 중 "병가"의 의미로 올바른 것은?', 327, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (136, 4, '다음 중 "조퇴"의 의미로 올바른 것은?', 328, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (137, 1, '다음 중 "외근"의 의미로 올바른 것은?', 329, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (138, 2, '다음 중 "출장"의 의미로 올바른 것은?', 330, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (139, 3, '다음 중 "재택"의 의미로 올바른 것은?', 331, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (140, 4, '다음 중 "유연근무"의 의미로 올바른 것은?', 332, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (141, 1, '다음 중 "회식"의 의미로 올바른 것은?', 333, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (142, 2, '다음 중 "면담"의 의미로 올바른 것은?', 334, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (143, 3, '다음 중 "개진"의 의미로 올바른 것은?', 335, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (144, 4, '다음 중 "질의"의 의미로 올바른 것은?', 336, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (145, 1, '다음 중 "답변"의 의미로 올바른 것은?', 337, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (146, 2, '다음 중 "보고"의 의미로 올바른 것은?', 338, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (147, 3, '다음 중 "지시"의 의미로 올바른 것은?', 339, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (148, 4, '다음 중 "권고"의 의미로 올바른 것은?', 340, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (149, 1, '다음 중 "시정"의 의미로 올바른 것은?', 341, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (150, 2, '다음 중 "준수"의 의미로 올바른 것은?', 342, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (151, 3, '다음 중 "위반"의 의미로 올바른 것은?', 343, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (152, 4, '다음 중 "포상"의 의미로 올바른 것은?', 344, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (153, 1, '다음 중 "징계"의 의미로 올바른 것은?', 345, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (154, 2, '다음 중 "경고"의 의미로 올바른 것은?', 346, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (155, 3, '다음 중 "교육"의 의미로 올바른 것은?', 347, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (156, 4, '다음 중 "연수"의 의미로 올바른 것은?', 348, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (157, 1, '다음 중 "채용"의 의미로 올바른 것은?', 349, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (158, 2, '다음 중 "면접"의 의미로 올바른 것은?', 350, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (159, 3, '다음 중 "합격"의 의미로 올바른 것은?', 351, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (160, 4, '다음 중 "탈락"의 의미로 올바른 것은?', 352, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (161, 1, '다음 중 "내정"의 의미로 올바른 것은?', 353, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (162, 2, '다음 중 "공석"의 의미로 올바른 것은?', 354, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (163, 3, '다음 중 "충원"의 의미로 올바른 것은?', 355, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (164, 4, '다음 중 "감원"의 의미로 올바른 것은?', 356, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (165, 1, '다음 중 "승진"의 의미로 올바른 것은?', 357, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (166, 2, '다음 중 "특진"의 의미로 올바른 것은?', 358, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (167, 3, '다음 중 "누락"의 의미로 올바른 것은?', 359, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (168, 4, '다음 중 "직위"의 의미로 올바른 것은?', 360, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (169, 1, '다음 중 "직책"의 의미로 올바른 것은?', 361, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택'),
+    (170, 2, '다음 중 "직군"의 의미로 올바른 것은?', 362, NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), NOW(), UUID_TO_BIN('909ed1ca-305b-44c1-9fc7-e059bdc45a47'), '단어 의미 선택');
 
 -- 테스트 보기
 INSERT IGNORE INTO test_choices
@@ -870,30 +1044,316 @@ VALUES
 (79, '다음번', 3, 20),
 (80, '장기', 4, 20);
 
--- ============================================
--- 9. 시뮬레이션 시도 (Simulation Attempts) 삽입
--- ============================================
-INSERT IGNORE INTO simul_attempts (simul_attempt_id, simul_question, user_subject, user_cc, user_bcc, recipient_role, attachment_title, input_content, created_at, study_duration, ai_total_content, score, user_id, scenario_id, company_id)
+INSERT IGNORE INTO test_choices
+(test_choice_id, test_choice_content, test_choice_num, test_question_id)
 VALUES
-    -- 홍길동 시뮬레이션 시도 (3회)
-    (UNHEX(REPLACE('aaaa0001-0000-0000-0000-000000000001', '-', '')), '상사에게 휴가 요청 메일을 작성해주세요', '연차 휴가 신청의 건', NULL, NULL, '팀장', NULL, '안녕하세요 팀장님, 개인 사정으로 연차 휴가를 신청드립니다.', NOW(), 300, '전반적으로 잘 작성되었습니다.', 85, UNHEX(REPLACE('20000000-0000-0000-0000-000000000002', '-', '')), UNHEX(REPLACE('55555555-5555-5555-5555-555555555551', '-', '')), UNHEX(REPLACE('22222222-2222-2222-2222-222222222222', '-', ''))),
-    (UNHEX(REPLACE('aaaa0001-0000-0000-0000-000000000002', '-', '')), '프로젝트 진행 상황을 보고해주세요', '프로젝트 진행 현황 보고', NULL, NULL, '부장', 'progress_report.pdf', '안녕하세요 부장님, 현재 프로젝트 진행 상황을 보고드립니다.', NOW(), 450, '보고서 형식이 적절합니다.', 90, UNHEX(REPLACE('20000000-0000-0000-0000-000000000002', '-', '')), UNHEX(REPLACE('55555555-5555-5555-5555-555555555552', '-', '')), UNHEX(REPLACE('22222222-2222-2222-2222-222222222222', '-', ''))),
-    (UNHEX(REPLACE('aaaa0001-0000-0000-0000-000000000003', '-', '')), '팀 회의 참석을 요청해주세요', '주간 팀 회의 참석 요청', NULL, NULL, '동료', NULL, '안녕하세요, 이번 주 팀 회의 일정 공유드립니다.', NOW(), 200, '간결하고 명확합니다.', 78, UNHEX(REPLACE('20000000-0000-0000-0000-000000000002', '-', '')), UNHEX(REPLACE('55555555-5555-5555-5555-555555555553', '-', '')), UNHEX(REPLACE('22222222-2222-2222-2222-222222222222', '-', ''))),
+-- 21 금일 (정답 1)
+(81, '오늘을 격식 있게 표현한 말', 1, 21), (82, '이번 달', 2, 21), (83, '이번 주', 3, 21), (84, '하루 전', 4, 21),
+-- 22 익일 (정답 2)
+(85, '변화해 가는 과정', 1, 22), (86, '다음 날을 의미하는 표현', 2, 22), (87, '이루어 낸 결과', 3, 22), (88, '새롭게 바꿈', 4, 22),
+-- 23 명일 (정답 3)
+(89, '부족한 것을 채움', 1, 23), (90, '시간을 줄임', 2, 23), (91, '내일의 격식 있는 표현', 3, 23), (92, '지키고 따름', 4, 23),
+-- 24 전일 (정답 4)
+(93, '항상 또는 평소에', 1, 24), (94, '어떤 기준이 되는 수치', 2, 24), (95, '결정권자가 승인함', 3, 24), (96, '어제의 격식 있는 표현', 4, 24),
+-- 25 차일 (정답 2)
+(97, '지출이 수입보다 많음', 1, 25), (98, '바로 다음 날 또는 정해진 날', 2, 25), (99, '내용을 널리 퍼뜨림', 3, 25), (100, '모든 것을 기입함', 4, 25),
+-- 26 금주 (정답 3)
+(101, '비밀로 유지해야 함', 1, 26), (102, '마감 시간', 2, 26), (103, '이번 주', 3, 26), (104, '시간이 지나감', 4, 26),
+-- 27 차주 (정답 4)
+(105, '예산을 초과하여 사용했습니다.', 1, 27), (106, '경쟁 업체 분석이 필요합니다.', 2, 27), (107, '이번 달', 3, 27), (108, '다음 주', 4, 27),
+-- 28 전주 (정답 1)
+(109, '지난 주', 1, 28), (110, '자유롭게 의견을 개진하세요.', 2, 28), (111, '경쟁 업체 분석이 필요합니다.', 3, 28), (112, '새로운 계획을 세움', 4, 28),
+-- 29 당월 (정답 2)
+(113, '자료를 모음', 1, 29), (114, '이번 달', 2, 29), (115, '마감 시간', 3, 29), (116, '물건 하나값', 4, 29),
+-- 30 익월 (정답 3)
+(117, '이루어 낸 결과', 1, 30), (118, '문서를 회람하여 서명해 주세요.', 2, 30), (119, '다음 달', 3, 30), (120, '결함을 찾아내는 과정', 4, 30),
+-- 31 전월 (정답 4)
+(121, '필요할 때마다 그때그때', 1, 31), (122, '경쟁 업체 분석이 필요합니다.', 2, 31), (123, '물건을 사들임', 3, 31), (124, '지난 달', 4, 31),
+-- 32 분기 (정답 1)
+(125, '1년을 4등분한 3개월 기간', 1, 32), (126, '계약 기간 연장을 요청합니다.', 2, 32), (127, '물건이나 편지를 보냄', 3, 32), (128, '업무를 분배하는 것', 4, 32),
+-- 33 반기 (정답 2)
+(129, '자유롭게 의견을 개진하세요.', 1, 33), (130, '한 해의 절반(6개월)', 2, 33), (131, '계약서에 위약금을 명시했습니다.', 3, 33), (132, '새로운 계획을 세움', 4, 33),
+-- 34 금번 (정답 3)
+(133, '확인 후 조속한 회신 바랍니다.', 1, 34), (134, '확정 전 임시로 정함', 2, 34), (135, '이번 기회나 이번 차례', 3, 34), (136, '일을 시작함', 4, 34),
+-- 35 차석 (정답 4)
+(137, '메일 수신 여부를 확인해 주세요.', 1, 35), (138, '확인 후 조속한 회신 바랍니다.', 2, 35), (139, '물건이나 편지를 보냄', 3, 35), (140, '다음 자리 또는 두 번째 순서', 4, 35),
+-- 36 상시 (정답 1)
+(141, '항상 또는 평소에', 1, 36), (142, '이번 달', 2, 36), (143, '계약 기간 연장을 요청합니다.', 3, 36), (144, '경쟁 업체 분석이 필요합니다.', 4, 36),
+-- 37 수시 (정답 2)
+(145, '변화해 가는 과정', 1, 37), (146, '필요할 때마다 그때그때', 2, 37), (147, '잘못된 것을 고침', 3, 37), (148, '정해지지 않은 때에 일어남', 4, 37),
+-- 38 정기 (정답 3)
+(149, '항상 또는 평소에', 1, 38), (150, '상대방 회사', 2, 38), (151, '일정한 기간마다 반복됨', 3, 38), (152, '다른 문서를 덧붙임', 4, 38),
+-- 39 비정기 (정답 4)
+(153, '일정한 기간마다 반복됨', 1, 39), (154, '확인 후 조속한 회신 바랍니다.', 2, 39), (155, '일정한 기간마다 반복됨', 3, 39), (156, '정해지지 않은 때에 일어남', 4, 39),
+-- 40 착수 (정답 1)
+(157, '일을 시작함', 1, 40), (158, '상사나 고객에게 승인을 받는 것', 2, 40), (159, '확정 전 임시로 정함', 3, 40), (160, '시간이 지나감', 4, 40),
+-- 41 완료 (정답 2)
+(161, '일을 시작함', 1, 41), (162, '일을 끝마침', 2, 41), (163, '업무가 나아가는 정도', 3, 41), (164, '미리 계산한 비용', 4, 41),
+-- 42 지연 (정답 3)
+(165, '맡은 바 책임', 1, 42), (166, '업무가 나아가는 정도', 2, 42), (167, '시간이 늦어짐', 3, 42), (168, '일정한 기간마다 반복됨', 4, 42),
+-- 43 보류 (정답 4)
+(169, '일을 시작함', 1, 43), (170, '경과를 보고해 주세요.', 2, 43), (171, '최종적으로 남은 이익', 3, 43), (172, '처리를 미룸', 4, 43),
+-- 44 잠정 (정답 2)
+(173, '일을 시작함', 1, 44), (174, '확정 전 임시로 정함', 2, 44), (175, '맡은 바 책임', 3, 44), (176, '자료를 모음', 4, 44),
+-- 45 진척 (정답 3)
+(177, '오직 한 사람', 1, 45), (178, '일정한 기간마다 반복됨', 2, 45), (179, '업무가 나아가는 정도', 3, 45), (180, '문서를 회람하여 서명해 주세요.', 4, 45),
+-- 46 촉구 (정답 4)
+(181, '일을 시작함', 1, 46), (182, '상황에 맞게 고침', 2, 46), (183, '필요할 때마다 그때그때', 3, 46), (184, '빨리 하도록 재촉함', 4, 46),
+-- 47 독촉 (정답 1)
+(185, '일이나 채무를 재촉함', 1, 47), (186, '물건이나 서류를 보냄', 2, 47), (187, '경쟁 업체 분석이 필요합니다.', 3, 47), (188, '맡은 바 책임', 4, 47),
+-- 48 조율 (정답 2)
+(189, '어떤 기준이 되는 수치', 1, 48), (190, '의견이나 일정을 맞춤', 2, 48), (191, '시간을 줄임', 3, 48), (192, '지키고 따름', 4, 48),
+-- 49 협의 (정답 3)
+(193, '맡은 바 책임', 1, 49), (194, '물건을 사들임', 2, 49), (195, '함께 의논함', 3, 49), (196, '정해진 계획', 4, 49),
+-- 50 합의 (정답 4)
+(197, '마감 시간', 1, 50), (198, '변화해 가는 과정', 2, 50), (199, '모두 합한 금액', 3, 50), (200, '의견이 일치함', 4, 50),
+-- 51 조정 (정답 1)
+(201, '상황에 맞게 고침', 1, 51), (202, '정해지지 않은 때에 일어남', 2, 51), (203, '새롭게 바꿈', 3, 51), (204, '일을 끝마침', 4, 51),
+-- 52 기한 (정답 2)
+(205, '어떤 시기가 닥쳐옴', 1, 52), (206, '마감 시간', 2, 52), (207, '경쟁 업체 분석이 필요합니다.', 3, 52), (208, '업무 내용을 알림', 4, 52),
+-- 53 납기 (정답 3)
+(209, '어떤 기준이 되는 수치', 1, 53), (210, '물건을 사들임', 2, 53), (211, '물건을 내는 시기', 3, 53), (212, '새롭게 바꿈', 4, 53),
+-- 54 경과 (정답 4)
+(213, '이번 기회나 이번 차례', 1, 54), (214, '업무를 분배하는 것', 2, 54), (215, '모두 합한 금액', 3, 54), (216, '시간이 지나감', 4, 54),
+-- 55 도래 (정답 2)
+(217, '잘못된 것을 고침', 1, 55), (218, '어떤 시기가 닥쳐옴', 2, 55), (219, '다음 달', 3, 55), (220, '일이나 채무를 재촉함', 4, 55),
+-- 56 임박 (정답 3)
+(221, '이번 주', 1, 56), (222, '다음 자리 또는 두 번째 순서', 2, 56), (223, '머지않아 닥침', 3, 56), (224, '물건이나 편지를 보냄', 4, 56),
+-- 57 연장 (정답 4)
+(225, '모두 합한 금액', 1, 57), (226, '물건이나 서류를 보냄', 2, 57), (227, '미리 계산한 비용', 3, 57), (228, '기간을 늘림', 4, 57),
+-- 58 단축 (정답 1)
+(229, '기간을 줄임', 1, 58), (230, '모두 합한 금액', 2, 58), (231, '경쟁 업체 분석이 필요합니다.', 3, 58), (232, '시간이 지나감', 4, 58),
+-- 59 유예 (정답 2)
+(233, '확정 전 임시로 정함', 1, 59), (234, '일을 실행하는 데 날짜를 늦춤', 2, 59), (235, '일을 시작함', 3, 59), (236, '일을 끝마침', 4, 59),
+-- 60 공지 (정답 3)
+(237, '물건을 내는 시기', 1, 60), (238, '경쟁 업체 분석이 필요합니다.', 2, 60), (239, '널리 알림', 3, 60), (240, '어떤 기준이 되는 수치', 4, 60),
+-- 61 전파 (정답 4)
+(241, '이번 기회나 이번 차례', 1, 61), (242, '미리 계산한 비용', 2, 61), (243, '어떤 시기가 닥쳐옴', 3, 61), (244, '내용을 널리 퍼뜨림', 4, 61),
+-- 62 회람 (정답 1)
+(245, '여러 사람이 돌려봄', 1, 62), (246, '업무가 나아가는 정도', 2, 62), (247, '미리 계산한 비용', 3, 62), (248, '확정 전 임시로 정함', 4, 62),
+-- 63 수합 (정답 2)
+(249, '잘못된 것을 고침', 1, 63), (250, '자료를 모음', 2, 63), (251, '상사나 고객에게 승인을 받는 것', 3, 63), (252, '시간을 늘림', 4, 63),
+-- 64 송부 (정답 3)
+(253, '확정 전 임시로 정함', 1, 64), (254, '업무가 나아가는 정도', 2, 64), (255, '물건이나 서류를 보냄', 3, 64), (256, '일정한 기간마다 반복됨', 4, 64),
+-- 65 발송 (정답 4)
+(257, '모두 합한 금액', 1, 65), (258, '확정 전 임시로 정함', 2, 65), (259, '필요할 때마다 그때그때', 3, 65), (260, '물건이나 편지를 보냄', 4, 65),
+-- 66 수신 (정답 1)
+(261, '보낸 것을 받음', 1, 66), (262, '일을 끝마침', 2, 66), (263, '물건이나 편지를 보냄', 3, 66), (264, '어떤 기준이 되는 수치', 4, 66),
+-- 67 발신 (정답 2)
+(265, '상황에 맞게 고침', 1, 67), (266, '우편이나 전보를 보냄', 2, 67), (267, '이루어 낸 결과', 3, 67), (268, '일정한 기간마다 반복됨', 4, 67),
+-- 68 회신 (정답 3)
+(269, '일을 시작함', 1, 68), (270, '어떤 기준이 되는 수치', 2, 68), (271, '답변을 보냄', 3, 68), (272, '확정 전 임시로 정함', 4, 68),
+-- 69 재송 (정답 4)
+(273, '어떤 시기가 닥쳐옴', 1, 69), (274, '미리 계산한 비용', 2, 69), (275, '일정한 기간마다 반복됨', 3, 69), (276, '다시 보냄', 4, 69),
+-- 70 누락 (정답 1)
+(277, '기입해야 할 것이 빠짐', 1, 70), (278, '시간이 지나감', 2, 70), (279, '업무가 나아가는 정도', 3, 70), (280, '일을 시작함', 4, 70);
 
-    -- 신사임당 시뮬레이션 시도 (2회)
-    (UNHEX(REPLACE('aaaa0002-0000-0000-0000-000000000001', '-', '')), '거래처에 미팅을 요청해주세요', '비즈니스 미팅 요청의 건', NULL, NULL, '거래처담당자', 'proposal.pdf', '안녕하세요, 신규 사업 협력 관련 미팅을 요청드립니다.', NOW(), 600, '비즈니스 매너가 훌륭합니다.', 95, UNHEX(REPLACE('20000000-0000-0000-0000-000000000003', '-', '')), UNHEX(REPLACE('55555555-5555-5555-5555-555555555556', '-', '')), UNHEX(REPLACE('22222222-2222-2222-2222-222222222222', '-', ''))),
-    (UNHEX(REPLACE('aaaa0002-0000-0000-0000-000000000002', '-', '')), '클라이언트 불만에 대응해주세요', 'RE: 서비스 관련 답변드립니다', NULL, NULL, '클라이언트', NULL, '안녕하세요, 불편을 드려 진심으로 사과드립니다.', NOW(), 500, '적절한 사과와 해결책 제시가 좋습니다.', 88, UNHEX(REPLACE('20000000-0000-0000-0000-000000000003', '-', '')), UNHEX(REPLACE('55555555-5555-5555-5555-555555555557', '-', '')), UNHEX(REPLACE('22222222-2222-2222-2222-222222222222', '-', '')));
-
--- ============================================
--- 10. 평가 점수 (Evaluation Scores) 삽입
--- ============================================
-INSERT IGNORE INTO evaluation_scores (evaluation_id, score_comprehension, score_accuracy, score_etiquette, score_expression, score_clarity, simul_attempt_id, created_at, last_modified_at)
+-- 테스트 보기 (그룹 2)
+INSERT IGNORE INTO test_choices
+(test_choice_id, test_choice_content, test_choice_num, test_question_id)
 VALUES
-    -- 홍길동 평가 점수 (3개)
-    (UNHEX(REPLACE('bbbb0001-0000-0000-0000-000000000001', '-', '')), 85, 80, 90, 75, 82, UNHEX(REPLACE('aaaa0001-0000-0000-0000-000000000001', '-', '')), NOW(), NOW()),
-    (UNHEX(REPLACE('bbbb0001-0000-0000-0000-000000000002', '-', '')), 88, 85, 92, 80, 87, UNHEX(REPLACE('aaaa0001-0000-0000-0000-000000000002', '-', '')), NOW(), NOW()),
-    (UNHEX(REPLACE('bbbb0001-0000-0000-0000-000000000003', '-', '')), 78, 75, 85, 70, 80, UNHEX(REPLACE('aaaa0001-0000-0000-0000-000000000003', '-', '')), NOW(), NOW()),
+-- 71 기안 (정답 1)
+(281, '문서를 작성하여 결재를 올림', 1, 71), (282, '회의에서 결정함', 2, 71), (283, '윗사람에게 보고서를 올림', 3, 71), (284, '공개적으로 여러 사람이 봄', 4, 71),
+-- 72 상신 (정답 2)
+(285, '참고로 함', 1, 72), (286, '윗사람에게 보고서를 올림', 2, 72), (287, '부족한 것을 채움', 3, 72), (288, '문서를 작성하여 결재를 올림', 4, 72),
+-- 73 결재 (정답 3)
+(289, '윗사람에게 보고서를 올림', 1, 73), (290, '토의할 안건을 내놓음', 2, 73), (291, '결정권자가 승인함', 3, 73), (292, '문서를 작성하여 결재를 올림', 4, 73),
+-- 74 전결 (정답 4)
+(293, '부재 시 대신 결재함', 1, 74), (294, '나중에 결재를 받음', 2, 74), (295, '결재를 승인하지 않고 되돌림', 3, 74), (296, '위임받아 대신 결재함', 4, 74),
+-- 75 후결 (정답 1)
+(297, '나중에 결재를 받음', 1, 75), (298, '윗사람에게 보고서를 올림', 2, 75), (299, '회의에서 결정함', 3, 75), (300, '부족한 것을 채움', 4, 75),
+-- 76 대결 (정답 2)
+(301, '토의할 안건을 내놓음', 1, 76), (302, '부재 시 대신 결재함', 2, 76), (303, '문서를 작성하여 결재를 올림', 3, 76), (304, '결정권자가 승인함', 4, 76),
+-- 77 반려 (정답 3)
+(305, '왕이나 상급자의 허가', 1, 77), (306, '안건이 거부됨', 2, 77), (307, '결재를 승인하지 않고 되돌림', 3, 77), (308, '새롭게 바꿈', 4, 77),
+-- 78 재가 (정답 4)
+(309, '결재를 승인하지 않고 되돌림', 1, 78), (310, '이사회에서 안건이 가결되었습니다.', 2, 78), (311, '안건이 거부됨', 3, 78), (312, '왕이나 상급자의 허가', 4, 78),
+-- 79 가결 (정답 1)
+(313, '안건이 통과됨', 1, 79), (314, '예산 증액안이 부결되었습니다.', 2, 79), (315, '왕이나 상급자의 허가', 3, 79), (316, '회의에서 결정함', 4, 79),
+-- 80 부결 (정답 2)
+(317, '안건이 통과됨', 1, 80), (318, '안건이 거부됨', 2, 80), (319, '회의에서 결정함', 3, 80), (320, '결재를 승인하지 않고 되돌림', 4, 80),
+-- 81 의결 (정답 3)
+(321, '안건이 통과됨', 1, 81), (322, '안건이 거부됨', 2, 81), (323, '회의에서 결정함', 3, 81), (324, '토의할 안건을 내놓음', 4, 81),
+-- 82 상정 (정답 4)
+(325, '회의에서 결정함', 1, 82), (326, '잘못된 것을 고침', 2, 82), (327, '부족한 것을 채움', 3, 82), (328, '토의할 안건을 내놓음', 4, 82),
+-- 83 수정 (정답 1)
+(329, '잘못된 것을 고침', 1, 83), (330, '새롭게 바꿈', 2, 83), (331, '부족한 것을 채움', 3, 83), (332, '버리거나 없앰', 4, 83),
+-- 84 보완 (정답 2)
+(333, '잘못된 것을 고침', 1, 84), (334, '부족한 것을 채움', 2, 84), (335, '새롭게 바꿈', 3, 84), (336, '버리거나 없앰', 4, 84),
+-- 85 갱신 (정답 3)
+(337, '잘못된 것을 고침', 1, 85), (338, '부족한 것을 채움', 2, 85), (339, '새롭게 바꿈', 3, 85), (340, '버리거나 없앰', 4, 85),
+-- 86 폐기 (정답 4)
+(341, '새롭게 바꿈', 1, 86), (342, '잘 보호하여 간직함', 2, 86), (343, '비치하여 두어 보게 함', 3, 86), (344, '버리거나 없앰', 4, 86),
+-- 87 보존 (정답 1)
+(345, '잘 보호하여 간직함', 1, 87), (346, '버리거나 없앰', 2, 87), (347, '비치하여 두어 보게 함', 3, 87), (348, '문서에 적음', 4, 87),
+-- 88 비치 (정답 2)
+(349, '잘 보호하여 간직함', 1, 88), (350, '비치하여 두어 보게 함', 2, 88), (351, '버리거나 없앰', 3, 88), (352, '문서에 적음', 4, 88),
+-- 89 기재 (정답 3)
+(353, '비치하여 두어 보게 함', 1, 89), (354, '분명하게 드러내어 적음', 2, 89), (355, '문서에 적음', 3, 89), (356, '참고 자료를 첨부했습니다.', 4, 89),
+-- 90 명시 (정답 4)
+(357, '문서에 적음', 1, 90), (358, '다른 문서를 덧붙임', 2, 90), (359, '본문 외에 따로 붙임', 3, 90), (360, '분명하게 드러내어 적음', 4, 90),
+-- 91 첨부 (정답 1)
+(361, '다른 문서를 덧붙임', 1, 91), (362, '분명하게 드러내어 적음', 2, 91), (363, '본문 외에 따로 붙임', 3, 91), (364, '참고로 함', 4, 91),
+-- 92 별첨 (정답 2)
+(365, '다른 문서를 덧붙임', 1, 92), (366, '본문 외에 따로 붙임', 2, 92), (367, '참고로 함', 3, 92), (368, '돌려가며 읽음', 4, 92),
+-- 93 참조 (정답 3)
+(369, '본문 외에 따로 붙임', 1, 93), (370, '돌려가며 읽음', 2, 93), (371, '참고로 함', 3, 93), (372, '공개적으로 여러 사람이 봄', 4, 93),
+-- 94 회람 (정답 4)
+(373, '참고로 함', 1, 94), (374, '공개적으로 여러 사람이 봄', 2, 94), (375, '글로 된 서류', 3, 94), (376, '돌려가며 읽음', 4, 94),
+-- 95 공람 (정답 1)
+(377, '공개적으로 여러 사람이 봄', 1, 95), (378, '돌려가며 읽음', 2, 95), (379, '글로 된 서류', 3, 95), (380, '말로 직접 전함', 4, 95),
+-- 96 서면 (정답 2)
+(381, '공개적으로 여러 사람이 봄', 1, 96), (382, '글로 된 서류', 2, 96), (383, '말로 직접 전함', 3, 96), (384, '직접 얼굴을 봄', 4, 96),
+-- 97 구두 (정답 3)
+(385, '글로 된 서류', 1, 97), (386, '직접 얼굴을 봄', 2, 97), (387, '말로 직접 전함', 3, 97), (388, '전화 통화', 4, 97),
+-- 98 대면 (정답 4)
+(389, '말로 직접 전함', 1, 98), (390, '전화 통화', 2, 98), (391, '자리에 없음', 3, 98), (392, '직접 얼굴을 봄', 4, 98),
+-- 99 유선 (정답 1)
+(393, '전화 통화', 1, 99), (394, '직접 얼굴을 봄', 2, 99), (395, '자리에 없음', 3, 99), (396, '맡은 바 범위', 4, 99),
+-- 100 부재 (정답 2)
+(397, '전화 통화', 1, 100), (398, '자리에 없음', 2, 100), (399, '맡은 바 범위', 3, 100), (400, '관계가 있음', 4, 100),
+-- 101 소관 (정답 3)
+(401, '자리에 없음', 1, 101), (402, '관계가 있음', 2, 101), (403, '맡은 바 범위', 3, 101), (404, '외부와의 관계', 4, 101),
+-- 102 유관 (정답 4)
+(405, '맡은 바 범위', 1, 102), (406, '외부와의 관계', 2, 102), (407, '내부와의 관계', 3, 102), (408, '관계가 있음', 4, 102),
+-- 103 대외 (정답 1)
+(409, '외부와의 관계', 1, 103), (410, '관계가 있음', 2, 103), (411, '내부와의 관계', 3, 103), (412, '국가나 사회가 인정함', 4, 103),
+-- 104 대내 (정답 2)
+(413, '외부와의 관계', 1, 104), (414, '내부와의 관계', 2, 104), (415, '국가나 사회가 인정함', 3, 104), (416, '공식이 아님', 4, 104),
+-- 105 공식 (정답 3)
+(417, '내부와의 관계', 1, 105), (418, '공식이 아님', 2, 105), (419, '국가나 사회가 인정함', 3, 105), (420, '비밀로 유지해야 함', 4, 105),
+-- 106 비공식 (정답 4)
+(421, '국가나 사회가 인정함', 1, 106), (422, '비밀로 유지해야 함', 2, 106), (423, '안전을 유지함', 3, 106), (424, '공식이 아님', 4, 106),
+-- 107 기밀 (정답 1)
+(425, '비밀로 유지해야 함', 1, 107), (426, '공식이 아님', 2, 107), (427, '안전을 유지함', 3, 107), (428, '원본을 복사한 것', 4, 107),
+-- 108 보안 (정답 2)
+(429, '비밀로 유지해야 함', 1, 108), (430, '안전을 유지함', 2, 108), (431, '원본을 복사한 것', 3, 108), (432, '처음 작성한 문서', 4, 108),
+-- 109 사본 (정답 3)
+(433, '안전을 유지함', 1, 109), (434, '처음 작성한 문서', 2, 109), (435, '원본을 복사한 것', 3, 109), (436, '예비로 만든 사본', 4, 109),
+-- 110 원본 (정답 4)
+(437, '원본을 복사한 것', 1, 110), (438, '예비로 만든 사본', 2, 110), (439, '자세히 살피어 따짐', 3, 110), (440, '처음 작성한 문서', 4, 110),
+-- 111 부본 (정답 1)
+(441, '예비로 만든 사본', 1, 111), (442, '처음 작성한 문서', 2, 111), (443, '자세히 살피어 따짐', 3, 111), (444, '살펴서 알아봄', 4, 111),
+-- 112 검토 (정답 2)
+(445, '예비로 만든 사본', 1, 112), (446, '자세히 살피어 따짐', 2, 112), (447, '살펴서 알아봄', 3, 112), (448, '얽힌 것을 풀어서 분석함', 4, 112),
+-- 113 조사 (정답 3)
+(449, '자세히 살피어 따짐', 1, 113), (450, '얽힌 것을 풀어서 분석함', 2, 113), (451, '살펴서 알아봄', 3, 113), (452, '틀림없는지 살핌', 4, 113),
+-- 114 분석 (정답 4)
+(453, '살펴보고 알아봄', 1, 114), (454, '틀림없는지 살핌', 2, 114), (455, '공식적으로 증명함', 3, 114), (456, '얽힌 것을 풀어서 분석함', 4, 114),
+-- 115 확인 (정답 1)
+(457, '틀림없는지 살핌', 1, 115), (458, '얽힌 것을 풀어서 분석함', 2, 115), (459, '공식적으로 증명함', 3, 115), (460, '옳다고 인정함', 4, 115),
+-- 116 인증 (정답 2)
+(461, '틀림없는지 살핌', 1, 116), (462, '공식적으로 증명함', 2, 116), (463, '옳다고 인정함', 3, 116), (464, '허락함', 4, 116),
+-- 117 승인 (정답 3)
+(465, '공식적으로 증명함', 1, 117), (466, '허락함', 2, 117), (467, '옳다고 인정함', 3, 117), (468, '허락하지 않음', 4, 117),
+-- 118 허가 (정답 4)
+(469, '옳다고 인정함', 1, 118), (470, '허락하지 않음', 2, 118), (471, '정했던 것을 없앰', 3, 118), (472, '허락함', 4, 118),
+-- 119 불허 (정답 1)
+(473, '허락하지 않음', 1, 119), (474, '허락함', 2, 119), (475, '정했던 것을 없앰', 3, 119), (476, '자리에 없음', 4, 119),
+-- 120 취소 (정답 2)
+(477, '허락하지 않음', 1, 120), (478, '정했던 것을 없앰', 2, 120), (479, '자리에 없음', 3, 120), (480, '맡은 바 범위', 4, 120);
 
-    -- 신사임당 평가 점수 (2개)
-    (UNHEX(REPLACE('bbbb0002-0000-0000-0000-000000000001', '-', '')), 95, 92, 98, 90, 94, UNHEX(REPLACE('aaaa0002-0000-0000-0000-000000000001', '-', '')), NOW(), NOW()),
-    (UNHEX(REPLACE('bbbb0002-0000-0000-0000-000000000002', '-', '')), 88, 85, 95, 82, 90, UNHEX(REPLACE('aaaa0002-0000-0000-0000-000000000002', '-', '')), NOW(), NOW());
+-- 테스트 보기 (그룹 3)
+INSERT IGNORE INTO test_choices
+(test_choice_id, test_choice_content, test_choice_num, test_question_id)
+VALUES
+-- 121 임명 (정답 1)
+(481, '직책을 맡김', 1, 121), (482, '직무를 맡도록 지시함', 2, 121), (483, '같은 직급 내 자리 이동', 3, 121), (484, '임시로 다른 곳에서 일함', 4, 121),
+-- 122 발령 (정답 2)
+(485, '직책을 맡김', 1, 122), (486, '직무를 맡도록 지시함', 2, 122), (487, '같은 직급 내 자리 이동', 3, 122), (488, '임시로 다른 곳에서 일함', 4, 122),
+-- 123 전보 (정답 3)
+(489, '직무를 맡도록 지시함', 1, 123), (490, '임시로 다른 곳에서 일함', 2, 123), (491, '같은 직급 내 자리 이동', 3, 123), (492, '늘 머물러 있음', 4, 123),
+-- 124 파견 (정답 4)
+(493, '같은 직급 내 자리 이동', 1, 124), (494, '늘 머물러 있음', 2, 124), (495, '직무를 담당하게 함', 3, 124), (496, '임시로 다른 곳에서 일함', 4, 124),
+-- 125 상주 (정답 1)
+(497, '늘 머물러 있음', 1, 125), (498, '임시로 다른 곳에서 일함', 2, 125), (499, '직무를 담당하게 함', 3, 125), (500, '직위를 물러나게 함', 4, 125),
+-- 126 보직 (정답 2)
+(501, '늘 머물러 있음', 1, 126), (502, '직무를 담당하게 함', 2, 126), (503, '직위를 물러나게 함', 3, 126), (504, '직장을 그만둠', 4, 126),
+-- 127 해임 (정답 3)
+(505, '직무를 담당하게 함', 1, 127), (506, '직장을 그만둠', 2, 127), (507, '직위를 물러나게 함', 3, 127), (508, '스스로 사퇴함', 4, 127),
+-- 128 퇴직 (정답 4)
+(509, '직위를 물러나게 함', 1, 128), (510, '스스로 사퇴함', 2, 128), (511, '업무를 넘겨주고 받음', 3, 128), (512, '직장을 그만둠', 4, 128),
+-- 129 사직 (정답 1)
+(513, '스스로 사퇴함', 1, 129), (514, '직장을 그만둠', 2, 129), (515, '업무를 넘겨주고 받음', 3, 129), (516, '부지런함과 게으름', 4, 129),
+-- 130 인수인계 (정답 2)
+(517, '스스로 사퇴함', 1, 130), (518, '업무를 넘겨주고 받음', 2, 130), (519, '부지런함과 게으름', 3, 130), (520, '쉬는 날', 4, 130),
+-- 131 근태 (정답 3)
+(521, '업무를 넘겨주고 받음', 1, 131), (522, '쉬는 날', 2, 131), (523, '부지런함과 게으름', 3, 131), (524, '1년 단위 유급 휴가', 4, 131),
+-- 132 휴가 (정답 4)
+(525, '부지런함과 게으름', 1, 132), (526, '1년 단위 유급 휴가', 2, 132), (527, '공적인 이유의 휴가', 3, 132), (528, '쉬는 날', 4, 132),
+-- 133 연차 (정답 1)
+(529, '1년 단위 유급 휴가', 1, 133), (530, '쉬는 날', 2, 133), (531, '공적인 이유의 휴가', 3, 133), (532, '아파서 쉬는 휴가', 4, 133),
+-- 134 공가 (정답 2)
+(533, '1년 단위 유급 휴가', 1, 134), (534, '공적인 이유의 휴가', 2, 134), (535, '아파서 쉬는 휴가', 3, 134), (536, '일찍 퇴근함', 4, 134),
+-- 135 병가 (정답 3)
+(537, '공적인 이유의 휴가', 1, 135), (538, '일찍 퇴근함', 2, 135), (539, '아파서 쉬는 휴가', 3, 135), (540, '밖에서 업무를 봄', 4, 135),
+-- 136 조퇴 (정답 4)
+(541, '아파서 쉬는 휴가', 1, 136), (542, '밖에서 업무를 봄', 2, 136), (543, '먼 곳으로 업무를 나감', 3, 136), (544, '일찍 퇴근함', 4, 136),
+-- 137 외근 (정답 1)
+(545, '밖에서 업무를 봄', 1, 137), (546, '일찍 퇴근함', 2, 137), (547, '먼 곳으로 업무를 나감', 3, 137), (548, '집에서 근무함', 4, 137),
+-- 138 출장 (정답 2)
+(549, '밖에서 업무를 봄', 1, 138), (550, '먼 곳으로 업무를 나감', 2, 138), (551, '집에서 근무함', 3, 138), (552, '시간을 조절하여 근무함', 4, 138),
+-- 139 재택 (정답 3)
+(553, '먼 곳으로 업무를 나감', 1, 139), (554, '시간을 조절하여 근무함', 2, 139), (555, '집에서 근무함', 3, 139), (556, '함께 음식을 먹음', 4, 139),
+-- 140 유연근무 (정답 4)
+(557, '집에서 근무함', 1, 140), (558, '함께 음식을 먹음', 2, 140), (559, '서로 만나 이야기함', 3, 140), (560, '시간을 조절하여 근무함', 4, 140),
+-- 141 회식 (정답 1)
+(561, '함께 음식을 먹음', 1, 141), (562, '시간을 조절하여 근무함', 2, 141), (563, '서로 만나 이야기함', 3, 141), (564, '의견을 열어 보임', 4, 141),
+-- 142 면담 (정답 2)
+(565, '함께 음식을 먹음', 1, 142), (566, '서로 만나 이야기함', 2, 142), (567, '의견을 열어 보임', 3, 142), (568, '의문 나는 점을 물음', 4, 142),
+-- 143 개진 (정답 3)
+(569, '서로 만나 이야기함', 1, 143), (570, '의문 나는 점을 물음', 2, 143), (571, '의견을 열어 보임', 3, 143), (572, '물음에 대답함', 4, 143),
+-- 144 질의 (정답 4)
+(573, '의견을 열어 보임', 1, 144), (574, '물음에 대답함', 2, 144), (575, '업무 내용을 알림', 3, 144), (576, '의문 나는 점을 물음', 4, 144),
+-- 145 답변 (정답 1)
+(577, '물음에 대답함', 1, 145), (578, '의문 나는 점을 물음', 2, 145), (579, '업무 내용을 알림', 3, 145), (580, '할 일을 시킴', 4, 145),
+-- 146 보고 (정답 2)
+(581, '물음에 대답함', 1, 146), (582, '업무 내용을 알림', 2, 146), (583, '할 일을 시킴', 3, 146), (584, '권하고 제안함', 4, 146),
+-- 147 지시 (정답 3)
+(585, '업무 내용을 알림', 1, 147), (586, '권하고 제안함', 2, 147), (587, '할 일을 시킴', 3, 147), (588, '잘못을 바로잡음', 4, 147),
+-- 148 권고 (정답 4)
+(589, '할 일을 시킴', 1, 148), (590, '잘못을 바로잡음', 2, 148), (591, '지키고 따름', 3, 148), (592, '권하고 제안함', 4, 148),
+-- 149 시정 (정답 1)
+(593, '잘못을 바로잡음', 1, 149), (594, '권하고 제안함', 2, 149), (595, '지키고 따름', 3, 149), (596, '어기어 벗어남', 4, 149),
+-- 150 준수 (정답 2)
+(597, '잘못을 바로잡음', 1, 150), (598, '지키고 따름', 2, 150), (599, '어기어 벗어남', 3, 150), (600, '칭찬하고 상을 줌', 4, 150),
+-- 151 위반 (정답 3)
+(601, '지키고 따름', 1, 151), (602, '칭찬하고 상을 줌', 2, 151), (603, '어기어 벗어남', 3, 151), (604, '허물에 대해 벌을 줌', 4, 151),
+-- 152 포상 (정답 4)
+(605, '어기어 벗어남', 1, 152), (606, '허물에 대해 벌을 줌', 2, 152), (607, '주의를 줌', 3, 152), (608, '칭찬하고 상을 줌', 4, 152),
+-- 153 징계 (정답 1)
+(609, '허물에 대해 벌을 줌', 1, 153), (610, '칭찬하고 상을 줌', 2, 153), (611, '주의를 줌', 3, 153), (612, '가르치고 기름', 4, 153),
+-- 154 경고 (정답 2)
+(613, '허물에 대해 벌을 줌', 1, 154), (614, '주의를 줌', 2, 154), (615, '가르치고 기름', 3, 154), (616, '연구하고 닦음', 4, 154),
+-- 155 교육 (정답 3)
+(617, '주의를 줌', 1, 155), (618, '연구하고 닦음', 2, 155), (619, '가르치고 기름', 3, 155), (620, '사람을 뽑아 씀', 4, 155),
+-- 156 연수 (정답 4)
+(621, '가르치고 기름', 1, 156), (622, '사람을 뽑아 씀', 2, 156), (623, '직접 만나서 평가함', 3, 156), (624, '연구하고 닦음', 4, 156),
+-- 157 채용 (정답 1)
+(625, '사람을 뽑아 씀', 1, 157), (626, '연구하고 닦음', 2, 157), (627, '직접 만나서 평가함', 3, 157), (628, '조건에 맞음', 4, 157),
+-- 158 면접 (정답 2)
+(629, '사람을 뽑아 씀', 1, 158), (630, '직접 만나서 평가함', 2, 158), (631, '조건에 맞음', 3, 158), (632, '뽑히지 못함', 4, 158),
+-- 159 합격 (정답 3)
+(633, '직접 만나서 평가함', 1, 159), (634, '뽑히지 못함', 2, 159), (635, '조건에 맞음', 3, 159), (636, '속으로 이미 정함', 4, 159),
+-- 160 탈락 (정답 4)
+(637, '조건에 맞음', 1, 160), (638, '속으로 이미 정함', 2, 160), (639, '자리가 빔', 3, 160), (640, '뽑히지 못함', 4, 160),
+-- 161 내정 (정답 1)
+(641, '속으로 이미 정함', 1, 161), (642, '뽑히지 못함', 2, 161), (643, '자리가 빔', 3, 161), (644, '사람을 보충함', 4, 161),
+-- 162 공석 (정답 2)
+(645, '속으로 이미 정함', 1, 162), (646, '자리가 빔', 2, 162), (647, '사람을 보충함', 3, 162), (648, '사람을 줄임', 4, 162),
+-- 163 충원 (정답 3)
+(649, '자리가 빔', 1, 163), (650, '사람을 줄임', 2, 163), (651, '사람을 보충함', 3, 163), (652, '직위가 오름', 4, 163),
+-- 164 감원 (정답 4)
+(653, '사람을 보충함', 1, 164), (654, '직위가 오름', 2, 164), (655, '특별히 승진함', 3, 164), (656, '사람을 줄임', 4, 164),
+-- 165 승진 (정답 1)
+(657, '직위가 오름', 1, 165), (658, '사람을 줄임', 2, 165), (659, '특별히 승진함', 3, 165), (660, '승진 등에서 빠짐', 4, 165),
+-- 166 특진 (정답 2)
+(661, '직위가 오름', 1, 166), (662, '특별히 승진함', 2, 166), (663, '승진 등에서 빠짐', 3, 166), (664, '직무상의 위치', 4, 166),
+-- 167 누락 (정답 3)
+(665, '특별히 승진함', 1, 167), (666, '직무상의 위치', 2, 167), (667, '승진 등에서 빠짐', 3, 167), (668, '맡은 바 책임', 4, 167),
+-- 168 직위 (정답 4)
+(669, '승진 등에서 빠짐', 1, 168), (670, '맡은 바 책임', 2, 168), (671, '직무 성격이 같은 무리', 3, 168), (672, '직무상의 위치', 4, 168),
+-- 169 직책 (정답 1)
+(673, '맡은 바 책임', 1, 169), (674, '직무상의 위치', 2, 169), (675, '직무 성격이 같은 무리', 3, 169), (676, '직책을 맡김', 4, 169),
+-- 170 직군 (정답 2)
+(677, '맡은 바 책임', 1, 170), (678, '직무 성격이 같은 무리', 2, 170), (679, '직책을 맡김', 3, 170), (680, '직무를 맡도록 지시함', 4, 170);

@@ -13,6 +13,7 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.*;
 import com.ssafy.ipv6.backend.domain.vocab.entity.*;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
+import com.ssafy.ipv6.backend.domain.vocab.entity.enums.CardStatus;
 import com.ssafy.ipv6.backend.domain.vocab.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,8 @@ public class DeckServiceImpl implements DeckService {
     private final UserDeckSubscriptionRepository userDeckSubscriptionRepository;
     private final UserRepository userRepository;
     private final UserWordCardRepository userWordCardRepository;
+    private final VocabTestAttemptRepository vocabTestAttemptRepository;
+    private final VocabTestUserAnswerRepository vocabTestUserAnswerRepository;
 
     /**
      * 단어장 생성
@@ -624,6 +627,21 @@ public class DeckServiceImpl implements DeckService {
             deck.updateWordsCount(requestedWordIds.size());
             deck.increaseVersion();
         }
+
+        // --- NEW: 기업 단어장 변경 시 테스트 기록 초기화 ---
+        // 변경된 단어 구성/수료 기준이 구독자에게 동기화되면,
+        // 기존 테스트 기록(정답 수, 통과 여부)도 초기화되는 것이 UX 상 자연스럽습니다.
+        if (deck.getDeckType() == DeckType.SHARED && (isMetaChanged || isWordChanged)) {
+            List<TestAttemptEntity> attempts = vocabTestAttemptRepository.findByDeck_DeckId(deckId);
+            if (!attempts.isEmpty()) {
+                List<UUID> attemptIds = attempts.stream()
+                    .map(TestAttemptEntity::getTestAttemptId)
+                    .toList();
+                vocabTestUserAnswerRepository.deleteByTestAttempt_TestAttemptIdIn(attemptIds);
+                vocabTestAttemptRepository.deleteAll(attempts);
+            }
+        }
+        // --- END NEW LOGIC ---
     }
 
     /**
@@ -656,12 +674,20 @@ public class DeckServiceImpl implements DeckService {
 
         //사용자 단어
         List<UserWordCardEntity> userCards =
-            userWordCardRepository.findAllByUserDeckSubscription_SubscriptionId(subscriptionId);
+            userWordCardRepository.findAllByUserDeckSubscription_SubscriptionIdAndStatus(
+                subscriptionId,
+                CardStatus.ACTIVE
+            );
 
         Map<Long, UserWordCardEntity> userCardMap = userCards.stream()
             .collect(Collectors.toMap(
                 card -> card.getWord().getWordId(),
-                card -> card
+                card -> card,
+                (a, b) -> {
+                    if (a.getCreatedAt() == null) return b;
+                    if (b.getCreatedAt() == null) return a;
+                    return a.getCreatedAt().isAfter(b.getCreatedAt()) ? a : b;
+                }
             ));
 
         Set<Long> userWordIds = userCardMap.keySet();
@@ -695,6 +721,18 @@ public class DeckServiceImpl implements DeckService {
 
         //동기화 완료 처리
         subscription.syncToVersion(deck.getDeckVersion());
+
+        // --- NEW: 동기화 시 사용자 테스트 기록 초기화 ---
+        // 단어장 구성이 변경되어 동기화된 경우, 기존 테스트 기록은 의미가 없으므로 초기화
+        List<TestAttemptEntity> attempts = vocabTestAttemptRepository.findByDeck_DeckIdAndUser_UserId(deck.getDeckId(), userId);
+        if (!attempts.isEmpty()) {
+            List<UUID> attemptIds = attempts.stream()
+                .map(TestAttemptEntity::getTestAttemptId)
+                .toList();
+            vocabTestUserAnswerRepository.deleteByTestAttempt_TestAttemptIdIn(attemptIds);
+            vocabTestAttemptRepository.deleteAll(attempts);
+        }
+        // --- END NEW LOGIC ---
 
         return true;
     }

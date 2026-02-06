@@ -12,5 +12,5 @@ public interface AiService {
     List<String> generateRequirements(ScenarioEntity scenario, String cultureFit, ScenarioRequirementEntity req);
 
     // 피드백 생성
-    FeedbackResponseDto getFeedback(SimulationAttemptEntity attempt);
+    FeedbackResponseDto getFeedback(SimulationAttemptEntity attempt, String cultureFit);
 }

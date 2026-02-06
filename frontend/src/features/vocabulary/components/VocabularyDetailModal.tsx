@@ -21,8 +21,21 @@ export function VocabularyDetailModal({ vocab, onClose, onUpdated }: VocabularyD
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [words, setWords] = useState<WordSearchResponseDto[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const userRole = useAuthStore((state) => state.userInfo?.role);
-  const canEdit = userRole !== 'USER' ? true : !!vocab.isPrivate;
+  const userInfo = useAuthStore((state) => state.userInfo);
+  const userRole = userInfo?.role;
+  const currentUserName = userInfo?.name;
+  const deckType = vocab.deckType ?? (vocab.isPrivate ? 'PRIVATE' : (vocab.isCompany ? 'SHARED' : undefined));
+  const isPrivateByOwner =
+    Boolean(currentUserName) &&
+    vocab.creator === currentUserName &&
+    deckType !== 'SHARED' &&
+    deckType !== 'OFFICIAL';
+  const canEdit =
+    userRole === 'USER'
+      ? deckType === 'PRIVATE' || isPrivateByOwner
+      : userRole === 'COMPANYADMIN'
+        ? deckType === 'SHARED'
+        : true;
 
   // 단어 목록 불러오는 함수
   const fetchWords = async () => {
@@ -157,7 +170,7 @@ export function VocabularyDetailModal({ vocab, onClose, onUpdated }: VocabularyD
               </span>
               {vocab.isCompany && vocab.completionCriteria !== undefined && (
                 <span className="bg-blue-50 text-p-blue-primary px-2.5 py-0.5 text-xs font-semibold rounded-md border border-blue-100">
-                  필수 학습 {vocab.completionCriteria}
+                  수료 기준 {vocab.completionCriteria}
                 </span>
               )}
             </div>

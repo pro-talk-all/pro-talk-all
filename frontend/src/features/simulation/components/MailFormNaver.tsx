@@ -30,7 +30,7 @@ export const MailFormNaver = ({
 
     return (
         <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
-            <div className="bg-white min-h-screen pb-10 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600">
+            <div className="bg-white min-h-[640px] pb-6 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600">
                 {/* Header Toolbar Area - Naver Style */}
                 <div className="border-b border-gray-200 px-4 py-3 top-0 bg-white z-10 flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -148,23 +148,8 @@ export const MailFormNaver = ({
                     </div>
 
                     {/* Editor Area */}
-                    <div className="mt-4 border border-gray-300 rounded-sm min-h-[400px] shadow-sm flex flex-col">
-                        {/* Fake Toolbar */}
-                        <div className="bg-[#f0f2f5] border-b border-gray-300 px-3 py-2 flex items-center gap-4 text-gray-500 text-xs select-none overflow-hidden">
-                            <span className="cursor-pointer hover:text-gray-800">본문</span>
-                            <span className="w-px h-3 bg-gray-300"></span>
-                            <span className="font-serif font-bold cursor-pointer hover:text-gray-800">T</span>
-                            <span className="cursor-pointer hover:text-gray-800">10pt</span>
-                            <span className="w-px h-3 bg-gray-300"></span>
-                            <span className="font-bold cursor-pointer hover:text-gray-800">B</span>
-                            <span className="italic cursor-pointer hover:text-gray-800 text-serif">I</span>
-                            <span className="underline cursor-pointer hover:text-gray-800">U</span>
-                            <span className="line-through cursor-pointer hover:text-gray-800">S</span>
-                            <span className="w-px h-3 bg-gray-300"></span>
-                            <span className="cursor-pointer hover:text-gray-800">왼쪽정렬</span>
-                            <span className="cursor-pointer hover:text-gray-800">가운데</span>
-                            {/* ... more generic toolbar icons representation */}
-                        </div>
+                    <div className="mt-4 border border-gray-300 rounded-md overflow-hidden min-h-[400px] flex flex-col">
+                        <div className="bg-gray-200 border-b border-gray-300 h-10" />
 
                         <textarea
                             ref={contentRef}

@@ -41,7 +41,7 @@ const getIcon = (iconName: string, isActive: boolean) => {
       );
     case "setting":
       return (
-        <Settings className="w-5 h-5 text-p-blue-dark" />
+        <Settings className={`w-5 h-5 ${color}`} />
       );
     case "chat":
       return (

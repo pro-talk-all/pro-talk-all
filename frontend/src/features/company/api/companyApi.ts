@@ -1,10 +1,11 @@
-import axiosInstance from '@/shared/api/axiosInstance';
+﻿import axiosInstance from '@/shared/api/axiosInstance';
 import type { ResponseDto } from '@/shared/types/response.types'; // Import shared type
 
 import type {
     EmployeeListResponseDto,
     EmployeeDetailResponseDto,
     CompanyDetailResponseDto,
+    CompanyListResponseDto,
     AddEmployeeRequestDto,
 } from '../types/company.types';
 
@@ -13,6 +14,14 @@ import type {
 // ============================================
 
 export const companyApi = {
+    /**
+     * 기업 전체 조회
+     */
+    getCompanies: async (): Promise<CompanyListResponseDto> => {
+        const response = await axiosInstance.get<ResponseDto<CompanyListResponseDto>>('/companies');
+        return response.data.data ?? { companies: [] };
+    },
+
     /**
      * 기업 직원 목록 조회
      * @param companyId 기업 ID (UUID)
@@ -71,3 +80,4 @@ export const companyApi = {
         await axiosInstance.post(`/companies/${companyId}/employees`, data);
     },
 };
+

@@ -54,7 +54,7 @@ export const MailFormOutlook = ({
     return (
         <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
             <div className="w-full mx-auto animate-in fade-in duration-200">
-                <div className="bg-white rounded-md shadow-lg border border-gray-200 overflow-hidden flex flex-col min-h-[600px] font-sans">
+                <div className="bg-white rounded-md border border-gray-200 overflow-hidden flex flex-col min-h-[600px] font-sans">
                     {/* Header Toolbar - Outlook Style */}
                     <div className="bg-white px-4 py-2 flex items-center justify-between border-b border-gray-200 sticky top-0 z-10">
                         <div className="flex items-center gap-2">

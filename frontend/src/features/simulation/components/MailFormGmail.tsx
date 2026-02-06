@@ -54,7 +54,7 @@ export const MailFormGmail = ({
     return (
         <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
             <div className="w-full mx-auto animate-in fade-in duration-200">
-                <div className="bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden flex flex-col font-sans" style={{ minHeight: '600px' }}>
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden flex flex-col font-sans" style={{ minHeight: '600px' }}>
                     {/* Header - Gmail Style */}
                     <div className="bg-[#F2F6FC] px-4 py-2 flex items-center justify-between border-b border-gray-200">
                         <span className="text-sm font-medium text-gray-800">새로운 메일</span>

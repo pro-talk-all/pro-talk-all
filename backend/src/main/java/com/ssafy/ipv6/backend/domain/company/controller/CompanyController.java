@@ -42,7 +42,7 @@ public class CompanyController {
     }
 
     @Operation(summary = "기업 전체 조회", description = "모든 기업의 정보를 조회합니다.")
-    @GetMapping("/")
+    @GetMapping({"/", ""})
     public ResponseEntity<ResponseDto<CompanyListResponseDto>> getCompanies() {
         CompanyListResponseDto companies = companyService.getCompanies();
         return ResponseDto.success(HttpStatus.OK, "전체 기업 조회에 성공했습니다.", companies);
