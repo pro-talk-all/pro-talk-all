@@ -1,4 +1,4 @@
-import { CircularScore } from "./CircularScore";
+﻿import { CircularScore } from "./CircularScore";
 import type { DashboardEmployeeData } from "./types";
 
 interface EmployeeRowProps {
@@ -9,7 +9,7 @@ interface EmployeeRowProps {
 export function EmployeeRow({ employee, onClick }: EmployeeRowProps) {
   return (
     <div
-      className="bg-card-light rounded-lg shadow-custom p-4 md:px-6 md:py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center transition-colors duration-200 cursor-pointer hover:shadow-md"
+      className="bg-p-white rounded-lg shadow-custom p-4 md:px-6 md:py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-lg"
       onClick={onClick}
     >
       {/* 사원번호 */}
@@ -56,3 +56,4 @@ export function EmployeeRow({ employee, onClick }: EmployeeRowProps) {
     </div>
   );
 }
+

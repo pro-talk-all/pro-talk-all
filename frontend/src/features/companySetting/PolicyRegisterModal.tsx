@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { X } from "lucide-react";
 
 interface PolicyRegisterModalProps {
@@ -46,8 +46,9 @@ export function PolicyRegisterModal({ isOpen, onClose, onSubmit }: PolicyRegiste
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden">
+      <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h3 id="modal-title" className="text-xl font-bold text-gray-900">
@@ -197,3 +198,5 @@ export function PolicyRegisterModal({ isOpen, onClose, onSubmit }: PolicyRegiste
     </div>
   );
 }
+
+

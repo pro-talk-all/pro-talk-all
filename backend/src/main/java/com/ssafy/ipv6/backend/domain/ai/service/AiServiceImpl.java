@@ -120,7 +120,7 @@ public class AiServiceImpl implements AiService{
 
     @Override
     @Transactional(readOnly = true)
-    public FeedbackResponseDto getFeedback(SimulationAttemptEntity attempt) {
+    public FeedbackResponseDto getFeedback(SimulationAttemptEntity attempt, String cultureFit) {
         // 피드백용 프롬프트 생성
         String feedbackPrompt = """
         비즈니스 커뮤니케이션 전문가로서, 사용자가 작성한 메일을 정밀 채점하고 피드백을 제공하세요.
@@ -128,8 +128,11 @@ public class AiServiceImpl implements AiService{
 
         [1. 미션 가이드 (시나리오, 요구사항, 컬처핏 포함)]
         %s
+        
+        [2. 기업 컬처핏 (Culture Fit)]
+        %s
 
-        [2. 사용자가 작성한 메일 데이터]
+        [3. 사용자가 작성한 메일 데이터]
         - 작성 제목: %s
         - 작성 본문: %s
         - 설정한 수신자: %s
@@ -137,7 +140,7 @@ public class AiServiceImpl implements AiService{
         - 설정한 숨은참조자: %s
         - 첨부한 파일명: %s
 
-        [3. 평가 지표]
+        [4. 평가 지표]
         1) 이해력(Comprehension): 미션에 명시된 인물 관계에 따른 수신자/참조자 설정의 적절성
         2) 정확도(Accuracy): 날짜, 기한, 권장 공적 어휘 사용 및 첨부파일 일치 여부
         3) 공적 매너(Public Manner): 첫인사, 맺음말, 비즈니스 격식 및 컬처핏(동료 존중 등) 준수
@@ -173,6 +176,7 @@ public class AiServiceImpl implements AiService{
         }
         """.formatted(
                 attempt.getSimulQuestion(),  // 시나리오, 요구사항, 컬처핏 미션이 모두 포함된 필드
+                cultureFit, // 동적으로 결정된 컬처핏 주입
                 attempt.getUserSubject(),
                 attempt.getInputContent(),
                 attempt.getRecipientRole(),

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { X, Calendar, ChevronDown } from 'lucide-react';
 import { DatePickerPopup } from '@/shared/ui/date-picker-popup';
 import { PentagonChart } from '@/shared/ui/pentagon-chart';
+import { createPortal } from 'react-dom';
 
 // ============================================
 // 타입 정의
@@ -165,17 +166,17 @@ export function EmployeeDetailModal({ employee, isOpen, onClose }: EmployeeDetai
     // 모달이 닫혀있으면 렌더링하지 않음
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
         <>
             {/* 백드롭 오버레이 */}
             <div
-                className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-40"
+                className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[200]"
                 onClick={onClose}
             />
 
             {/* 모달 컨테이너 */}
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                <div className="w-full max-w-6xl bg-[#F3F4F6] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="fixed inset-0 z-[210] flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+                <div className="w-full max-w-6xl bg-[#F3F4F6] rounded-xl shadow-2xl overflow-hidden flex flex-col h-[88vh]" onClick={(e) => e.stopPropagation()}>
 
                     {/* 모달 헤더 */}
                     <div className="flex items-center justify-between px-8 py-5 bg-[#EEEEEE] border-b border-gray-200/50">
@@ -222,8 +223,8 @@ export function EmployeeDetailModal({ employee, isOpen, onClose }: EmployeeDetai
                     </div>
 
                     {/* 모달 콘텐츠 */}
-                    <div className="p-6 md:p-8 overflow-y-auto flex-grow bg-[#F3F4F6]">
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+                    <div className="p-6 md:p-8 overflow-hidden flex-grow bg-[#F3F4F6] flex items-center">
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
 
                             {/* 왼쪽 영역: 통계 카드 + 차트 */}
                             <div className="lg:col-span-5 flex flex-col gap-6">
@@ -255,8 +256,8 @@ export function EmployeeDetailModal({ employee, isOpen, onClose }: EmployeeDetai
                             </div>
 
                             {/* 오른쪽 영역: 능력치 목록 */}
-                            <div className="lg:col-span-7 bg-white rounded-xl shadow-sm px-8 py-8 overflow-y-auto">
-                                <div className="space-y-8">
+                            <div className="lg:col-span-7 bg-white rounded-xl shadow-sm px-6 py-6 overflow-hidden">
+                                <div className="space-y-6">
                                     {abilityInfoList.map((ability) => (
                                         <AbilityItem
                                             key={ability.key}
@@ -271,6 +272,10 @@ export function EmployeeDetailModal({ employee, isOpen, onClose }: EmployeeDetai
                     </div>
                 </div>
             </div>
-        </>
+        </>,
+        document.body
     );
 }
+
+
+

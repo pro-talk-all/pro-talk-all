@@ -76,7 +76,20 @@ export const MainLayout = ({
     }, [userInfo?.userId, isAuthenticated]);
 
     // URL을 기반으로 현재 페이지 추출
-    const currentPage = location.pathname.split('/').pop() || 'simulation';
+    const getCurrentPage = (pathname: string) => {
+        if (pathname.startsWith('/app/simulation')) return 'simulation';
+        if (pathname.startsWith('/app/vocabulary')) return 'vocabulary';
+        if (pathname.startsWith('/app/history')) return 'history';
+        if (pathname.startsWith('/app/mypage')) return 'mypage';
+        if (pathname.startsWith('/app/chat') || pathname.startsWith('/app/admin/chat')) return 'chat';
+        if (pathname.startsWith('/app/dashboard')) return 'dashboard';
+        if (pathname.startsWith('/app/employee')) return 'employee';
+        if (pathname.startsWith('/app/company-vocabulary')) return 'company-vocabulary';
+        if (pathname.startsWith('/app/setting')) return 'setting';
+        return 'simulation';
+    };
+
+    const currentPage = getCurrentPage(location.pathname);
 
     /*
     useEffect(() => {

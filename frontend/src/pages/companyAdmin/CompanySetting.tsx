@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
+import { Settings } from "lucide-react";
 import { toast } from "sonner";
 import { PolicyRegisterModal } from "@/features/companySetting/PolicyRegisterModal";
 import { CultureFitModal } from "@/features/companySetting/CultureFitModal";
@@ -135,8 +136,14 @@ export function CompanySetting() {
   }
 
   return (
-    <div className="w-full flex flex-col gap-8 p-6">
-      <h1 className="text-2xl font-bold text-gray-900">설정</h1>
+    <div className="w-full flex flex-col gap-8">
+      {/* 페이지 헤더 */}
+      <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
+                <Settings className="w-5 h-5 text-p-blue-dark" />
+            </div>
+            <h1 className="font-nexon text-2xl font-bold text-p-black">설정</h1>
+        </div>
 
       {/* 상단 카드 영역 */}
       <div className="grid grid-cols-2 gap-8">
@@ -235,3 +242,5 @@ export function CompanySetting() {
     </div>
   );
 }
+
+

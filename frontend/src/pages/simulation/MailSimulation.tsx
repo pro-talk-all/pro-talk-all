@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Monitor } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { simulationApi, type ScenarioDetailResponseDto, type SimulationRequestDto } from '@/features/simulation/api/simulationApi';
-import { EmailRecipientInput } from '@/features/simulation/components/EmailRecipientInput';
-import { AttachmentInput } from '@/features/simulation/components/AttachmentInput';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
+import { MailFormDefault } from '@/features/simulation/components/MailFormDefault';
+import { MailFormNaver } from '@/features/simulation/components/MailFormNaver';
+import { MailFormGmail } from '@/features/simulation/components/MailFormGmail';
+import { MailFormOutlook } from '@/features/simulation/components/MailFormOutlook';
+
+type Theme = 'default' | 'naver' | 'gmail' | 'outlook';
 
 export const MailSimulation = () => {
     const navigate = useNavigate();
@@ -13,6 +17,7 @@ export const MailSimulation = () => {
     const [scenario, setScenario] = useState<ScenarioDetailResponseDto | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [theme, setTheme] = useState<Theme>('default');
 
     // Form state
     const [to, setTo] = useState<string[]>([]);
@@ -55,7 +60,6 @@ export const MailSimulation = () => {
                     const fullText = data.instruction.join('\n');
 
                     // 1. Parse Email Suggestions
-                    // Pattern: "1. Name (Role / Email): Description"
                     const extractedSuggestions: { email: string; name: string }[] = [];
                     const characterRegex = /\d+\.\s+([가-힣\w]+)\s+\(.*?\/ ([\w.@]+)\)/g;
 
@@ -71,7 +75,6 @@ export const MailSimulation = () => {
                     setSuggestions(extractedSuggestions);
 
                     // 2. Parse Attachment Suggestions
-                    // Pattern: "- 첨부파일: Filename.ext, Filename2.ext"
                     const attachmentMatch = fullText.match(/- 첨부파일:\s*(.+)/);
                     if (attachmentMatch && attachmentMatch[1]) {
                         const fileString = attachmentMatch[1].trim();
@@ -163,7 +166,7 @@ export const MailSimulation = () => {
     return (
         <div className="w-full">
             <div>
-                <div className="mb-5">
+                <div className="mb-5 flex items-center justify-between">
                     <button
                         onClick={() => navigate(-1)}
                         className="flex items-center gap-1 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm font-medium bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 transition-colors"
@@ -171,7 +174,26 @@ export const MailSimulation = () => {
                         <ArrowLeft className="w-4 h-4" />
                         목록으로
                     </button>
+
+                    {/* Theme Selector */}
+                    <div className="flex items-center gap-2">
+                        <div className="text-xs font-medium text-gray-500 flex items-center gap-1">
+                            <Monitor className="w-3.5 h-3.5" />
+                            테마:
+                        </div>
+                        <select
+                            value={theme}
+                            onChange={(e) => setTheme(e.target.value as Theme)}
+                            className="bg-white dark:bg-card-dark border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm rounded-md px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none h-8 w-32 cursor-pointer"
+                        >
+                            <option value="default">기본</option>
+                            <option value="naver">N사 메일</option>
+                            <option value="gmail">G사 메일</option>
+                            <option value="outlook">M사 메일</option>
+                        </select>
+                    </div>
                 </div>
+
                 <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 mb-6 shadow-sm border border-gray-200 dark:border-gray-700">
                     <div className="flex items-center gap-3 mb-4">
                         <span className="bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-xs font-bold px-2 py-1 rounded">
@@ -197,78 +219,39 @@ export const MailSimulation = () => {
                         </div>
                     </div>
                 </div>
-                <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 relative">
-                    <div className="space-y-4 px-2 mb-6">
-                        <EmailRecipientInput
-                            label="받는 사람"
-                            value={to}
-                            onChange={setTo}
-                            suggestions={suggestions}
-                            placeholder={scenario.recipientEmail || '이메일을 입력하세요'}
-                            exclude={[...to, ...cc, ...bcc]}
-                        />
-                        <EmailRecipientInput
-                            label="참조"
-                            value={cc}
-                            onChange={setCc}
-                            suggestions={suggestions}
-                            placeholder={scenario.ccEmail || '참조할 이메일을 입력하세요'}
-                            exclude={[...to, ...cc, ...bcc]}
-                        />
-                        <EmailRecipientInput
-                            label="숨은 참조"
-                            value={bcc}
-                            onChange={setBcc}
-                            suggestions={suggestions}
-                            placeholder={scenario.bccEmail || '숨은 참조할 이메일을 입력하세요'}
-                            exclude={[...to, ...cc, ...bcc]}
-                        />
 
-                        <div className="grid grid-cols-[100px_1fr] items-center pt-2">
-                            <label className="font-bold text-gray-800 dark:text-gray-200 text-sm">제목</label>
-                            <input
-                                className="w-full bg-transparent border-b border-gray-400 dark:border-gray-500 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-0 px-0 py-1 text-sm text-gray-800 dark:text-gray-100 outline-none"
-                                type="text"
-                                value={subject}
-                                onChange={(e) => setSubject(e.target.value)}
-                                placeholder="제목을 입력하세요"
-                            />
-                        </div>
+                {(() => {
+                    const MailFormComponent = {
+                        default: MailFormDefault,
+                        naver: MailFormNaver,
+                        gmail: MailFormGmail,
+                        outlook: MailFormOutlook,
+                    }[theme];
 
-                        <AttachmentInput
-                            label="첨부 파일"
-                            value={attachmentFiles}
-                            onChange={setAttachmentFiles}
-                            suggestions={attachmentSuggestions}
-                            placeholder="파일명을 입력하세요"
-                            maxItems={1}
+                    return (
+                        <MailFormComponent
+                            to={to}
+                            setTo={setTo}
+                            cc={cc}
+                            setCc={setCc}
+                            bcc={bcc}
+                            setBcc={setBcc}
+                            subject={subject}
+                            setSubject={setSubject}
+                            content={content}
+                            setContent={setContent}
+                            attachmentFiles={attachmentFiles}
+                            setAttachmentFiles={setAttachmentFiles}
+                            onSubmit={handleSubmit}
+                            suggestions={suggestions}
+                            attachmentSuggestions={attachmentSuggestions}
+                            isSubmitting={isSubmitting}
+                            recipientPlaceholder={scenario.recipientEmail}
+                            ccPlaceholder={scenario.ccEmail}
+                            bccPlaceholder={scenario.bccEmail}
                         />
-                    </div>
-                    <div className="bg-white dark:bg-card-dark rounded-lg p-4 shadow-inner min-h-[300px]">
-                        <textarea
-                            className="w-full h-full min-h-[280px] bg-transparent border-0 focus:ring-0 resize-none text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 leading-relaxed outline-none"
-                            placeholder="메일 내용을 작성해 주세요"
-                            value={content}
-                            onChange={(e) => setContent(e.target.value)}
-                        />
-                    </div>
-                </div>
-                <div className="flex justify-end mt-6 pb-6">
-                    <button
-                        onClick={handleSubmit}
-                        disabled={isSubmitting}
-                        className="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-white px-8 py-2 rounded-lg font-bold shadow-sm transition-colors border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-w-[100px]"
-                    >
-                        {isSubmitting ? (
-                            <>
-                                <LoadingSpinner size="sm" />
-                                <span>제출 중...</span>
-                            </>
-                        ) : (
-                            '보내기'
-                        )}
-                    </button>
-                </div>
+                    );
+                })()}
             </div>
         </div>
     );

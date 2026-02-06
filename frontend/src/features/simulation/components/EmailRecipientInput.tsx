@@ -14,6 +14,12 @@ interface EmailRecipientInputProps {
     placeholder?: string;
     label?: string; // e.g., "받는 사람", "참조"
     exclude?: string[]; // Emails to exclude from suggestions
+    customStyles?: {
+        container?: string;
+        input?: string;
+        chip?: string;
+        list?: string;
+    };
 }
 
 export const EmailRecipientInput = ({
@@ -23,6 +29,7 @@ export const EmailRecipientInput = ({
     placeholder = '',
     label,
     exclude = [],
+    customStyles = {},
 }: EmailRecipientInputProps) => {
     const [inputValue, setInputValue] = useState('');
     const [isOpen, setIsOpen] = useState(false);
@@ -102,10 +109,10 @@ export const EmailRecipientInput = ({
     return (
         <div
             ref={containerRef}
-            className="grid grid-cols-[100px_1fr] items-start"
+            className={customStyles.container || "grid grid-cols-[100px_1fr] items-start"}
             onClick={() => inputRef.current?.focus()}
         >
-            <label className="font-bold text-gray-800 dark:text-gray-200 text-sm py-1.5">{label}</label>
+            {label && <label className="font-bold text-gray-800 dark:text-gray-200 text-sm py-1.5">{label}</label>}
             <div className="relative">
                 <div className="w-full flex flex-wrap gap-2 min-h-[32px] border-b border-gray-400 dark:border-gray-500 pb-1 focus-within:border-indigo-500 dark:focus-within:border-indigo-500 transition-colors">
                     {value.map((email) => {
@@ -116,7 +123,7 @@ export const EmailRecipientInput = ({
                         return (
                             <span
                                 key={email}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800"
+                                className={customStyles.chip || "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800"}
                             >
                                 {displayName}
                                 <button
@@ -146,7 +153,7 @@ export const EmailRecipientInput = ({
 
                 {/* Dropdown */}
                 {isOpen && filteredSuggestions.length > 0 && (
-                    <div className="absolute top-full left-0 z-50 w-full mt-1 bg-white dark:bg-card-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden max-h-60 overflow-y-auto">
+                    <div className={customStyles.list || "absolute top-full left-0 z-50 w-full mt-1 bg-white dark:bg-card-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden max-h-60 overflow-y-auto"}>
                         <ul>
                             {filteredSuggestions.map((suggestion, index) => (
                                 <li
