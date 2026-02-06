@@ -10,4 +10,6 @@ import java.util.UUID;
 @Repository
 public interface VocabTestAttemptRepository extends JpaRepository<TestAttemptEntity, UUID> {
     List<TestAttemptEntity> findByUser_UserIdOrderByCreatedAtDesc(UUID userId);
+    List<TestAttemptEntity> findByDeck_DeckId(UUID deckId);
+    List<TestAttemptEntity> findByDeck_DeckIdAndUser_UserId(UUID deckId, UUID userId);
 }

@@ -47,18 +47,12 @@ export const SimulationResult = () => {
 
     return (
         <div>
-            <div className="mb-5">
-                <button
-                    onClick={() => navigate('/app/simulation')}
-                    className="flex items-center gap-1 px-4 py-2 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors shadow-sm bg-white dark:bg-gray-800"
-                >
-                    <ChevronLeft className="w-4 h-4" />
-                    목록으로
-                </button>
+            <div className="flex items-center gap-3 pb-8">
+                <h1 className="text-2xl font-black text-gray-900 font-nexon">시뮬레이션 결과</h1>
             </div>
 
             {/* AI Reply Section */}
-            <section className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 mb-8 border border-gray-200 dark:border-gray-700">
+            <section className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 mb-8 border border-gray-200 dark:border-gray-700 shadow-sm">
                 <div className="space-y-4 mb-6">
                     <div className="flex items-center gap-4">
                         <span className="w-16 text-sm font-bold text-gray-800 dark:text-gray-200">보낸사람</span>
@@ -100,7 +94,7 @@ export const SimulationResult = () => {
                         {formattedDate}
                     </div>
                 </div>
-                <div className="bg-white dark:bg-gray-900 rounded-xl p-8 shadow-sm border border-gray-100 dark:border-gray-700 text-gray-700 dark:text-gray-300 leading-relaxed">
+                <div className="bg-white dark:bg-gray-900 rounded-xl p-8 text-gray-700 dark:text-gray-300 leading-relaxed">
                     <p className="mb-6 font-medium">Re: {result.userSubject}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
                         {result.content}
@@ -149,6 +143,15 @@ export const SimulationResult = () => {
                         </div>
                     </div>
                 )}
+
+                <div className="mt-8 flex justify-center">
+                    <button
+                        onClick={() => navigate('/app/simulation')}
+                        className="px-6 py-3 bg-p-blue-primary text-white font-bold rounded-lg hover:bg-blue-600 transition-colors"
+                    >
+                        목록으로
+                    </button>
+                </div>
             </section>
         </div>
     );

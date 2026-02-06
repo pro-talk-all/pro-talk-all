@@ -46,7 +46,9 @@ export const SimulationPage = () => {
         if (!simulation) return;
 
         if (simulation.type === 'mail') {
-            navigate(`/app/simulation/mail/${id}`);
+            navigate(`/app/simulation/mail/${id}`, {
+                state: { category: simulation.category },
+            });
         } else {
             // TODO: Implement other simulation types
             console.log('Other simulation types not yet implemented');

@@ -1,23 +1,34 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Monitor } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Monitor } from 'lucide-react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { simulationApi, type ScenarioDetailResponseDto, type SimulationRequestDto } from '@/features/simulation/api/simulationApi';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 import { MailFormDefault } from '@/features/simulation/components/MailFormDefault';
 import { MailFormNaver } from '@/features/simulation/components/MailFormNaver';
 import { MailFormGmail } from '@/features/simulation/components/MailFormGmail';
 import { MailFormOutlook } from '@/features/simulation/components/MailFormOutlook';
+import { BackButton } from '@/shared/ui/back-button';
 
 type Theme = 'default' | 'naver' | 'gmail' | 'outlook';
 
 export const MailSimulation = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { scenarioId } = useParams<{ scenarioId: string }>();
 
     const [scenario, setScenario] = useState<ScenarioDetailResponseDto | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [theme, setTheme] = useState<Theme>('default');
+
+    const stateCategory = (location.state as { category?: string } | null)?.category;
+    const displayCategory = scenario?.category ?? stateCategory;
+    const categoryLabelMap: Record<string, string> = {
+        STUDENT: '대학생활',
+        NEW_EMPLOYEE: '신입사원',
+        COMPANY: '회사생활',
+    };
+    const categoryLabel = displayCategory ? (categoryLabelMap[displayCategory] ?? displayCategory) : null;
 
     // Form state
     const [to, setTo] = useState<string[]>([]);
@@ -167,13 +178,7 @@ export const MailSimulation = () => {
         <div className="w-full">
             <div>
                 <div className="mb-5 flex items-center justify-between">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="flex items-center gap-1 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-sm font-medium bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 transition-colors"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        목록으로
-                    </button>
+                    <BackButton onClick={() => navigate(-1)} />
 
                     {/* Theme Selector */}
                     <div className="flex items-center gap-2">
@@ -184,7 +189,7 @@ export const MailSimulation = () => {
                         <select
                             value={theme}
                             onChange={(e) => setTheme(e.target.value as Theme)}
-                            className="bg-white dark:bg-card-dark border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm rounded-md px-2 py-1 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none h-8 w-32 cursor-pointer"
+                            className="bg-white dark:bg-card-dark border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm rounded-md pl-2 pr-8 py-1 focus:ring-2 focus:ring-p-blue-primary focus:border-p-blue-primary outline-none h-8 w-32 cursor-pointer"
                         >
                             <option value="default">기본</option>
                             <option value="naver">N사 메일</option>
@@ -194,24 +199,26 @@ export const MailSimulation = () => {
                     </div>
                 </div>
 
-                <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 mb-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                <div className="bg-gray-100 rounded-xl p-6 mb-6 shadow-sm border border-gray-200">
                     <div className="flex items-center gap-3 mb-4">
-                        <span className="bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-xs font-bold px-2 py-1 rounded">
-                            {scenario.category}
-                        </span>
-                        <h2 className="text-xl font-bold text-gray-800 dark:text-white">{scenario.title}</h2>
+                        {categoryLabel && (
+                            <span className="bg-p-white border border-b border-gray-200 text-gray-700 text-sm font-bold px-3 py-1.5 rounded-md">
+                                {categoryLabel}
+                            </span>
+                        )}
+                        <h2 className="text-xl font-bold text-gray-800">{scenario.title}</h2>
                     </div>
-                    <div className="bg-white dark:bg-card-dark rounded-lg p-6 shadow-sm border border-gray-100 dark:border-gray-600">
+                    <div className="bg-white rounded-lg p-6 border border-b border-gray-200">
                         <div className="mb-6">
-                            <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-lg">제시 상황</h3>
-                            <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+                            <h3 className="font-bold text-gray-900 mb-2 text-lg">제시 상황</h3>
+                            <p className="text-gray-600 text-sm leading-relaxed">
                                 {scenario.description}
                             </p>
                         </div>
-                        <hr className="border-gray-100 dark:border-gray-600 mb-6" />
+                        <hr className="border-gray-100 mb-6" />
                         <div>
-                            <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-lg">요구사항</h3>
-                            <ul className="text-gray-600 dark:text-gray-300 text-sm space-y-1">
+                            <h3 className="font-bold text-gray-900 mb-2 text-lg">요구사항</h3>
+                            <ul className="text-gray-600 text-sm space-y-1">
                                 {scenario.instruction?.map((req, index) => (
                                     <li key={index}>{req}</li>
                                 ))}

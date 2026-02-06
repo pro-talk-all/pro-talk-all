@@ -24,6 +24,7 @@ const mapDeckToVocabulary = (deck: DeckSearchResponseDto, currentUserName?: stri
     score: deck.passed ? Math.round(((deck.correctCount || 0) / deck.totalWordCount) * 100) : undefined,
 
     isCompany: deck.deckType === 'SHARED',
+    isPrivate: deck.deckType === 'PRIVATE',
     completionCriteria: deck.deckReqStudyCount,
   };
 };
@@ -102,7 +103,7 @@ export function MyVocabularyPage() {
   return (
     <div className="w-full">
       <div className="flex justify-between items-start mb-4">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-p-blue-light rounded-lg flex items-center justify-center">
                 <svg className="w-5 h-5 text-p-blue-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -122,12 +123,24 @@ export function MyVocabularyPage() {
       </div>
       <p className="text-p-gray-6 font-medium mb-12">공부할 단어장을 선택하세요.</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 pb-10 ">
-        {vocabularies.map((vocab) => (
-          <VocabularyCard key={vocab.id} data={vocab} onClick={handleClick} />
-        ))}
-        {/*<AddVocabularyCard onClick={handleGoToAllVocab} />*/}
-      </div>
+      {vocabularies.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 pb-10 ">
+          {vocabularies.map((vocab) => (
+            <VocabularyCard key={vocab.id} data={vocab} onClick={handleClick} />
+          ))}
+          {/*<AddVocabularyCard onClick={handleGoToAllVocab} />*/}
+        </div>
+      ) : (
+        <div className="w-full flex flex-col items-center justify-center text-gray-400 gap-4 py-16">
+          <p className="text-lg font-medium text-gray-500">단어장 구독하러 가기</p>
+          <button
+            onClick={handleGoToAllVocab}
+            className="px-6 py-3 bg-p-blue-primary text-white font-bold rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            전체 단어장 보기
+          </button>
+        </div>
+      )}
 
       {/* 모달 조건부 렌더링 */}
       {selectedVocab && (
@@ -140,4 +153,3 @@ export function MyVocabularyPage() {
     </div>
   );
 }
-

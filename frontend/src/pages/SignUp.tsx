@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { User, Building2, AlertCircle } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from "@/shared/api/axiosInstance";
 import axios from 'axios';
+import { toast } from 'sonner';
 import './SignUp.css';
 import { Header } from "@shared/ui/layout";
+import { companyApi } from '@/features/company/api/companyApi';
+import type { CompanyDto } from '@/features/company/types/company.types';
 
 // ============================================
 // TypeScript 타입 정의
@@ -55,6 +58,10 @@ export default function SignUp() {
     const [companyName, setCompanyName] = useState('');
     // 직급 입력값 (기업회원 전용, 선택사항)
     const [rankName, setRankName] = useState('');
+    // 기업 목록 (자동완성용)
+    const [companies, setCompanies] = useState<CompanyDto[]>([]);
+    const [isCompanyListLoading, setIsCompanyListLoading] = useState(false);
+    const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
 
     // -----------------------------------------
     // 이메일 인증 상태 (Email Verification State)
@@ -187,6 +194,56 @@ export default function SignUp() {
         }, 500);
     };
 
+    useEffect(() => {
+        const fetchCompanies = async () => {
+            if (memberType !== 'corporate') return;
+            if (companies.length > 0) return;
+
+            try {
+                setIsCompanyListLoading(true);
+                const response = await companyApi.getCompanies();
+                setCompanies(response.companies ?? []);
+            } catch (error) {
+                console.error('기업 목록 조회 실패:', error);
+            } finally {
+                setIsCompanyListLoading(false);
+            }
+        };
+
+        fetchCompanies();
+    }, [memberType, companies.length]);
+
+    const filteredCompanies = useMemo(() => {
+        const keyword = companyName.trim().toLowerCase();
+        if (!keyword) return [];
+        return companies
+            .filter((company) => company.companyName.toLowerCase().includes(keyword))
+            .slice(0, 8);
+    }, [companyName, companies]);
+
+    const renderCompanyName = (name: string) => {
+        const keyword = companyName.trim();
+        if (!keyword) return name;
+        const lowerName = name.toLowerCase();
+        const lowerKeyword = keyword.toLowerCase();
+        const idx = lowerName.indexOf(lowerKeyword);
+        if (idx === -1) return name;
+
+        return (
+            <span>
+                {name.slice(0, idx)}
+                <span className="text-p-blue-primary font-bold">{name.slice(idx, idx + keyword.length)}</span>
+                {name.slice(idx + keyword.length)}
+            </span>
+        );
+    };
+
+    const handleSelectCompany = (name: string) => {
+        setCompanyName(name);
+        setIsCompanyDropdownOpen(false);
+        if (errors.companyName) setErrors(prev => ({ ...prev, companyName: '' }));
+    };
+
     // -----------------------------------------
     // 폼 제출 핸들러
     // -----------------------------------------
@@ -260,7 +317,7 @@ export default function SignUp() {
             );
 
             if (response.data.code === 'SUCCESS') {
-                alert('회원가입이 완료되었습니다. 로그인 페이지로 이동합니다.');
+                toast.success('회원가입이 완료되었습니다. 로그인 페이지로 이동합니다.');
                 navigate('/login');
             }
         } catch (err: any) {
@@ -287,11 +344,11 @@ export default function SignUp() {
     // 컴포넌트 렌더링
     // -----------------------------------------
     return (
-        <div className="signup-page-wrapper bg-background-light font-sans">
+        <div className="signup-page-wrapper bg-[#EFEFEF] font-sans">
             <Header />
-            <main className="signup-card bg-card-light w-full max-w-4xl rounded-xl shadow-custom border border-gray-100">
+            <main className="signup-card bg-p-white w-full max-w-4xl rounded-xl shadow-custom border border-gray-100">
                 {/* 페이지 타이틀 */}
-                <h1 className="signup-title text-3xl font-bold text-text-light tracking-tight text-left">
+                <h1 className="signup-title text-3xl font-bold text-text-light tracking-tight text-left font-nexon">
                     회원가입
                 </h1>
 
@@ -496,7 +553,46 @@ export default function SignUp() {
                                             기업명
                                             {errors.companyName && <span className="text-xs text-red-600 ml-2 font-normal">{errors.companyName}</span>}
                                         </label>
-                                        <input id="company_name" name="company_name" type="text" value={companyName} onChange={(e) => { setCompanyName(e.target.value); if (errors.companyName) setErrors(prev => ({ ...prev, companyName: '' })); }} placeholder="기업명을 입력해 주세요" className={`w-full px-4 py-3 rounded-lg border ${errors.companyName ? 'border-red-500' : 'border-gray-300'} bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none text-sm`} />
+                                        <div className="relative">
+                                            <input
+                                                id="company_name"
+                                                name="company_name"
+                                                type="text"
+                                                value={companyName}
+                                                onChange={(e) => {
+                                                    setCompanyName(e.target.value);
+                                                    setIsCompanyDropdownOpen(true);
+                                                    if (errors.companyName) setErrors(prev => ({ ...prev, companyName: '' }));
+                                                }}
+                                                onFocus={() => setIsCompanyDropdownOpen(true)}
+                                                onBlur={() => {
+                                                    setTimeout(() => setIsCompanyDropdownOpen(false), 150);
+                                                }}
+                                                placeholder="기업명을 입력해 주세요"
+                                                className={`w-full px-4 py-3 rounded-lg border ${errors.companyName ? 'border-red-500' : 'border-gray-300'} bg-white text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-shadow outline-none text-sm`}
+                                            />
+
+                                            {isCompanyDropdownOpen && (companyName.trim().length > 0) && (
+                                                <div className="absolute z-20 mt-2 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto">
+                                                    {isCompanyListLoading ? (
+                                                        <div className="px-4 py-3 text-sm text-gray-400">검색 중...</div>
+                                                    ) : filteredCompanies.length > 0 ? (
+                                                        filteredCompanies.map((company) => (
+                                                            <button
+                                                                key={company.companyId}
+                                                                type="button"
+                                                                onMouseDown={() => handleSelectCompany(company.companyName)}
+                                                                className="w-full text-left px-4 py-2.5 hover:bg-blue-50 text-sm text-gray-700"
+                                                            >
+                                                                {renderCompanyName(company.companyName)}
+                                                            </button>
+                                                        ))
+                                                    ) : (
+                                                        <div className="px-4 py-3 text-sm text-gray-400">검색 결과가 없습니다.</div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                     <div className="space-y-2">
                                         <label className="block text-sm font-medium text-gray-800 text-left" htmlFor="rank_name">
@@ -528,3 +624,4 @@ export default function SignUp() {
         </div>
     );
 };
+

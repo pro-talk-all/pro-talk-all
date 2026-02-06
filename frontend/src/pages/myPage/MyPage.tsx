@@ -6,10 +6,12 @@ import { simulationApi } from "@/features/simulation/api/simulationApi";
 import type { SimulationResultResponseDto } from "@/features/simulation/api/simulationApi";
 import { SimulationCard, UserInfoSection } from './components';
 import { SimulationDetailModal } from './components/SimulationDetailModal';
+import { useNavigate } from 'react-router-dom';
 
 export default function MyPage() {
     // 사용자 정보 (Zustand Store에서 사용자 정보 가져오기 - 로그인 시 로드)
     const userInfo = useAuthStore((state) => state.userInfo);
+    const navigate = useNavigate();
 
     const [selectedSimulAttemptId, setSelectedSimulAttemptId] = useState<string | null>(null);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -149,8 +151,16 @@ export default function MyPage() {
                                 />
                             ))
                         ) : (
-                            <div className="text-center text-gray-500 py-8">
-                                {selectedDate ? "해당 날짜의 기록이 없습니다." : "시뮬레이션 기록이 없습니다."}
+                            <div className="flex flex-col items-center justify-center py-8 gap-4">
+                                <p className="text-center text-gray-500">
+                                    {selectedDate ? "해당 날짜의 기록이 없습니다." : "시뮬레이션 기록이 없습니다."}
+                                </p>
+                                <button
+                                    onClick={() => navigate('/app/simulation')}
+                                    className="px-6 py-3 bg-p-blue-primary text-white font-bold rounded-lg hover:bg-blue-600 transition-colors"
+                                >
+                                    시뮬레이션 하러가기
+                                </button>
                             </div>
                         )}
                     </div>

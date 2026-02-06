@@ -68,7 +68,7 @@ export const VocabularyCard = ({ data, onClick }: VocabularyCardPops) => {
           <div className="w-full h-8 flex items-center justify-start">
             <div
               className=" w-1/2 py-1 text-[10pt] font-light rounded-full text-center text-white border border-white">
-              수료 기준 : {completionCriteria}
+              수료 기준 {completionCriteria}
             </div>
           </div>
         )}

@@ -4,6 +4,7 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.response.StudyWordResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.UserWordCardEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.enums.CardStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -78,6 +79,11 @@ public interface UserWordCardRepository extends JpaRepository<UserWordCardEntity
     );
 
     List<UserWordCardEntity> findAllByUserDeckSubscription_SubscriptionId(UUID userDeckSubscriptionSubscriptionId);
+
+    List<UserWordCardEntity> findAllByUserDeckSubscription_SubscriptionIdAndStatus(
+        UUID userDeckSubscriptionSubscriptionId,
+        CardStatus status
+    );
 
     @Query("""
     SELECT uwc.word.wordId

@@ -80,13 +80,13 @@ export const Header = ({ userType: initialUserType }: HeaderProps) => {
           <>
             <Button
               onClick={() => navigate('/login')}
-              className="text-gray-600 hover:text-blue-600 font-medium text-sm bg-transparent hover:bg-transparent"
+              className="px-4 py-2 rounded-full text-sm font-bold bg-white text-p-blue-primary border border-p-blue-primary hover:bg-p-blue-light transition-colors h-auto"
             >
               로그인
             </Button>
             <Button
               onClick={() => navigate('/signup')}
-              className="px-4 py-2 bg-black text-white rounded-full text-sm font-bold hover:bg-gray-800 transition-colors h-auto"
+              className="px-4 py-2 bg-p-blue-primary text-white rounded-full text-sm font-bold hover:bg-p-blue-primary transition-colors h-auto"
             >
               회원가입
             </Button>
