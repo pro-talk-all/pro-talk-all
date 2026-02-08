@@ -17,6 +17,10 @@ interface YearlyCalendarProps {
     studiedLogs?: DailyStudyLog[];
     /** 연도 변경 시 호출되는 콜백 함수 */
     onYearChange?: (year: number) => void;
+    /** 날짜 클릭 시 호출되는 콜백 함수 */
+    onDateClick?: (date: Date) => void;
+    /** 선택된 날짜 (하이라이트 표시용) */
+    selectedDate?: Date | null;
     /** 추가 CSS 클래스 */
     className?: string;
 }
@@ -53,6 +57,19 @@ const isToday = (date: Date) => {
         date.getMonth() === today.getMonth() &&
         today.getDate() === date.getDate();
 };
+
+/**
+ * 특정 날짜가 미래인지 확인
+ * @param date - 확인할 날짜
+ * @returns 미래이면 true
+ */
+const isFuture = (date: Date) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return date > today;
+};
+
+
 
 /**
  * 해당 반기(6개월)의 모든 주(Week)를 계산하여 2차원 배열로 반환
@@ -116,6 +133,8 @@ function YearlyCalendar({
     year: propYear,
     studiedLogs = [],
     onYearChange,
+    onDateClick,
+    selectedDate,
     className = ""
 }: YearlyCalendarProps) {
     // 현재 날짜 기준으로 초기값 설정
@@ -314,10 +333,18 @@ function YearlyCalendar({
                         <div className="flex" style={{ gap: `${BLOCK_MARGIN}px` }}>
                             {weeks.map((week, weekIdx) => (
                                 <div key={weekIdx} className="flex flex-col" style={{ gap: `${BLOCK_MARGIN}px` }}>
+
+
+
                                     {week.map((date, dayIdx) => {
                                         const inHalf = isInHalf(date);
                                         const level = getStudyLevel(date, studiedLogs);
                                         const today = isToday(date);
+                                        const future = isFuture(date);
+                                        const isSelected = selectedDate &&
+                                            date.getFullYear() === selectedDate.getFullYear() &&
+                                            date.getMonth() === selectedDate.getMonth() &&
+                                            date.getDate() === selectedDate.getDate();
 
                                         const dateStr = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
                                         const log = studiedLogs.find(l => l.date === dateStr.replace(/\./g, '-'));
@@ -326,18 +353,26 @@ function YearlyCalendar({
                                         return (
                                             <div
                                                 key={dayIdx}
+                                                onClick={() => {
+                                                    if (inHalf && !future && onDateClick) {
+                                                        onDateClick(date);
+                                                    }
+                                                }}
                                                 className={`
-                                                    transition-colors cursor-default
+                                                    transition-all relative
                                                     ${!inHalf ? 'opacity-0' : ''}
-                                                    ${inHalf ? getLevelColor(level) : ''}
-                                                    ${inHalf && today ? 'ring-2 ring-[#3A78E9] ring-offset-1' : ''}
+                                                    ${inHalf ? (future ? 'bg-gray-300' : getLevelColor(level)) : ''}
+                                                    ${inHalf && today && !isSelected ? 'ring-2 ring-[#3A78E9] ring-offset-1' : ''}
+                                                    ${inHalf && isSelected ? 'ring-2 ring-gray-900 ring-offset-2 z-10' : ''}
+                                                    ${inHalf && !future && !isSelected && onDateClick ? 'cursor-pointer hover:ring-2 hover:ring-gray-300 hover:ring-offset-1' : ''}
+                                                    ${inHalf && !future && isSelected ? 'cursor-pointer' : 'cursor-default'}
                                                 `}
                                                 style={{
                                                     width: `${BLOCK_SIZE}px`,
                                                     height: `${BLOCK_SIZE}px`,
                                                     borderRadius: `${BLOCK_RADIUS}px`
                                                 }}
-                                                title={inHalf ? `${dateStr} (${count} activities)` : ''}
+                                                title={inHalf ? (future ? 'Future' : `${dateStr} (${count} activities)`) : ''}
                                             />
                                         );
                                     })}
