@@ -70,7 +70,7 @@ export default function HomePage() {
                 .animate-marquee {
                     display: flex;
                     flex-shrink: 0;
-                    animation: marquee 50s linear infinite;
+                    animation: marquee 120s linear infinite;
                 }
                 
                 .text-primary { color: #3A78E9; }
