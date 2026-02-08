@@ -84,9 +84,6 @@ export interface SimulationResultDetailResponseDto {
     evaluationScore?: EvaluationScoreDto;
 }
 
-// Duplicate EvaluationScoreDto removed
-
-
 export interface ScenarioRequestParams {
     category?: string;
     channel?: string;
