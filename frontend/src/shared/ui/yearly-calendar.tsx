@@ -361,7 +361,7 @@ function YearlyCalendar({
                                                 className={`
                                                     transition-all relative
                                                     ${!inHalf ? 'opacity-0' : ''}
-                                                    ${inHalf ? (future ? 'bg-gray-300' : getLevelColor(level)) : ''}
+                                                    ${inHalf ? (future ? 'bg-gray-100' : getLevelColor(level)) : ''}
                                                     ${inHalf && today && !isSelected ? 'ring-2 ring-[#3A78E9] ring-offset-1' : ''}
                                                     ${inHalf && isSelected ? 'ring-2 ring-gray-900 ring-offset-2 z-10' : ''}
                                                     ${inHalf && !future && !isSelected && onDateClick ? 'cursor-pointer hover:ring-2 hover:ring-gray-300 hover:ring-offset-1' : ''}
