@@ -4,13 +4,13 @@ import { Header } from "@/shared/ui/layout/Header";
 import {
   ArrowRight,
   ChevronDown,
-  Copy, 
+  Copy,
   CheckCircle2,
   BookOpen,
   Sparkles,
   Target,
   TrendingUp,
-  Github,   
+  Github,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -57,14 +57,20 @@ export default function HomePage() {
                 }
                 
                 @keyframes marquee {
-                    from { transform: translateX(0); }
-                    to { transform: translateX(-50%); }
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-100%); }
+                }
+                .marquee-container {
+                    display: flex;
+                    width: max-content;
+                }
+                .marquee-container:hover .animate-marquee {
+                    animation-play-state: paused;
                 }
                 .animate-marquee {
-                    animation: marquee 30s linear infinite;
-                }
-                .animate-marquee:hover {
-                    animation-play-state: paused;
+                    display: flex;
+                    flex-shrink: 0;
+                    animation: marquee 50s linear infinite;
                 }
                 
                 .text-primary { color: #3A78E9; }
@@ -100,15 +106,15 @@ export default function HomePage() {
               <h1 className="font-title text-5xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-6 ">
                 사회초년생을 위한{" "}
                 <br />
-                <span style={{ color: "#3A78E9" }}>비즈니스 언어</span> 
+                <span style={{ color: "#3A78E9" }}>비즈니스 언어</span>
                 <br />
                 완전 정복
               </h1>
               <p className="font-body text-lg text-slate-600 dark:text-slate-400 mb-8 leading-relaxed max-w-lg">
-                '금일', 'TBD' 같은 어려운 직장 용어가 낯설으신가요? 
+                '금일', 'TBD' 같은 어려운 직장 용어가 낯설으신가요?
                 <br />
-                AI기반 메일 교정과 단어장 학습으로 자신감 있는 비즈니스 
-                <br/>
+                AI기반 메일 교정과 단어장 학습으로 자신감 있는 비즈니스
+                <br />
                 커뮤니케이션을 시작하세요.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
@@ -149,7 +155,7 @@ export default function HomePage() {
                     <ArrowRight className="ml-2 w-5 h-5" />
                   </button>
                 )}
-                <button 
+                <button
                   onClick={() => document.getElementById('features-section')?.scrollIntoView({ behavior: 'smooth' })}
                   className="inline-flex items-center justify-center px-6 py-4 text-base font-medium text-slate-700 dark:text-slate-200 transition-all duration-200 bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800 rounded-full border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                 >
@@ -188,11 +194,11 @@ export default function HomePage() {
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700">
                     <p className="font-body text-slate-800 dark:text-slate-200 font-medium text-sm leading-relaxed">
-                      어제 말씀드린 건 내일 오전까지 <span className="text-red-500 font-bold">품의</span> 올려주시고<br/>
-                      이해관계자분들 <span className="text-red-500 font-bold">FYI</span> 부탁드립니다.<br/><br/>
-                      메일 보내실 때 박 대리님은 <span className="text-red-500 font-bold">CC</span>해주시고,<br/>
-                      최 과장님은 <span className="text-red-500 font-bold">BCC</span> 하는 것 잊지 마세요.<br/><br/>
-                      컨펌 받으시면 <span className="text-red-500 font-bold">금일</span>내로 회신 주세요.<br/>
+                      어제 말씀드린 건 내일 오전까지 <span className="text-red-500 font-bold">품의</span> 올려주시고<br />
+                      이해관계자분들 <span className="text-red-500 font-bold">FYI</span> 부탁드립니다.<br /><br />
+                      메일 보내실 때 박 대리님은 <span className="text-red-500 font-bold">CC</span>해주시고,<br />
+                      최 과장님은 <span className="text-red-500 font-bold">BCC</span> 하는 것 잊지 마세요.<br /><br />
+                      컨펌 받으시면 <span className="text-red-500 font-bold">금일</span>내로 회신 주세요.<br />
                     </p>
                   </div>
                   <div className="mt-4 flex gap-2 flex-wrap">
@@ -240,11 +246,11 @@ export default function HomePage() {
                     }}
                   >
                     <p className="font-body text-slate-800 dark:text-slate-100 font-medium text-sm leading-relaxed">
-                      <span className="text-green-600 font-bold">품의</span> = 결재 요청서 제출<br/>
-                      <span className="text-green-600 font-bold">FYI</span> = 참고용 정보 공유 (For Your Information)<br/>
-                      <span className="text-green-600 font-bold">CC</span> = 참조 (메일 수신자 공개)<br/>
-                      <span className="text-green-600 font-bold">BCC</span> = 숨은 참조 (메일 수신자 비공개)<br/>
-                      <span className="text-green-600 font-bold">금일</span> = 오늘<br/>
+                      <span className="text-green-600 font-bold">품의</span> = 결재 요청서 제출<br />
+                      <span className="text-green-600 font-bold">FYI</span> = 참고용 정보 공유 (For Your Information)<br />
+                      <span className="text-green-600 font-bold">CC</span> = 참조 (메일 수신자 공개)<br />
+                      <span className="text-green-600 font-bold">BCC</span> = 숨은 참조 (메일 수신자 비공개)<br />
+                      <span className="text-green-600 font-bold">금일</span> = 오늘<br />
                     </p>
                   </div>
                   <div className="mt-4 flex items-center justify-between">
@@ -263,7 +269,7 @@ export default function HomePage() {
                       className="font-body text-xs font-semibold hover:underline"
                       style={{ color: "#3A78E9" }}
                     >
-                      
+
                     </button>
                   </div>
                 </div>
@@ -287,33 +293,37 @@ export default function HomePage() {
           사회초년생들이 가장 어려워하는 비즈니스 용어
         </p>
         <div className="relative w-full overflow-hidden">
-          <div className="flex animate-marquee whitespace-nowrap">
+          <div className="marquee-container">
             {/* 첫 번째 세트 */}
-            <span className="font-title font-bold text-lg mx-8 opacity-90">지양 · 지향</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">재가 · 반려</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">기안 · 품의</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">R&R · T&M</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">ASAP · TBD</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">CC · BCC</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">얼라인 · 싱크</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">디벨롭 · 러프</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">금일 · 익일</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">사안 · F/U</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">귀사 · 폐사</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">FYR · FYI</span>
+            <div className="animate-marquee whitespace-nowrap">
+              <span className="font-title font-bold text-lg mx-8 opacity-90">지양 · 지향</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">재가 · 반려</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">기안 · 품의</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">R&R · T&M</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">ASAP · TBD</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">CC · BCC</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">얼라인 · 싱크</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">디벨롭 · 러프</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">금일 · 익일</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">사안 · F/U</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">귀사 · 폐사</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">FYR · FYI</span>
+            </div>
             {/* 두 번째 세트 (무한 스크롤을 위한 복제) */}
-            <span className="font-title font-bold text-lg mx-8 opacity-90">지양 · 지향</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">재가 · 반려</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">기안 · 품의</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">R&R · T&M</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">ASAP · TBD</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">CC · BCC</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">얼라인 · 싱크</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">디벨롭 · 러프</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">금일 · 익일</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">사안 · F/U</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">귀사 · 폐사</span>
-            <span className="font-title font-bold text-lg mx-8 opacity-90">FYR · FYI</span>
+            <div className="animate-marquee whitespace-nowrap" aria-hidden="true">
+              <span className="font-title font-bold text-lg mx-8 opacity-90">지양 · 지향</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">재가 · 반려</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">기안 · 품의</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">R&R · T&M</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">ASAP · TBD</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">CC · BCC</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">얼라인 · 싱크</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">디벨롭 · 러프</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">금일 · 익일</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">사안 · F/U</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">귀사 · 폐사</span>
+              <span className="font-title font-bold text-lg mx-8 opacity-90">FYR · FYI</span>
+            </div>
           </div>
         </div>
       </section>
@@ -405,7 +415,7 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div 
+                <div
                   className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-8"
                   style={{
                     backgroundImage: "url('/image.png')",
@@ -445,8 +455,8 @@ export default function HomePage() {
               </h3>
               <p className="font-body text-lg text-slate-600 dark:text-slate-400 mb-6 font-medium">
                 학습한 용어 수, 퀴즈 정답률 등 나만의 학습
-                기록을 분석하고 
-                <br/>부족한 영역을 집중 학습할 수 있습니다.
+                기록을 분석하고
+                <br />부족한 영역을 집중 학습할 수 있습니다.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-start">
