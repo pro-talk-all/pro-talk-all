@@ -25,7 +25,11 @@ pipeline {
         GMS_API_URL            = credentials('gms-api-url')
         GMS_API_FEEDBACK       = credentials('gms-api-feedback')
 
+
         TURN_SECRET            = credentials('turn-secret')
+
+        // SSL Certificate Path (Server Persistence)
+        SSL_PATH               = '/home/ubuntu/ssl-certs'
     }
 
     stages {
@@ -62,6 +66,9 @@ pipeline {
                     echo "GMS_API_KEY=$GMS_API_KEY" >> .env
                     echo "GMS_API_URL=$GMS_API_URL" >> .env
                     echo "GMS_API_URL_FEEDBACK=$GMS_API_FEEDBACK" >> .env
+
+                    # SSL Certificate Path
+                    echo "SSL_PATH=$SSL_PATH" >> .env
 
                     # JWT Secret Key
                     echo "Checking JWT_SECRET file at: $JWT_SECRET"
@@ -104,7 +111,7 @@ pipeline {
                         # docker compose down --remove-orphans || true # NEVER RUN DOWN (Kills Jenkins)
                         echo "Skipping docker compose down to protect Jenkins."
                     fi
-                    
+
                     # DB 데이터 초기화 로직 유지 (필요 시 주석 제거)
                     # echo "🧹 Removing DB data volume using Docker..."
                     # docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data
