@@ -12,5 +12,6 @@ import java.util.UUID;
 public interface OjtCertificationRepository extends JpaRepository<OjtCertificationEntity, UUID> {
 
     Optional<List<OjtCertificationEntity>> findAllByUserId(UUID userId);
+    OjtCertificationEntity findByUserId(UUID userId);
 
 }
