@@ -24,6 +24,8 @@ pipeline {
         GMS_API_KEY            = credentials('gms-api-key')
         GMS_API_URL            = credentials('gms-api-url')
         GMS_API_FEEDBACK       = credentials('gms-api-feedback')
+
+        TURN_SECRET            = credentials('turn-secret')
     }
 
     stages {
@@ -99,21 +101,21 @@ pipeline {
                     echo "🧹 Cleaning up old containers..."
 
                     if docker compose version > /dev/null 2>&1; then
-                        docker compose down || true
-                    else
-                        docker-compose down || true
+                        # docker compose down --remove-orphans || true # NEVER RUN DOWN (Kills Jenkins)
+                        echo "Skipping docker compose down to protect Jenkins."
                     fi
                     
-                    # DB 데이터 초기화 (권한 문제 방지를 위해 Docker를 이용해 Root 권한으로 삭제)
-                    echo "🧹 Removing DB data volume using Docker..."
-                    docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data
+                    # DB 데이터 초기화 로직 유지 (필요 시 주석 제거)
+                    # echo "🧹 Removing DB data volume using Docker..."
+                    # docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data
 
-                    docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
+                    # 충돌 방지를 위해 앱 컨테이너만 명시적으로 삭제 (Jenkins 제외)
+                    docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot protalk_coturn || true
 
 
-                    # 2. 새로 빌드하고 실행
-                    echo "🔥 Starting new containers..."
-                    SERVICES="db redis backend frontend nginx certbot"
+                    # 2. 새로 빌드하고 실행 (Jenkins 제외하고 실행)
+                    echo "🔥 Starting new containers (excluding Jenkins)..."
+                    SERVICES="db redis backend frontend nginx certbot coturn"
 
                     if docker compose version > /dev/null 2>&1; then
                         docker compose up -d --build $SERVICES
@@ -168,7 +170,13 @@ pipeline {
 
         stage('Cleanup') {
             steps {
-                sh 'docker image prune -f'
+                script {
+                    sh '''
+                        echo "🧹 Smart Cleanup Started..."
+                        docker image prune -f || true
+                        echo "✨ Cleanup completed (Active containers are safe)."
+                    '''
+                }
             }
         }
     }
