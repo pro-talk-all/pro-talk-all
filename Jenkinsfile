@@ -174,10 +174,8 @@ pipeline {
                 script {
                     sh '''
                         echo "🧹 Smart Cleanup Started..."
-                        docker compose down --remove-orphans || true
-                        docker ps -a --filter "name=protalk_" -q | xargs -r docker rm -f
-                        
-                        echo "✨ All protalk containers cleaned."
+                        docker image prune -f || true
+                        echo "✨ Cleanup completed (Active containers are safe)."
                     '''
                 }
             }
