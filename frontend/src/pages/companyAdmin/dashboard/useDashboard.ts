@@ -108,7 +108,7 @@ const mapEmployeeToData = async (
 
   return {
     id: employee.userId,
-    employeeId: employee.userId.slice(0, 8),
+    employeeId: employee.userId,
     name: employee.name,
     progress: progress?.totalScore ?? 0,
     comprehension: learningStats?.scoreComprehension ?? 0, // Use learningStats directly
@@ -211,6 +211,7 @@ export function useDashboard() {
               });
             }
 
+            console.log(`Debug useDashboard: emp.userId for learningStatisticsApi = ${emp.userId}, type = ${typeof emp.userId}`);
             try {
               const learningStatsResponse = await learningStatisticsApi.getLearningStatistics(emp.userId);
               learningStatisticsMap.set(emp.userId, learningStatsResponse);
