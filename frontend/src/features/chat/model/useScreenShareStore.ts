@@ -16,6 +16,11 @@ interface ScreenShareState {
 const STUN_SERVERS = {
     iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
+        {
+            urls: 'turn:protalkall.site:3478',
+            username: 'kurento', // TODO: Fetch dynamic credentials from Backend API
+            credential: 'password',
+        }
     ],
 };
 
@@ -44,7 +49,7 @@ export const useScreenShareStore = create<ScreenShareState>((set, get) => ({
     },
 
     startConnection: (roomId, sendSignal) => {
-         // Close existing
+        // Close existing
         get().closeConnection();
 
         const pc = new RTCPeerConnection(STUN_SERVERS);
@@ -82,7 +87,7 @@ export const useScreenShareStore = create<ScreenShareState>((set, get) => ({
             stream.getTracks().forEach(track => pc.addTrack(track, stream));
 
             stream.getVideoTracks()[0].onended = () => {
-                 get().closeConnection();
+                get().closeConnection();
             };
 
             pc.onicecandidate = (event) => {

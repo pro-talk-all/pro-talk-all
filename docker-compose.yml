@@ -27,6 +27,32 @@ services:
     networks:
       - protalk-net
 
+  # Coturn (TURN Server)
+  coturn:
+    image: coturn/coturn
+    container_name: protalk_coturn
+    restart: always
+    ports:
+      - "3478:3478/tcp"
+      - "3478:3478/udp"
+      - "50000-50100:50000-50100/udp" # Limited range to prevent Docker freeze
+    environment:
+      - TURN_SECRET=${TURN_SECRET} # Jenkinsfile/env_file must provide this
+      - REALM=protalkall.site
+      - MIN_PORT=50000
+      - MAX_PORT=50100
+    command:
+      - -n
+      - --log-file=stdout
+      - --external-ip=$(detect-external-ip)
+      - --min-port=50000
+      - --max-port=50100
+      - --realm=protalkall.site
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET}
+    networks:
+      - protalk-net
+
   # MySQL Database
   db:
     image: mysql:8.0.23

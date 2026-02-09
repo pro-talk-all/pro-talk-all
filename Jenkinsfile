@@ -24,6 +24,9 @@ pipeline {
         GMS_API_KEY            = credentials('gms-api-key')
         GMS_API_URL            = credentials('gms-api-url')
         GMS_API_FEEDBACK       = credentials('gms-api-feedback')
+
+        // TURN Server Secret (for secure auth)
+        TURN_SECRET            = credentials('turn-secret-key')
     }
 
     stages {
@@ -99,21 +102,21 @@ pipeline {
                     echo "🧹 Cleaning up old containers..."
 
                     if docker compose version > /dev/null 2>&1; then
-                        docker compose down || true
+                        docker compose down --remove-orphans || true
                     else
-                        docker-compose down || true
+                        docker-compose down --remove-orphans || true
                     fi
                     
                     # DB 데이터 초기화 (권한 문제 방지를 위해 Docker를 이용해 Root 권한으로 삭제)
-                    echo "🧹 Removing DB data volume using Docker..."
-                    docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data
+                    # echo "🧹 Removing DB data volume using Docker..."
+                    # docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data
 
-                    docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
+                    # docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
 
 
                     # 2. 새로 빌드하고 실행
                     echo "🔥 Starting new containers..."
-                    SERVICES="db redis backend frontend nginx certbot"
+                    SERVICES="db redis backend frontend nginx certbot coturn"
 
                     if docker compose version > /dev/null 2>&1; then
                         docker compose up -d --build $SERVICES
