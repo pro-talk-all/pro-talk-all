@@ -84,14 +84,6 @@ export interface SimulationResultDetailResponseDto {
     evaluationScore?: EvaluationScoreDto;
 }
 
-export interface EvaluationScoreDto {
-    scoreComprehension: number;
-    scoreAccuracy: number;
-    scoreEtiquette: number;
-    scoreExpression: number;
-    scoreClarity: number;
-}
-
 export interface ScenarioRequestParams {
     category?: string;
     channel?: string;

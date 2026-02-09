@@ -73,7 +73,7 @@ export function DashBoard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
               <StatCard title="기업 통합 매너온도" value={String(avgMannerScore)} unit="℃" fillPercent={Number(avgMannerScore)} />
               <StatCard title="통합 수료율" value={String(avgIntegratedCompletionRate)} unit="%" fillPercent={Number(avgIntegratedCompletionRate)} />
-              <StatCard title="총 시도 횟수" value={String(totalAttempts)} fillPercent={100} />
+              <StatCard title="총 시도 횟수" value={String(totalAttempts)} fillPercent={totalAttempts > 0 ? 100 : 0} />
               <StatCard title="참여율" value={String(participationRate)} unit="%" fillPercent={participationRate} />
             </div>
           );

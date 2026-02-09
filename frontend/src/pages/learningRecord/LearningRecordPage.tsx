@@ -5,13 +5,14 @@ import { YearlyCalendar } from '@/shared/ui/yearly-calendar';
 import { DatePickerPopup } from '@/shared/ui/date-picker-popup';
 import { TooltipInfo } from '@/shared/ui/tooltip-info';
 import { WaveTemperature } from '@/shared/ui/wave-temperature';
-import { PentagonChart } from '@/shared/ui/pentagon-chart';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
 import { learningStatisticsApi, type LearningStatisticsResponseDto } from '@/features/learningRecord/api/learningStatisticsApi';
+import { simulationApi, type SimulationScoreResponseDto, type EvaluationScoreDto } from '@/features/simulation/api/simulationApi';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
 import { ojtApi, type OjtCertificationDto, type OjtProgressDto } from '@/features/ojt/api/ojtApi';
 import type { PolicyEntity } from '@/features/companySetting/api/policyApi';
 import { OjtCertificationModal, type OjtCertificateData } from '@/pages/companyAdmin/OjtCertificationModal';
+import { LearningStatisticsDashboard } from '@/widgets/learning-dashboard/LearningStatisticsDashboard';
 import { toast } from 'sonner';
 
 interface SkillData {
@@ -20,48 +21,7 @@ interface SkillData {
   description: string;
 }
 
-interface CircularProgressProps {
-  score: number;
-  size?: number;
-}
-
-const CircularProgress: React.FC<CircularProgressProps> = ({ score, size = 52 }) => {
-  const strokeWidth = 4;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
-
-  return (
-    <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
-      <svg className="w-full h-full transform -rotate-90">
-        <circle
-          className="text-gray-100"
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="transparent"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-        />
-        <circle
-          className="text-primary"
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="transparent"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-gray-900">
-        {score}
-      </span>
-    </div>
-  );
-};
+// CircularProgress removed (moved to Dashboard)
 
 const formatDate = (dateString?: string) => {
   if (!dateString) return '-';
@@ -105,6 +65,7 @@ export const LearningRecordPage: React.FC = () => {
   const datePickerRef = useRef<HTMLDivElement>(null);
 
   const [statistics, setStatistics] = useState<LearningStatisticsResponseDto | null>(null);
+  const [simulationScores, setSimulationScores] = useState<SimulationScoreResponseDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,8 +99,12 @@ export const LearningRecordPage: React.FC = () => {
 
       try {
         setIsLoading(true);
-        const data = await learningStatisticsApi.getLearningStatistics(userInfo.userId);
-        setStatistics(data);
+        const [statsData, scoresData] = await Promise.all([
+          learningStatisticsApi.getLearningStatistics(userInfo.userId),
+          simulationApi.getSimulationScores(userInfo.userId),
+        ]);
+        setStatistics(statsData);
+        setSimulationScores(scoresData);
       } catch (err) {
         console.error('Failed to fetch learning statistics:', err);
         setError('학습 기록을 불러오는 데 실패했습니다.');
@@ -185,8 +150,16 @@ export const LearningRecordPage: React.FC = () => {
     fetchOjt();
   }, [isCompanyMember, userInfo?.userId, location.key]);
 
-  const isSameDate = (logDateStr: string, targetDate: Date) => {
-    const [y, m, d] = logDateStr.split('-').map(Number);
+  const isSameDate = (dateStr: string, targetDate: Date) => {
+    // ISO string handling (createdAt)
+    if (dateStr.includes('T')) {
+      const d = new Date(dateStr);
+      return d.getFullYear() === targetDate.getFullYear() &&
+             d.getMonth() === targetDate.getMonth() &&
+             d.getDate() === targetDate.getDate();
+    }
+    // YYYY-MM-DD format handling
+    const [y, m, d] = dateStr.split('-').map(Number);
     return y === targetDate.getFullYear() && (m - 1) === targetDate.getMonth() && d === targetDate.getDate();
   };
 
@@ -206,22 +179,79 @@ export const LearningRecordPage: React.FC = () => {
     displayedCompletedSimulations = statistics?.totalSimulCount || 0;
   }
 
-  const skills: SkillData[] = statistics ? [
-    { name: '이해력', score: statistics.scoreComprehension, description: '말이나 글의 핵심을 정확히 이해하고 파악하는 능력입니다.' },
-    { name: '정확성', score: statistics.scoreAccuracy, description: '문법과 표현을 상황에 맞게 정확히 사용하는 능력입니다.' },
-    { name: '공적 매너', score: statistics.scoreEtiquette, description: '공식 상황에서 적절한 말투와 태도를 유지하는 능력입니다.' },
-    { name: '표현력', score: statistics.scoreExpression, description: '의도를 풍부하고 자연스럽게 전달하는 능력입니다.' },
-    { name: '명확성', score: statistics.scoreClarity, description: '핵심을 모호함 없이 명확하게 전달하는 능력입니다.' },
-  ] : [];
+  const targetScores = useMemo(() => {
+    if (!statistics) {
+      return {
+        scoreComprehension: 0,
+        scoreAccuracy: 0,
+        scoreEtiquette: 0,
+        scoreExpression: 0,
+        scoreClarity: 0,
+      };
+    }
 
-  const chartData = skills.map((s) => s.score);
-  const chartLabels = skills.map((s) => s.name);
+    let scores = {
+      scoreComprehension: statistics.scoreComprehension,
+      scoreAccuracy: statistics.scoreAccuracy,
+      scoreEtiquette: statistics.scoreEtiquette,
+      scoreExpression: statistics.scoreExpression,
+      scoreClarity: statistics.scoreClarity,
+    };
+
+    if (analysisDate && simulationScores?.evaluationDto) {
+      const dailyEvaluations = simulationScores.evaluationDto.filter((evalItem) =>
+        isSameDate(evalItem.createdAt, analysisDate)
+      );
+
+      if (dailyEvaluations.length > 0) {
+        const sum = dailyEvaluations.reduce((acc, curr) => ({
+          scoreComprehension: acc.scoreComprehension + curr.scoreComprehension,
+          scoreAccuracy: acc.scoreAccuracy + curr.scoreAccuracy,
+          scoreEtiquette: acc.scoreEtiquette + curr.scoreEtiquette,
+          scoreExpression: acc.scoreExpression + curr.scoreExpression,
+          scoreClarity: acc.scoreClarity + curr.scoreClarity,
+        }), {
+          scoreComprehension: 0,
+          scoreAccuracy: 0,
+          scoreEtiquette: 0,
+          scoreExpression: 0,
+          scoreClarity: 0,
+        });
+
+        const count = dailyEvaluations.length;
+        scores = {
+          scoreComprehension: Math.round(sum.scoreComprehension / count),
+          scoreAccuracy: Math.round(sum.scoreAccuracy / count),
+          scoreEtiquette: Math.round(sum.scoreEtiquette / count),
+          scoreExpression: Math.round(sum.scoreExpression / count),
+          scoreClarity: Math.round(sum.scoreClarity / count),
+        };
+      } else {
+         scores = {
+          scoreComprehension: 0,
+          scoreAccuracy: 0,
+          scoreEtiquette: 0,
+          scoreExpression: 0,
+          scoreClarity: 0,
+        };
+      }
+    }
+    return scores;
+  }, [statistics, analysisDate, simulationScores]);
+
   const studiedLogs = statistics?.studiedLogs || [];
 
   const ojtProgressPercent = useMemo(() => {
     if (!ojtProgress || !ojtPolicy) return 0;
     return calcOjtProgressPercent(ojtProgress, ojtPolicy);
   }, [ojtProgress, ojtPolicy]);
+
+  const handleDateClick = (date: Date) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (date > today) return;
+    setAnalysisDate(date);
+  };
 
   const handleOpenCertificate = () => {
     if (!ojtCertifications.length) {
@@ -310,7 +340,13 @@ export const LearningRecordPage: React.FC = () => {
         </div>
 
         <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 flex-1 p-4 flex items-center overflow-hidden min-h-[200px]">
-          <YearlyCalendar year={new Date().getFullYear()} studiedLogs={studiedLogs} className="w-full" />
+          <YearlyCalendar
+            year={new Date().getFullYear()}
+            studiedLogs={studiedLogs}
+            className="w-full"
+            onDateClick={handleDateClick}
+            selectedDate={analysisDate ?? null}
+          />
         </div>
       </section>
 
@@ -346,36 +382,14 @@ export const LearningRecordPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row w-full gap-4 flex-1 min-h-0">
-          <div className="flex flex-col gap-4 w-full lg:w-[60%]">
-            <div className="grid grid-cols-2 gap-4 shrink-0">
-              <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
-                <p className="text-xs text-gray-500 mb-1">맞힌 단어</p>
-                <div className="text-2xl font-bold text-gray-900">{displayedLearnedWords}개</div>
-              </div>
-              <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 px-5 py-4 flex flex-col justify-center">
-                <p className="text-xs text-gray-500 mb-1">완료한 시뮬레이션</p>
-                <div className="text-2xl font-bold text-gray-900">{displayedCompletedSimulations}개</div>
-              </div>
-            </div>
-
-            <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 flex-1 flex items-center justify-center relative min-h-[280px] lg:min-h-0 p-4">
-              <PentagonChart data={chartData} labels={chartLabels} />
-            </div>
-          </div>
-
-          <div className="bg-p-white rounded-[10px] shadow-custom border border-gray-200 w-full lg:w-[40%] flex flex-col justify-center p-5 gap-0 overflow-y-auto min-h-[300px] lg:min-h-0">
-            {skills.map((skill, index) => (
-              <div key={index} className="flex items-center gap-4 py-3 border-b border-gray-100 last:border-0 last:pb-0 first:pt-0">
-                <CircularProgress score={skill.score} size={48} />
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-base font-bold text-primary mb-0.5">{skill.name}</h4>
-                  <p className="text-[11px] text-gray-500 leading-tight line-clamp-2">{skill.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <LearningStatisticsDashboard
+          statistics={statistics}
+          simulationScores={simulationScores}
+          selectedDate={analysisDate}
+          className="flex-1 min-h-0"
+          leftSectionClassName="w-full lg:w-[60%]"
+          rightSectionClassName="w-full lg:w-[40%]"
+        />
       </section>
 
       {isCompanyMember && (

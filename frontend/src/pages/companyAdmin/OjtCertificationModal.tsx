@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { useAuthStore } from '@/features/auth/model/useAuthStore';
 
 export interface OjtCertificateData {
   employeeName: string;
@@ -26,6 +27,7 @@ const formatDate = (iso: string) => {
 };
 
 export function OjtCertificationModal({ isOpen, data, onClose }: OjtCertificationModalProps) {
+  const { userInfo } = useAuthStore();
   if (!isOpen || !data) return null;
 
   return createPortal(
@@ -45,7 +47,9 @@ export function OjtCertificationModal({ isOpen, data, onClose }: OjtCertificatio
 
           <div className="p-10 md:p-14 text-center">
             <p className="text-sm tracking-[0.25em] text-[#3457B1] font-semibold">CERTIFICATE</p>
-            <h2 className="mt-2 text-4xl font-black text-[#1E3A8A]">수료 인증서</h2>
+            <h2 className="mt-2 text-4xl font-black text-[#1E3A8A]">
+              수료 인증서{userInfo?.role === 'COMPANYADMIN' ? '(예시)' : ''}
+            </h2>
             <div className="mt-6 h-[1px] w-40 mx-auto bg-[#5B85EA]" />
 
             <p className="mt-8 text-gray-700 leading-8 text-lg">
