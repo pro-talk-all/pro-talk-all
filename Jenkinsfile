@@ -101,9 +101,8 @@ pipeline {
                     echo "🧹 Cleaning up old containers..."
 
                     if docker compose version > /dev/null 2>&1; then
-                        # docker compose down --remove-orphans || true
-                    else
-                        # docker-compose down --remove-orphans || true
+                        # docker compose down --remove-orphans || true # NEVER RUN DOWN (Kills Jenkins)
+                        echo "Skipping docker compose down to protect Jenkins."
                     fi
                     
                     # DB 데이터 초기화 로직 유지 (필요 시 주석 제거)
