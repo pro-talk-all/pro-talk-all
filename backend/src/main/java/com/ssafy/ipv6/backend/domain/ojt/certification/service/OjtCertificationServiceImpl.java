@@ -51,6 +51,12 @@ public class OjtCertificationServiceImpl implements OjtCertificationService {
 
         authService.validateSelfOrAdmin(loginUser, request.getUserId());
 
+        OjtCertificationEntity existCertification = ojtCertificationRepository.findByUserId(request.getUserId());
+
+        if (existCertification != null) {
+            throw new CustomException(ErrorCode.CERTIFICATE_ALREADY_ISSUED);
+        }
+
         UserEntity userEntity = userRepository.findByUserId(request.getUserId())
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
