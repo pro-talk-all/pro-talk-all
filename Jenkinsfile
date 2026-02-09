@@ -26,7 +26,7 @@ pipeline {
         GMS_API_FEEDBACK       = credentials('gms-api-feedback')
 
         // TURN Server Secret (for secure auth)
-        TURN_SECRET            = credentials('turn-secret-key')
+        TURN_SECRET            = credentials('turn-secret')
     }
 
     stages {
