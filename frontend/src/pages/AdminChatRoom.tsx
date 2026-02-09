@@ -116,13 +116,13 @@ export const AdminChatRoom = () => {
                         alert("사용자가 화면 공유를 수락했습니다. 연결 중...");
 
                         // Start connections via Context
-                        // Pass a signaling function so context can send ICE candidates
-                        await startConnection(roomId, (type: string, payload: any) => {
+                        console.log("Starting connection...");
+                        const pc = await startConnection(roomId, (type: string, payload: any) => {
                             if (stompClient.current && stompClient.current.connected) {
                                 stompClient.current.publish({
                                     destination: '/pub/message',
                                     body: JSON.stringify({
-                                        type: type, // 'ICE'
+                                        type: type,
                                         roomId: payload.roomId,
                                         sender: '시스템 관리자',
                                         candidate: payload.candidate
@@ -132,14 +132,14 @@ export const AdminChatRoom = () => {
                                 console.warn("Cannot send ICE candidate: Stomp client disconnected");
                             }
                         });
+                        console.log("Connection started, PC created:", !!pc);
 
                         remoteDescSetRef.current = false;
                         iceCandidateQueue.current = [];
 
                         // 3. Check for buffered OFFER (Race Condition Fix)
                         if (pendingOfferRef.current) {
-                            console.log("Processing buffered OFFER");
-                            const pc = getPeerConnection(); // Should be ready now
+                            console.log("Processing buffered OFFER with new PC");
                             if (pc) {
                                 await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: pendingOfferRef.current }));
                                 remoteDescSetRef.current = true;
@@ -163,6 +163,7 @@ export const AdminChatRoom = () => {
                                         sdp: answer.sdp
                                     })
                                 });
+                                console.log("Sent ANSWER for buffered OFFER");
                             }
                         }
 
