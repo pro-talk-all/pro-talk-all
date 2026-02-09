@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Send, User, Shield, Monitor } from 'lucide-react';
 import SockJS from 'sockjs-client';
 import { Client } from '@stomp/stompjs';
+import { toast } from 'sonner';
 import api, { getAccessToken } from '@/shared/api/axiosInstance';
 import { useAuthStore } from '@/features/auth/model/useAuthStore';
 import { useScreenShareStore } from '@/features/chat/model/useScreenShareStore';
@@ -113,7 +114,7 @@ export const AdminChatRoom = () => {
 
                     // Handle WebRTC Signaling
                     if (received.type === 'SCREEN_SHARE_ACCEPT') {
-                        alert("사용자가 화면 공유를 수락했습니다. 연결 중...");
+                        toast.info("사용자가 화면 공유를 수락했습니다. 연결 중...");
 
                         // Start connections via Context
                         console.log("Starting connection...");
@@ -217,7 +218,7 @@ export const AdminChatRoom = () => {
                             console.error("Error adding ICE candidate:", e);
                         }
                     } else if (received.type === 'SCREEN_SHARE_DECLINE') {
-                        alert("사용자가 화면 공유를 거절했습니다.");
+                        toast.error("사용자가 화면 공유를 거절했습니다.");
                         closeConnection(); // Use context's closeConnection
                     } else {
                         // Normal Chat Message
