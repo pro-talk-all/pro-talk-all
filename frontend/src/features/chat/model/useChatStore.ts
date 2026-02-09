@@ -42,9 +42,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
             return;
         }
 
-        const socketUrl = import.meta.env.DEV
-            ? 'http://localhost:8080/ws-stomp'
-            : '/ws-stomp';
+        // Always use relative path.
+        // In Dev: handled by Vite proxy.
+        // In Prod: handled by Nginx.
+        const socketUrl = '/api/ws-stomp';
 
         const client = new Client({
             webSocketFactory: () => new SockJS(socketUrl),

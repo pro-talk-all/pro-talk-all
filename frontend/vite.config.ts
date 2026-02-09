@@ -22,6 +22,12 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+        ws: true, // WebSocket 지원 추가
+      },
+      '/ws-stomp': {
+        target: 'http://localhost:8080',
+        ws: true,
+        changeOrigin: true,
       },
     },
   },

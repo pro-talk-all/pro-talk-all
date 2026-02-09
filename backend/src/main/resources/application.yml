@@ -65,3 +65,8 @@ gms:
     url: ${GMS_API_URL}
     feedback:
       url: ${GMS_API_URL_FEEDBACK}
+
+turn:
+  secret: ${TURN_SECRET}
+  url: ${TURN_URL:turn:protalkall.site:3478}
+  ttl: ${TURN_TTL:86400}
