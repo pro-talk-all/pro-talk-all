@@ -116,9 +116,9 @@ export const AdminChatRoom = () => {
 
                         // Start connections via Context
                         // Pass a signaling function so context can send ICE candidates
-                        const pc = startConnection(roomId, (type, payload) => {
-                            if (client.connected) {
-                                client.publish({
+                        await startConnection(roomId, (type: string, payload: any) => {
+                            if (stompClient.current && stompClient.current.connected) {
+                                stompClient.current.publish({
                                     destination: '/pub/message',
                                     body: JSON.stringify({
                                         type: type, // 'ICE'
@@ -127,6 +127,8 @@ export const AdminChatRoom = () => {
                                         candidate: payload.candidate
                                     })
                                 });
+                            } else {
+                                console.warn("Cannot send ICE candidate: Stomp client disconnected");
                             }
                         });
 
@@ -206,7 +208,8 @@ export const AdminChatRoom = () => {
 
         return () => {
             if (client) client.deactivate();
-            // Connection persistence is handled by Context, do not close here.
+            // Clean up screen share connection when leaving the room
+            closeConnection();
         };
     }, [roomId, adminUser]);
 
