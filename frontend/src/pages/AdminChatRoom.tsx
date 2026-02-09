@@ -93,8 +93,12 @@ export const AdminChatRoom = () => {
         fetchHistory();
 
         // Connect WebSocket
+        const socketUrl = import.meta.env.DEV
+            ? 'http://localhost:8080/ws-stomp'
+            : '/ws-stomp';
+
         const client = new Client({
-            webSocketFactory: () => new SockJS('http://localhost:8080/ws-stomp'),
+            webSocketFactory: () => new SockJS(socketUrl),
             connectHeaders: {
                 Authorization: `Bearer ${getAccessToken()}`
             },
@@ -108,26 +112,26 @@ export const AdminChatRoom = () => {
 
                     // Handle WebRTC Signaling
                     if (received.type === 'SCREEN_SHARE_ACCEPT') {
-                         alert("사용자가 화면 공유를 수락했습니다. 연결 중...");
+                        alert("사용자가 화면 공유를 수락했습니다. 연결 중...");
 
-                         // Start connections via Context
-                         // Pass a signaling function so context can send ICE candidates
-                         const pc = startConnection(roomId, (type, payload) => {
-                             if (client.connected) {
-                                 client.publish({
-                                     destination: '/pub/message',
-                                     body: JSON.stringify({
-                                         type: type, // 'ICE'
-                                         roomId: payload.roomId,
-                                         sender: '시스템 관리자',
-                                         candidate: payload.candidate
-                                     })
-                                 });
-                             }
-                         });
+                        // Start connections via Context
+                        // Pass a signaling function so context can send ICE candidates
+                        const pc = startConnection(roomId, (type, payload) => {
+                            if (client.connected) {
+                                client.publish({
+                                    destination: '/pub/message',
+                                    body: JSON.stringify({
+                                        type: type, // 'ICE'
+                                        roomId: payload.roomId,
+                                        sender: '시스템 관리자',
+                                        candidate: payload.candidate
+                                    })
+                                });
+                            }
+                        });
 
-                         remoteDescSetRef.current = false;
-                         iceCandidateQueue.current = [];
+                        remoteDescSetRef.current = false;
+                        iceCandidateQueue.current = [];
 
                     } else if (received.type === 'OFFER' && received.sdp) {
                         try {
@@ -277,7 +281,7 @@ export const AdminChatRoom = () => {
                     </h3>
                 </div>
                 <div>
-                     <button
+                    <button
                         onClick={requestScreenShare}
                         className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors shadow-sm"
                     >
@@ -295,10 +299,10 @@ export const AdminChatRoom = () => {
                         playsInline
                         className="max-w-full max-h-[400px] rounded-lg border border-gray-700 shadow-2xl"
                     />
-                     <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
-                             onClick={closeConnection}
-                             className="bg-red-500 text-white px-3 py-1 rounded text-xs"
+                            onClick={closeConnection}
+                            className="bg-red-500 text-white px-3 py-1 rounded text-xs"
                         >
                             종료
                         </button>
@@ -317,8 +321,8 @@ export const AdminChatRoom = () => {
                                 <span className="px-4 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs text-gray-500 dark:text-gray-400 rounded-full border border-gray-200 dark:border-gray-700">
                                     {message.message || (
                                         message.type === 'SCREEN_SHARE_REQUEST' ? '화면 공유를 요청했습니다.' :
-                                        message.type === 'SCREEN_SHARE_ACCEPT' ? '화면 공유를 수락했습니다.' :
-                                        message.type === 'SCREEN_SHARE_DECLINE' ? '화면 공유를 거절했습니다.' : '화면 공유가 종료되었습니다.'
+                                            message.type === 'SCREEN_SHARE_ACCEPT' ? '화면 공유를 수락했습니다.' :
+                                                message.type === 'SCREEN_SHARE_DECLINE' ? '화면 공유를 거절했습니다.' : '화면 공유가 종료되었습니다.'
                                     )}
                                 </span>
                             </div>
@@ -329,9 +333,9 @@ export const AdminChatRoom = () => {
                     const isAdmin = message.sender === "시스템 관리자" || message.sender === adminUser.name;
                     return (
                         <div key={index} className={`flex gap-4 max-w-3xl ${isAdmin ? 'ml-auto flex-row-reverse' : ''}`}>
-                             <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${!isAdmin
-                                    ? 'bg-gray-200 dark:bg-gray-700 text-gray-600'
-                                    : 'bg-indigo-100 dark:bg-indigo-900 text-blue-600'
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${!isAdmin
+                                ? 'bg-gray-200 dark:bg-gray-700 text-gray-600'
+                                : 'bg-indigo-100 dark:bg-indigo-900 text-blue-600'
                                 }`}>
                                 {!isAdmin ? <User className="w-6 h-6" /> : <Shield className="w-6 h-6" />}
                             </div>
@@ -340,8 +344,8 @@ export const AdminChatRoom = () => {
                                     {message.sender}
                                 </span>
                                 <div className={`p-4 rounded-2xl shadow-sm text-gray-800 dark:text-gray-100 border border-gray-100 dark:border-gray-600 ${!isAdmin
-                                        ? 'bg-white dark:bg-gray-700 rounded-tl-none'
-                                        : 'bg-blue-500 text-white dark:bg-blue-600 border-none rounded-tr-none'
+                                    ? 'bg-white dark:bg-gray-700 rounded-tl-none'
+                                    : 'bg-blue-500 text-white dark:bg-blue-600 border-none rounded-tr-none'
                                     }`}>
                                     <p className="whitespace-pre-wrap">{message.message}</p>
                                 </div>
@@ -376,6 +380,6 @@ export const AdminChatRoom = () => {
             </div>
         </div>
     );
-// ... (end of component)
+    // ... (end of component)
 };
 export default AdminChatRoom;
