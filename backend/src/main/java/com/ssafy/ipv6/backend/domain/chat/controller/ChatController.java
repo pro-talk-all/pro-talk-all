@@ -24,6 +24,10 @@ public class ChatController {
     // WebSocket: /pub/chat/message
     @MessageMapping("/message")
     public void message(ChatMessageDto message) {
+        // Debug Log: Trace all incoming WebSocket messages
+        System.out.println("Received WS Message: Type=" + message.getType() + ", RoomId=" + message.getRoomId()
+                + ", Sender=" + message.getSender());
+
         // 메시지 타입이 입장(ENTER)인 경우 시스템 메시지 설정
         if (ChatMessageDto.MessageType.ENTER.equals(message.getType())) {
             message.setMessage(message.getSender() + "님이 입장하셨습니다.");

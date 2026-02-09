@@ -49,6 +49,7 @@ export const AdminChatRoom = () => {
     // Refs for ICE buffering
     const remoteDescSetRef = useRef(false);
     const iceCandidateQueue = useRef<RTCIceCandidate[]>([]);
+    const pendingOfferRef = useRef<string | null>(null); // Buffer for early OFFER
 
     // Auto-scroll logic
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -135,6 +136,36 @@ export const AdminChatRoom = () => {
                         remoteDescSetRef.current = false;
                         iceCandidateQueue.current = [];
 
+                        // 3. Check for buffered OFFER (Race Condition Fix)
+                        if (pendingOfferRef.current) {
+                            console.log("Processing buffered OFFER");
+                            const pc = getPeerConnection(); // Should be ready now
+                            if (pc) {
+                                await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: pendingOfferRef.current }));
+                                remoteDescSetRef.current = true;
+                                pendingOfferRef.current = null; // Clear buffer
+
+                                // Process queued ICE candidates
+                                while (iceCandidateQueue.current.length > 0) {
+                                  const candidate = iceCandidateQueue.current.shift();
+                                  if (candidate) await pc.addIceCandidate(candidate);
+                                }
+
+                                const answer = await pc.createAnswer();
+                                await pc.setLocalDescription(answer);
+
+                                stompClient.current?.publish({
+                                    destination: '/pub/message',
+                                    body: JSON.stringify({
+                                        type: 'ANSWER',
+                                        roomId: roomId,
+                                        sender: '시스템 관리자',
+                                        sdp: answer.sdp
+                                    })
+                                });
+                            }
+                        }
+
                     } else if (received.type === 'OFFER' && received.sdp) {
                         try {
                             const pc = getPeerConnection();
@@ -142,19 +173,16 @@ export const AdminChatRoom = () => {
                                 await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: received.sdp }));
                                 remoteDescSetRef.current = true;
 
-                                // Process queued ICE candidates
+                                // Process queued ICE candidates ...
                                 while (iceCandidateQueue.current.length > 0) {
                                     const candidate = iceCandidateQueue.current.shift();
-                                    if (candidate) {
-                                        await pc.addIceCandidate(candidate);
-                                        console.log("Added queued ICE candidate");
-                                    }
+                                    if(candidate) await pc.addIceCandidate(candidate);
                                 }
 
                                 const answer = await pc.createAnswer();
                                 await pc.setLocalDescription(answer);
 
-                                client.publish({
+                                stompClient.current?.publish({
                                     destination: '/pub/message',
                                     body: JSON.stringify({
                                         type: 'ANSWER',
@@ -164,7 +192,8 @@ export const AdminChatRoom = () => {
                                     })
                                 });
                             } else {
-                                console.warn("Received OFFER but peerConnection not initialized in context.");
+                                console.warn("Buffering OFFER (PC not ready)");
+                                pendingOfferRef.current = received.sdp;
                             }
                         } catch (e) {
                             console.error("Error handling OFFER:", e);
