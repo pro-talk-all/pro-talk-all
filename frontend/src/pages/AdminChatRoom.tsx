@@ -94,8 +94,8 @@ export const AdminChatRoom = () => {
 
         // Connect WebSocket
         const socketUrl = import.meta.env.DEV
-            ? 'http://localhost:8080/ws-stomp'
-            : '/ws-stomp';
+            ? 'http://localhost:8080/api/ws-stomp'
+            : '/api/ws-stomp';
 
         const client = new Client({
             webSocketFactory: () => new SockJS(socketUrl),
