@@ -25,7 +25,6 @@ pipeline {
         GMS_API_URL            = credentials('gms-api-url')
         GMS_API_FEEDBACK       = credentials('gms-api-feedback')
 
-        // TURN Server Secret (for secure auth)
         TURN_SECRET            = credentials('turn-secret')
     }
 
@@ -107,15 +106,16 @@ pipeline {
                         docker-compose down --remove-orphans || true
                     fi
                     
-                    # DB 데이터 초기화 (권한 문제 방지를 위해 Docker를 이용해 Root 권한으로 삭제)
+                    # DB 데이터 초기화 로직 유지 (필요 시 주석 제거)
                     # echo "🧹 Removing DB data volume using Docker..."
                     # docker run --rm -v $(pwd):/app -w /app alpine rm -rf db-data
 
-                    # docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot || true
+                    # Jenkins 컨테이너는 내리지 않음 (kill 방지)
+                    # docker rm -f protalk_db protalk_redis protalk_backend protalk_frontend protalk_nginx protalk_certbot protalk_coturn || true
 
 
-                    # 2. 새로 빌드하고 실행
-                    echo "🔥 Starting new containers..."
+                    # 2. 새로 빌드하고 실행 (Jenkins 제외하고 실행)
+                    echo "🔥 Starting new containers (excluding Jenkins)..."
                     SERVICES="db redis backend frontend nginx certbot coturn"
 
                     if docker compose version > /dev/null 2>&1; then
