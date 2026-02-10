@@ -27,9 +27,6 @@ pipeline {
 
 
         TURN_SECRET            = credentials('turn-secret')
-
-        // SSL Certificate Path (Server Persistence)
-        SSL_PATH               = '/home/ubuntu/ssl-certs'
     }
 
     stages {
@@ -66,9 +63,6 @@ pipeline {
                     echo "GMS_API_KEY=$GMS_API_KEY" >> .env
                     echo "GMS_API_URL=$GMS_API_URL" >> .env
                     echo "GMS_API_URL_FEEDBACK=$GMS_API_FEEDBACK" >> .env
-
-                    # SSL Certificate Path
-                    echo "SSL_PATH=$SSL_PATH" >> .env
 
                     # JWT Secret Key
                     echo "Checking JWT_SECRET file at: $JWT_SECRET"
