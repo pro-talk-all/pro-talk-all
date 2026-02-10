@@ -72,7 +72,7 @@ export const MailSimulation = () => {
 
                     // 1. Parse Email Suggestions
                     const extractedSuggestions: { email: string; name: string }[] = [];
-                    const characterRegex = /\d+\.\s+([가-힣\w]+)\s+\(.*?\/ ([\w.@]+)\)/g;
+                    const characterRegex = /\d+\.\s+([가-힣\w]+)\s+\([\w\s]+\/\s+([\w.@]+)\)/g;
 
                     let match;
                     while ((match = characterRegex.exec(fullText)) !== null) {

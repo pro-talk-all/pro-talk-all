@@ -37,8 +37,6 @@ export const EmailRecipientInput = ({
     const inputRef = useRef<HTMLInputElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Filter suggestions based on input and exclude list
-    // If exclude is provided, use it. Otherwise fall back to value (self)
     const emailsToExclude = exclude.length > 0 ? exclude : value;
 
     const filteredSuggestions = suggestions.filter(
@@ -103,7 +101,7 @@ export const EmailRecipientInput = ({
     };
 
     const isValidEmail = (email: string) => {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        return /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
     };
 
     return (
