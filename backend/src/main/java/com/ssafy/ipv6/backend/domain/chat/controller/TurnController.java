@@ -16,11 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class TurnController {
 
-    private final TurnService turnService;
+  private final TurnService turnService;
 
-    @GetMapping("/config")
-    public ResponseEntity<ResponseDto<TurnConfigDto>> getTurnConfig(@LoginUser LoginUserDto loginUser) {
-        TurnConfigDto config = turnService.getTurnConfig(String.valueOf(loginUser.getUserId()));
-        return ResponseDto.success(org.springframework.http.HttpStatus.OK, config);
-    }
+  @GetMapping("/config")
+  public ResponseEntity<ResponseDto<TurnConfigDto>> getTurnConfig(
+      @LoginUser LoginUserDto loginUser) {
+    TurnConfigDto config = turnService.getTurnConfig(String.valueOf(loginUser.getUserId()));
+    return ResponseDto.success(org.springframework.http.HttpStatus.OK, config);
+  }
 }

@@ -1,11 +1,11 @@
 package com.ssafy.ipv6.backend.domain.admin.service;
 
-import com.ssafy.ipv6.backend.domain.admin.dto.request.CreateCompanyAdminRequestDto;
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
-import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
-import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
+import com.ssafy.ipv6.backend.domain.admin.dto.request.CreateCompanyAdminRequestDto;
+import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
+import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
@@ -19,29 +19,31 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class AdminServiceImpl implements AdminService {
 
-    private final UserRepository userRepository;
-    private final CompanyRepository companyRepository;
-    private final PasswordEncoder passwordEncoder;
+  private final UserRepository userRepository;
+  private final CompanyRepository companyRepository;
+  private final PasswordEncoder passwordEncoder;
 
-    @Override
-    @Transactional
-    public void createCompanyAdmin(LoginUserDto loginUser, CreateCompanyAdminRequestDto request) {
+  @Override
+  @Transactional
+  public void createCompanyAdmin(LoginUserDto loginUser, CreateCompanyAdminRequestDto request) {
 
-        if (loginUser.getRole() != UserRole.SERVICEADMIN) {
-            throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
-        }
+    if (loginUser.getRole() != UserRole.SERVICEADMIN) {
+      throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
+    }
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new CustomException(ErrorCode.DUPLICATE_EMAIL);
-        }
+    if (userRepository.existsByEmail(request.getEmail())) {
+      throw new CustomException(ErrorCode.DUPLICATE_EMAIL);
+    }
 
-        CompanyEntity company = companyRepository.findByCompanyId(request.getCompanyId())
+    CompanyEntity company =
+        companyRepository
+            .findByCompanyId(request.getCompanyId())
             .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
-        String encodedPassword = passwordEncoder.encode(request.getPassword());
+    String encodedPassword = passwordEncoder.encode(request.getPassword());
 
-        UserEntity companyAdmin = UserEntity.fromCompanyAdmin(request, encodedPassword, company);
+    UserEntity companyAdmin = UserEntity.fromCompanyAdmin(request, encodedPassword, company);
 
-        userRepository.save(companyAdmin);
-    }
+    userRepository.save(companyAdmin);
+  }
 }

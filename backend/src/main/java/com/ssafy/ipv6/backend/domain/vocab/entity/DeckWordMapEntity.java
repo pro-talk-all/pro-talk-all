@@ -15,22 +15,22 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DeckWordMapEntity extends BaseEntity {
 
-    //단어맵 PK
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long deckWordId;
+  // 단어맵 PK
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long deckWordId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "deck_id")
-    private DeckEntity deck;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "deck_id")
+  private DeckEntity deck;
 
-    @JoinColumn(name = "word_id")
-    @ManyToOne(fetch = FetchType.LAZY)
-    private WordEntity word;
+  @JoinColumn(name = "word_id")
+  @ManyToOne(fetch = FetchType.LAZY)
+  private WordEntity word;
 
-    @Builder
-    private DeckWordMapEntity(DeckEntity deck, WordEntity word) {
-        this.deck = deck;
-        this.word = word;
-    }
+  @Builder
+  private DeckWordMapEntity(DeckEntity deck, WordEntity word) {
+    this.deck = deck;
+    this.word = word;
+  }
 }

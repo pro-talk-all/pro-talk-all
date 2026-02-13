@@ -15,67 +15,80 @@ import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
 import com.ssafy.ipv6.backend.domain.ojt.policy.repository.CompanyOjtPolicyRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class OjtCertificationServiceImpl implements OjtCertificationService {
 
-    private final OjtCertificationRepository ojtCertificationRepository;
-    private final CompanyRepository companyRepository;
-    private final UserRepository userRepository;
-    private final CompanyOjtPolicyRepository companyOjtPolicyRepository;
-    private final AuthService authService;
+  private final OjtCertificationRepository ojtCertificationRepository;
+  private final CompanyRepository companyRepository;
+  private final UserRepository userRepository;
+  private final CompanyOjtPolicyRepository companyOjtPolicyRepository;
+  private final AuthService authService;
 
-    @Override
-    public UserOjtCertificationResponseDto getUserOjtCertification(LoginUserDto loginUser, UUID userId) {
+  @Override
+  public UserOjtCertificationResponseDto getUserOjtCertification(
+      LoginUserDto loginUser, UUID userId) {
 
-        authService.validateSelfOrAdmin(loginUser, userId);
+    authService.validateSelfOrAdmin(loginUser, userId);
 
-        List<OjtCertificationEntity> userOjtProgressEntities = ojtCertificationRepository.findAllByUserId(userId)
-                .orElseThrow(() -> new CustomException(ErrorCode.CERTIFICATION_NOT_FOUND));
+    List<OjtCertificationEntity> userOjtProgressEntities =
+        ojtCertificationRepository
+            .findAllByUserId(userId)
+            .orElseThrow(() -> new CustomException(ErrorCode.CERTIFICATION_NOT_FOUND));
 
-        CompanyEntity companyEntity = companyRepository.findByCompanyId(loginUser.getCompanyId())
-                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+    CompanyEntity companyEntity =
+        companyRepository
+            .findByCompanyId(loginUser.getCompanyId())
+            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
-        return UserOjtCertificationResponseDto.from(userOjtProgressEntities, companyEntity.getCompanyName());
+    return UserOjtCertificationResponseDto.from(
+        userOjtProgressEntities, companyEntity.getCompanyName());
+  }
+
+  @Override
+  public OjtCertificationResponseDto registUserOjtCertification(
+      UserOjtCertificationRequestDto request, LoginUserDto loginUser) {
+
+    authService.validateSelfOrAdmin(loginUser, request.getUserId());
+
+    OjtCertificationEntity existCertification =
+        ojtCertificationRepository.findByUserId(request.getUserId());
+
+    if (existCertification != null) {
+      throw new CustomException(ErrorCode.CERTIFICATE_ALREADY_ISSUED);
     }
 
-    @Override
-    public OjtCertificationResponseDto registUserOjtCertification(UserOjtCertificationRequestDto request,
-            LoginUserDto loginUser) {
+    UserEntity userEntity =
+        userRepository
+            .findByUserId(request.getUserId())
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        authService.validateSelfOrAdmin(loginUser, request.getUserId());
+    CompanyEntity companyEntity =
+        companyRepository
+            .findByCompanyId(request.getCompanyId())
+            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
 
-        OjtCertificationEntity existCertification = ojtCertificationRepository.findByUserId(request.getUserId());
+    CompanyOjtPolicyEntity companyOjtPolicyEntity =
+        companyOjtPolicyRepository
+            .findByPolicyId(request.getPolicyId())
+            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_POLICY_NOT_FOUND));
 
-        if (existCertification != null) {
-            throw new CustomException(ErrorCode.CERTIFICATE_ALREADY_ISSUED);
-        }
+    OjtCertificationEntity newCertification =
+        OjtCertificationEntity.builder()
+            .userId(request.getUserId())
+            .companyId(request.getCompanyId())
+            .policyId(request.getPolicyId())
+            .finalScore(request.getFinalScore())
+            .issuedAt(request.getIssuedAt())
+            .build();
 
-        UserEntity userEntity = userRepository.findByUserId(request.getUserId())
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+    OjtCertificationEntity savedCertification = ojtCertificationRepository.save(newCertification);
 
-        CompanyEntity companyEntity = companyRepository.findByCompanyId(request.getCompanyId())
-                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
-
-        CompanyOjtPolicyEntity companyOjtPolicyEntity = companyOjtPolicyRepository.findByPolicyId(request.getPolicyId())
-                .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_POLICY_NOT_FOUND));
-
-        OjtCertificationEntity newCertification = OjtCertificationEntity.builder()
-                .userId(request.getUserId())
-                .companyId(request.getCompanyId())
-                .policyId(request.getPolicyId())
-                .finalScore(request.getFinalScore())
-                .issuedAt(request.getIssuedAt())
-                .build();
-
-        OjtCertificationEntity savedCertification = ojtCertificationRepository.save(newCertification);
-
-        return OjtCertificationResponseDto.from(savedCertification, companyEntity.getCompanyName());
-    }
+    return OjtCertificationResponseDto.from(savedCertification, companyEntity.getCompanyName());
+  }
 }

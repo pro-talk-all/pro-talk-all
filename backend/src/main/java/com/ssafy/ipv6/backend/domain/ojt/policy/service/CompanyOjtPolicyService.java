@@ -7,10 +7,9 @@ import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
 
 public interface CompanyOjtPolicyService {
 
-    CompanyOjtPolicyListResponseDto getCompanyOjtPolicies(LoginUserDto loginUser);
+  CompanyOjtPolicyListResponseDto getCompanyOjtPolicies(LoginUserDto loginUser);
 
-    CompanyOjtPolicyEntity getCompanyOjtPolicyById(String policyId, LoginUserDto loginUser);
+  CompanyOjtPolicyEntity getCompanyOjtPolicyById(String policyId, LoginUserDto loginUser);
 
-    void registCompanyOjtPolicy(CompanyOjtPolicyRegistRequestDto request, LoginUserDto loginUser);
-
+  void registCompanyOjtPolicy(CompanyOjtPolicyRegistRequestDto request, LoginUserDto loginUser);
 }

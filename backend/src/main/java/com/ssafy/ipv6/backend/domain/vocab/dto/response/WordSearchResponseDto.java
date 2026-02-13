@@ -10,18 +10,15 @@ import lombok.Getter;
 @AllArgsConstructor
 public class WordSearchResponseDto {
 
-    private Long wordId;
+  private Long wordId;
 
-    private String wordTerm;
+  private String wordTerm;
 
-    private String wordDescription;
+  private String wordDescription;
 
-    //Entity -> DTO 변환
-    public static WordSearchResponseDto fromEntity(WordEntity word) {
-        return new WordSearchResponseDto(
-            word.getWordId(),
-            word.getWordTerm(),
-            word.getWordDescription()
-        );
-    }
+  // Entity -> DTO 변환
+  public static WordSearchResponseDto fromEntity(WordEntity word) {
+    return new WordSearchResponseDto(
+        word.getWordId(), word.getWordTerm(), word.getWordDescription());
+  }
 }

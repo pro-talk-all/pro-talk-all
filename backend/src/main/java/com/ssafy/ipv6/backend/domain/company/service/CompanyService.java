@@ -7,26 +7,25 @@ import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyDetailResponseD
 import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyListResponseDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeDetailResponseDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeListResponseDto;
-
 import java.util.UUID;
 
 public interface CompanyService {
 
-    void registCompany(CompanyRegistRequestDto request);
+  void registCompany(CompanyRegistRequestDto request);
 
-    CompanyListResponseDto getCompanies();
+  CompanyListResponseDto getCompanies();
 
-    CompanyDetailResponseDto getCompanyDetail(UUID companyId);
+  CompanyDetailResponseDto getCompanyDetail(UUID companyId);
 
-    EmployeeListResponseDto getEmployees(LoginUserDto loginUser);
+  EmployeeListResponseDto getEmployees(LoginUserDto loginUser);
 
-    EmployeeDetailResponseDto getEmployeeDetail(LoginUserDto loginUser, UUID userId);
+  EmployeeDetailResponseDto getEmployeeDetail(LoginUserDto loginUser, UUID userId);
 
-    void addEmployee(LoginUserDto loginUser, UUID companyId, AddEmployeeRequestDto request);
+  void addEmployee(LoginUserDto loginUser, UUID companyId, AddEmployeeRequestDto request);
 
-    void removeEmployee(LoginUserDto loginUser, UUID companyId, UUID userId);
+  void removeEmployee(LoginUserDto loginUser, UUID companyId, UUID userId);
 
-    void updateCultureFit(LoginUserDto loginUser, String cultureFit);
+  void updateCultureFit(LoginUserDto loginUser, String cultureFit);
 
-    String getCultureFit(LoginUserDto loginUser);
+  String getCultureFit(LoginUserDto loginUser);
 }

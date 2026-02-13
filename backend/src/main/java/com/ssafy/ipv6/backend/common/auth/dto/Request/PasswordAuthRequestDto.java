@@ -8,7 +8,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public class PasswordAuthRequestDto {
 
-    @NotBlank(message = "비밀번호는 필수 입력 값입니다.")
-    private String password;
-
+  @NotBlank(message = "비밀번호는 필수 입력 값입니다.")
+  private String password;
 }

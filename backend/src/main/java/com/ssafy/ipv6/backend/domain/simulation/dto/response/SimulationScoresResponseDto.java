@@ -11,19 +11,19 @@ import lombok.Getter;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class SimulationScoresResponseDto {
 
-    private int scoreComprehension;
-    private int scoreAccuracy;
-    private int scoreEtiquette;
-    private int scoreExpression;
-    private int scoreClarity;
+  private int scoreComprehension;
+  private int scoreAccuracy;
+  private int scoreEtiquette;
+  private int scoreExpression;
+  private int scoreClarity;
 
-    public static SimulationScoresResponseDto from(FeedbackResponseDto.EvaluationDetails evaluation){
-        return SimulationScoresResponseDto.builder()
-            .scoreComprehension(evaluation.getScoreComprehension())
-            .scoreAccuracy(evaluation.getScoreAccuracy())
-            .scoreEtiquette(evaluation.getScoreEtiquette())
-            .scoreExpression(evaluation.getScoreExpression())
-            .scoreClarity(evaluation.getScoreClarity())
-            .build();
-    }
+  public static SimulationScoresResponseDto from(FeedbackResponseDto.EvaluationDetails evaluation) {
+    return SimulationScoresResponseDto.builder()
+        .scoreComprehension(evaluation.getScoreComprehension())
+        .scoreAccuracy(evaluation.getScoreAccuracy())
+        .scoreEtiquette(evaluation.getScoreEtiquette())
+        .scoreExpression(evaluation.getScoreExpression())
+        .scoreClarity(evaluation.getScoreClarity())
+        .build();
+  }
 }

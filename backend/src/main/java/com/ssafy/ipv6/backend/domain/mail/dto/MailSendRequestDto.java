@@ -9,9 +9,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class MailSendRequestDto {
 
-    @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
-        message = "이메일 형식이 올바르지 않습니다.")
-    @NotBlank(message = "이메일은 필수로 입력해야합니다.")
-    private String email;
-
+  @Pattern(
+      regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
+      message = "이메일 형식이 올바르지 않습니다.")
+  @NotBlank(message = "이메일은 필수로 입력해야합니다.")
+  private String email;
 }

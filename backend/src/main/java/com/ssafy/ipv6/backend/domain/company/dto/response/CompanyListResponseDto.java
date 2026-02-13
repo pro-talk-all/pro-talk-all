@@ -1,41 +1,36 @@
 package com.ssafy.ipv6.backend.domain.company.dto.response;
 
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
+import java.util.List;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.util.List;
-import java.util.UUID;
-
 @Getter
 @Builder
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class CompanyListResponseDto {
-    private List<CompanyDto> companies;
+  private List<CompanyDto> companies;
 
-    @Getter
-    @Builder
-    public static class CompanyDto {
-        private UUID companyId;
-        private String companyName;
+  @Getter
+  @Builder
+  public static class CompanyDto {
+    private UUID companyId;
+    private String companyName;
 
-        public static CompanyDto from(CompanyEntity company) {
-            return CompanyDto.builder()
-                .companyId(company.getCompanyId())
-                .companyName(company.getCompanyName())
-                .build();
-        }
+    public static CompanyDto from(CompanyEntity company) {
+      return CompanyDto.builder()
+          .companyId(company.getCompanyId())
+          .companyName(company.getCompanyName())
+          .build();
     }
+  }
 
-    public static CompanyListResponseDto from(List<CompanyEntity> companies) {
-        List<CompanyDto> dtos = companies.stream()
-            .map(CompanyDto::from)
-            .toList();
+  public static CompanyListResponseDto from(List<CompanyEntity> companies) {
+    List<CompanyDto> dtos = companies.stream().map(CompanyDto::from).toList();
 
-        return CompanyListResponseDto.builder()
-            .companies(dtos)
-            .build();
-    }
+    return CompanyListResponseDto.builder().companies(dtos).build();
+  }
 }

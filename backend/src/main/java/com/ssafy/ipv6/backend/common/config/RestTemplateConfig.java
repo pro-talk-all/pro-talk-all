@@ -8,17 +8,18 @@ import org.springframework.web.client.RestTemplate;
 
 @Configuration
 public class RestTemplateConfig { // GMS API 호출 설정파일
-    @Bean
-    public RestTemplate restTemplate(RestTemplateBuilder builder) {
-        // 응답 지연 시, 무한로딩 방지하는 코드
-        return builder
-            .requestFactory(() -> {
-                SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+  @Bean
+  public RestTemplate restTemplate(RestTemplateBuilder builder) {
+    // 응답 지연 시, 무한로딩 방지하는 코드
+    return builder
+        .requestFactory(
+            () -> {
+              SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
 
-                factory.setConnectTimeout(5000);  // 5초
-                factory.setReadTimeout(60000);    // 60초
-                return factory;
+              factory.setConnectTimeout(5000); // 5초
+              factory.setReadTimeout(60000); // 60초
+              return factory;
             })
-            .build();
-    }
+        .build();
+  }
 }

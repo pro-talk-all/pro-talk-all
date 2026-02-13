@@ -20,51 +20,57 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
-    private final UserRepository userRepository;
-    private final PasswordAuthService passwordAuthService;
-    private final PasswordEncoder passwordEncoder;
+  private final UserRepository userRepository;
+  private final PasswordAuthService passwordAuthService;
+  private final PasswordEncoder passwordEncoder;
 
-    @Override
-    @Transactional
-    public void updateUser(String email, UserUpdateRequestDto request) {
+  @Override
+  @Transactional
+  public void updateUser(String email, UserUpdateRequestDto request) {
 
-        UserEntity user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+    UserEntity user =
+        userRepository
+            .findByEmail(email)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-        // 비밀번호 인증 상태 확인
-        String userId = String.valueOf(user.getUserId());
-        if (!passwordAuthService.isAuthenticated(userId)) {
-            throw new CustomException(ErrorCode.PASSWORD_AUTH_REQUIRED);
-        }
-
-        String encodedPassword = passwordEncoder.encode(request.getPassword());
-
-        user.updateProfile(request, encodedPassword);
-
-        // 수정 완료 후 인증 상태 삭제
-        passwordAuthService.deleteAuthStatus(userId);
+    // 비밀번호 인증 상태 확인
+    String userId = String.valueOf(user.getUserId());
+    if (!passwordAuthService.isAuthenticated(userId)) {
+      throw new CustomException(ErrorCode.PASSWORD_AUTH_REQUIRED);
     }
 
-    @Override
-    public UserInfoResponseDto getUser(String email) {
+    String encodedPassword = passwordEncoder.encode(request.getPassword());
 
-        UserEntity user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+    user.updateProfile(request, encodedPassword);
 
-        return UserInfoResponseDto.from(user);
+    // 수정 완료 후 인증 상태 삭제
+    passwordAuthService.deleteAuthStatus(userId);
+  }
+
+  @Override
+  public UserInfoResponseDto getUser(String email) {
+
+    UserEntity user =
+        userRepository
+            .findByEmail(email)
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+    return UserInfoResponseDto.from(user);
+  }
+
+  @Override
+  public void verifyPassword(String password, LoginUserDto loginUser) {
+
+    UserEntity userEntity =
+        userRepository
+            .findByUserId(loginUser.getUserId())
+            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+    if (!passwordEncoder.matches(password, userEntity.getPassword())) {
+      throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
     }
 
-    @Override
-    public void verifyPassword(String password, LoginUserDto loginUser) {
-
-        UserEntity userEntity = userRepository.findByUserId(loginUser.getUserId())
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
-
-        if (!passwordEncoder.matches(password, userEntity.getPassword())) {
-            throw new CustomException(ErrorCode.INVALID_CREDENTIALS);
-        }
-
-        // 비밀번호 인증 성공 시 Redis에 상태 저장 (5분간 유효)
-        passwordAuthService.saveAuthStatus(String.valueOf(loginUser.getUserId()));
-    }
+    // 비밀번호 인증 성공 시 Redis에 상태 저장 (5분간 유효)
+    passwordAuthService.saveAuthStatus(String.valueOf(loginUser.getUserId()));
+  }
 }

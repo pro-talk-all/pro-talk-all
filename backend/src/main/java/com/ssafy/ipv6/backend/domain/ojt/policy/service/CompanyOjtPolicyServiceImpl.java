@@ -8,81 +8,87 @@ import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegi
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.response.CompanyOjtPolicyListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
 import com.ssafy.ipv6.backend.domain.ojt.policy.repository.CompanyOjtPolicyRepository;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.UUID;
-
 @Slf4j
 @Service
-//@Transactional(readOnly = true) // Class-level readOnly removed
+// @Transactional(readOnly = true) // Class-level readOnly removed
 @RequiredArgsConstructor
 public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
 
-    private final CompanyOjtPolicyRepository companyOjtPolicyRepository;
-    private final AuthService authService;
+  private final CompanyOjtPolicyRepository companyOjtPolicyRepository;
+  private final AuthService authService;
 
-    @Override
-    @Transactional(readOnly = true) // Added readOnly back for this method
-    public CompanyOjtPolicyListResponseDto getCompanyOjtPolicies(LoginUserDto loginUser) {
+  @Override
+  @Transactional(readOnly = true) // Added readOnly back for this method
+  public CompanyOjtPolicyListResponseDto getCompanyOjtPolicies(LoginUserDto loginUser) {
 
-        UUID companyId = loginUser.getCompanyId();
-        authService.validateCompanyAdmin(loginUser, companyId);
+    UUID companyId = loginUser.getCompanyId();
+    authService.validateCompanyAdmin(loginUser, companyId);
 
-        List<CompanyOjtPolicyEntity> policyEntities = companyOjtPolicyRepository.findByCompanyId(companyId);
+    List<CompanyOjtPolicyEntity> policyEntities =
+        companyOjtPolicyRepository.findByCompanyId(companyId);
 
-        // 오늘 날짜를 기준으로 정책 활성화 여부 동적으로 결정
-        LocalDate today = LocalDate.now();
-        for (CompanyOjtPolicyEntity policy : policyEntities) {
-            LocalDate from = policy.getEffectiveFrom().toLocalDate();
-            LocalDate to = policy.getEffectiveTo().toLocalDate();
+    // 오늘 날짜를 기준으로 정책 활성화 여부 동적으로 결정
+    LocalDate today = LocalDate.now();
+    for (CompanyOjtPolicyEntity policy : policyEntities) {
+      LocalDate from = policy.getEffectiveFrom().toLocalDate();
+      LocalDate to = policy.getEffectiveTo().toLocalDate();
 
-            if (!today.isBefore(from) && !today.isAfter(to)) {
-                policy.activate();
-            } else {
-                policy.deactivate();
-            }
-        }
-        // Save the changes made by activate/deactivate
-        companyOjtPolicyRepository.saveAll(policyEntities); // <--- IMPORTANT: Save changes
+      if (!today.isBefore(from) && !today.isAfter(to)) {
+        policy.activate();
+      } else {
+        policy.deactivate();
+      }
+    }
+    // Save the changes made by activate/deactivate
+    companyOjtPolicyRepository.saveAll(policyEntities); // <--- IMPORTANT: Save changes
 
-        return CompanyOjtPolicyListResponseDto.from(companyId, policyEntities);
+    return CompanyOjtPolicyListResponseDto.from(companyId, policyEntities);
+  }
+
+  @Override
+  @Transactional(readOnly = true) // Added readOnly for this method
+  public CompanyOjtPolicyEntity getCompanyOjtPolicyById(String policyId, LoginUserDto loginUser) {
+    UUID policyUuid = UUID.fromString(policyId);
+    CompanyOjtPolicyEntity policy =
+        companyOjtPolicyRepository
+            .findById(policyUuid)
+            .orElseThrow(() -> new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND));
+
+    // 회사 관리자뿐 아니라 같은 회사 소속 사용자도 조회 가능하도록 허용
+    UUID loginCompanyId = loginUser.getCompanyId();
+    if (loginCompanyId == null || !policy.getCompanyId().equals(loginCompanyId)) {
+      throw new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND);
     }
 
-    @Override
-    @Transactional(readOnly = true) // Added readOnly for this method
-    public CompanyOjtPolicyEntity getCompanyOjtPolicyById(String policyId, LoginUserDto loginUser) {
-        UUID policyUuid = UUID.fromString(policyId);
-        CompanyOjtPolicyEntity policy = companyOjtPolicyRepository.findById(policyUuid)
-                .orElseThrow(() -> new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND));
+    return policy;
+  }
 
-        // 회사 관리자뿐 아니라 같은 회사 소속 사용자도 조회 가능하도록 허용
-        UUID loginCompanyId = loginUser.getCompanyId();
-        if (loginCompanyId == null || !policy.getCompanyId().equals(loginCompanyId)) {
-            throw new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND);
-        }
+  @Override
+  @Transactional
+  public void registCompanyOjtPolicy(
+      CompanyOjtPolicyRegistRequestDto request, LoginUserDto loginUser) {
 
-        return policy;
+    UUID companyId = loginUser.getCompanyId();
+    authService.validateCompanyAdmin(loginUser, companyId);
+
+    // 같은 버전, 같은 회사, 같은 연도의 정책이 있는지 확인
+    if (companyOjtPolicyRepository
+        .findByVersionAndCompanyIdAndYear(request.getVersion(), companyId, request.getYear())
+        .isPresent()) {
+      throw new CustomException(ErrorCode.DUPLICATE_OJT_POLICY_VERSION);
     }
 
-    @Override
-    @Transactional
-    public void registCompanyOjtPolicy(CompanyOjtPolicyRegistRequestDto request, LoginUserDto loginUser) {
-
-        UUID companyId = loginUser.getCompanyId();
-        authService.validateCompanyAdmin(loginUser, companyId);
-
-        // 같은 버전, 같은 회사, 같은 연도의 정책이 있는지 확인
-        if (companyOjtPolicyRepository.findByVersionAndCompanyIdAndYear(request.getVersion(), companyId, request.getYear()).isPresent()) {
-            throw new CustomException(ErrorCode.DUPLICATE_OJT_POLICY_VERSION);
-        }
-
-        // 새 정책 저장 (활성 상태는 getCompanyOjtPolicies에서 동적으로 결정됨)
-        CompanyOjtPolicyEntity newPolicy = CompanyOjtPolicyEntity.fromCompanyOjtPolicyEntity(request, companyId);
-        companyOjtPolicyRepository.save(newPolicy);
-    }
+    // 새 정책 저장 (활성 상태는 getCompanyOjtPolicies에서 동적으로 결정됨)
+    CompanyOjtPolicyEntity newPolicy =
+        CompanyOjtPolicyEntity.fromCompanyOjtPolicyEntity(request, companyId);
+    companyOjtPolicyRepository.save(newPolicy);
+  }
 }

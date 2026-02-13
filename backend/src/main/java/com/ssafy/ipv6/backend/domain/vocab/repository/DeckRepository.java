@@ -2,19 +2,19 @@ package com.ssafy.ipv6.backend.domain.vocab.repository;
 
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.UUID;
-
 @Repository
 public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
 
-    //기업회원용 단어장 목록 조회
-    @Query("""
+  // 기업회원용 단어장 목록 조회
+  @Query(
+      """
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
         null, d.deckId, d.deckTitle, d.deckType,
         CASE
@@ -32,13 +32,12 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
         OR (d.deckType = 'PRIVATE' AND d.ownerUserId = :userId)
     GROUP BY d.deckId, d.deckTitle, d.deckType,d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt
     """)
-    List<DeckSearchResponseDto> findAccessibleDecksForCompanyUser(
-        @Param("userId") UUID userId,
-        @Param("companyId") UUID companyId
-    );
+  List<DeckSearchResponseDto> findAccessibleDecksForCompanyUser(
+      @Param("userId") UUID userId, @Param("companyId") UUID companyId);
 
-    //일반회원용 단어장 목록 조회
-    @Query("""
+  // 일반회원용 단어장 목록 조회
+  @Query(
+      """
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
         null, d.deckId, d.deckTitle, d.deckType,
             CASE
@@ -54,12 +53,11 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
         OR (d.deckType = 'PRIVATE' AND d.ownerUserId = :userId)
     GROUP BY d.deckId, d.deckTitle, d.deckType, d.wordsCount, d.createdAt
     """)
-    List<DeckSearchResponseDto> findAccessibleDecksForGeneralUser(
-        @Param("userId") UUID userId
-    );
+  List<DeckSearchResponseDto> findAccessibleDecksForGeneralUser(@Param("userId") UUID userId);
 
-    //사용자가 구독한 단어장들 목록 조회
-    @Query("""
+  // 사용자가 구독한 단어장들 목록 조회
+  @Query(
+      """
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
         uds.subscriptionId, d.deckId, d.deckTitle, d.deckType,
             CASE
@@ -86,12 +84,11 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
         d.deckReqStudyCount, d.wordsCount, c.companyName, d.createdAt,
         uds.templateVersion, d.deckVersion
     """)
-    List<DeckSearchResponseDto> findSubscribedDecks(
-        @Param("userId") UUID userId
-    );
+  List<DeckSearchResponseDto> findSubscribedDecks(@Param("userId") UUID userId);
 
-    //서비스 관리자 단어장 목록 조회
-    @Query("""
+  // 서비스 관리자 단어장 목록 조회
+  @Query(
+      """
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
         null, d.deckId, d.deckTitle, d.deckType,
         'ProTalkAll',
@@ -103,10 +100,11 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     FROM DeckEntity d
     WHERE d.deckType = 'OFFICIAL'
     """)
-    List<DeckSearchResponseDto> findOfficialDecksByServiceAdmin();
+  List<DeckSearchResponseDto> findOfficialDecksByServiceAdmin();
 
-    //기업 관리자 단어장 목록 조회
-    @Query("""
+  // 기업 관리자 단어장 목록 조회
+  @Query(
+      """
     SELECT new com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto(
         null, d.deckId, d.deckTitle, d.deckType,
         c.companyName,
@@ -120,5 +118,5 @@ public interface DeckRepository extends JpaRepository<DeckEntity, UUID> {
     WHERE d.deckType = 'SHARED'
       AND d.ownerCompanyId = :companyId
     """)
-    List<DeckSearchResponseDto> findSharedDecksByCompany(UUID companyId);
+  List<DeckSearchResponseDto> findSharedDecksByCompany(UUID companyId);
 }

@@ -6,9 +6,9 @@ import com.ssafy.ipv6.backend.domain.user.dto.response.UserInfoResponseDto;
 
 public interface UserService {
 
-    void updateUser(String email, UserUpdateRequestDto request);
+  void updateUser(String email, UserUpdateRequestDto request);
 
-    UserInfoResponseDto getUser(String email);
+  UserInfoResponseDto getUser(String email);
 
-    void verifyPassword(String password, LoginUserDto loginUser);
+  void verifyPassword(String password, LoginUserDto loginUser);
 }

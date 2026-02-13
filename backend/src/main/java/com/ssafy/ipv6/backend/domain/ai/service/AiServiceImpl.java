@@ -10,29 +10,32 @@ import com.ssafy.ipv6.backend.domain.ai.dto.response.FeedbackResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioRequirementEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.SimulationAttemptEntity;
+import java.util.Arrays;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
-public class AiServiceImpl implements AiService{
+public class AiServiceImpl implements AiService {
 
-    private final GmsClient gmsClient;
-    private final ObjectMapper objectMapper = new ObjectMapper();
-    // 요구조건 리스트 생성
-    // 리스트 ->
-    @Override
-    public List<String> generateRequirements(ScenarioEntity scenario, String cultureFit, ScenarioRequirementEntity req) {
-        // 컬처핏이 비어있을 경우를 대비한 기본값 처리
-        String finalCultureFit = (cultureFit == null || cultureFit.isBlank())
-                ? "부서 간의 협력과 긍정적인 파트너십을 강조하는 문구를 포함하세요."
-                : cultureFit;
+  private final GmsClient gmsClient;
+  private final ObjectMapper objectMapper = new ObjectMapper();
 
-        String prompt = """
+  // 요구조건 리스트 생성
+  // 리스트 ->
+  @Override
+  public List<String> generateRequirements(
+      ScenarioEntity scenario, String cultureFit, ScenarioRequirementEntity req) {
+    // 컬처핏이 비어있을 경우를 대비한 기본값 처리
+    String finalCultureFit =
+        (cultureFit == null || cultureFit.isBlank())
+            ? "부서 간의 협력과 긍정적인 파트너십을 강조하는 문구를 포함하세요."
+            : cultureFit;
+
+    String prompt =
+        """
         비즈니스 커뮤니케이션 트레이닝을 위한 '메일 작성 미션 설계자'입니다.
         제공된 정보를 바탕으로 사용자가 5가지 핵심 지표에서 높은 점수를 얻을 수 있도록 미션(JSON)을 생성하세요.
 
@@ -68,7 +71,8 @@ public class AiServiceImpl implements AiService{
         {
           "requirements": "[등장인물 및 역할]\\n1. 이름 (직함 / 이메일): 역할 설명\\n...\\n[기초 자료]\\n- 핵심 내용: ...\\n- 기한: %s\\n- 첨부파일: (생성된 파일명들)\\n- 권장 공적 어휘: ...\\n\\n미션 1: [이해력] 상황과 직급에 적절한 수신자와 참조자를 결정하여 설정하세요.\\n미션 2: [명확도/공적 매너] %s를 반영한 제목과 격식 있는 첫인사를 작성하세요.\\n미션 3: [정확도/표현력] %s를 명시하고 제시된 공적 어휘를 사용하여 본문을 작성하세요.\\n미션 4: [형식/공적 매너] 제시된 첨부파일을 언급하고 정중한 맺음말로 메일을 마무리하세요.\\n[컬처핏 미션]: ..."
         }
-        """.formatted(
+        """
+            .formatted(
                 scenario.getTitle(), // 시나리오 제목
                 scenario.getDescription(), // 시나리오 상황
                 finalCultureFit, // 컬처핏
@@ -88,47 +92,48 @@ public class AiServiceImpl implements AiService{
                 req.getDeadlineDescription(), // 기한
                 req.getSubjectHint(), // 제목가이드
                 req.getDeadlineDescription() // 기한내용
-        );
-        // 파싱 전 응답 데이터, 시나리오 설명을 보내고 요구사항을 응답 받음
-        String cleanedResponse = gmsClient.callGmsApi(prompt, "GENERATE");
-        // 응답이 비어있을 경우 에러 처리
+                );
+    // 파싱 전 응답 데이터, 시나리오 설명을 보내고 요구사항을 응답 받음
+    String cleanedResponse = gmsClient.callGmsApi(prompt, "GENERATE");
+    // 응답이 비어있을 경우 에러 처리
 
-        if (cleanedResponse == null || cleanedResponse.isBlank()) {
-            throw new CustomException(ErrorCode.AI_EMPTY_RESPONSE);
-        }
-
-        try {
-            // JSON 파싱 및 데이터 추출 안정성 보강
-            JsonNode rootNode = objectMapper.readTree(cleanedResponse);
-            JsonNode reqNode = rootNode.path("requirements");
-
-            if (reqNode.isMissingNode() || reqNode.isNull()) {
-                throw new CustomException(ErrorCode.AI_EMPTY_RESPONSE);
-            }
-
-            // 텍스트 노드인 경우와 객체/배열인 경우를 모두 대응
-            String requirementsStr = reqNode.isTextual() ? reqNode.asText() : reqNode.toString();
-
-            return Arrays.stream(requirementsStr.split("\\\\n|\\n"))
-                    .map(String::trim)
-                    .filter(line -> !line.isEmpty())
-                    .toList();
-        } catch (Exception e){
-            throw new CustomException(ErrorCode.AI_INTERNAL_SERVER_ERROR);
-        }
+    if (cleanedResponse == null || cleanedResponse.isBlank()) {
+      throw new CustomException(ErrorCode.AI_EMPTY_RESPONSE);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public FeedbackResponseDto getFeedback(SimulationAttemptEntity attempt, String cultureFit) {
-        // 피드백용 프롬프트 생성
-        String feedbackPrompt = """
+    try {
+      // JSON 파싱 및 데이터 추출 안정성 보강
+      JsonNode rootNode = objectMapper.readTree(cleanedResponse);
+      JsonNode reqNode = rootNode.path("requirements");
+
+      if (reqNode.isMissingNode() || reqNode.isNull()) {
+        throw new CustomException(ErrorCode.AI_EMPTY_RESPONSE);
+      }
+
+      // 텍스트 노드인 경우와 객체/배열인 경우를 모두 대응
+      String requirementsStr = reqNode.isTextual() ? reqNode.asText() : reqNode.toString();
+
+      return Arrays.stream(requirementsStr.split("\\\\n|\\n"))
+          .map(String::trim)
+          .filter(line -> !line.isEmpty())
+          .toList();
+    } catch (Exception e) {
+      throw new CustomException(ErrorCode.AI_INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public FeedbackResponseDto getFeedback(SimulationAttemptEntity attempt, String cultureFit) {
+    // 피드백용 프롬프트 생성
+    String feedbackPrompt =
+        """
         비즈니스 커뮤니케이션 전문가로서, 사용자가 작성한 메일을 정밀 채점하고 피드백을 제공하세요.
         평가는 아래 제공된 [미션 가이드]를 절대적인 기준으로 삼아야 하며, 가이드 내에 포함된 '컬처핏 미션' 준수 여부를 엄격히 확인하세요.
 
         [1. 미션 가이드 (시나리오, 요구사항, 컬처핏 포함)]
         %s
-        
+
         [2. 기업 컬처핏 (Culture Fit)]
         %s
 
@@ -174,8 +179,9 @@ public class AiServiceImpl implements AiService{
                             "맺음말 이후 정중한 마무리 인사가 빠져 있습니다."
                         ]
         }
-        """.formatted(
-                attempt.getSimulQuestion(),  // 시나리오, 요구사항, 컬처핏 미션이 모두 포함된 필드
+        """
+            .formatted(
+                attempt.getSimulQuestion(), // 시나리오, 요구사항, 컬처핏 미션이 모두 포함된 필드
                 cultureFit, // 동적으로 결정된 컬처핏 주입
                 attempt.getUserSubject(),
                 attempt.getInputContent(),
@@ -183,18 +189,18 @@ public class AiServiceImpl implements AiService{
                 attempt.getUserCc(),
                 attempt.getUserBcc(),
                 attempt.getAttachmentTitle() // 사용자가 입력한 첨부파일 제목 추가
-        );
-        // Pro 모델 모드(ANALYZE) 호출
-        String jsonResponse = gmsClient.callGmsApi(feedbackPrompt, "ANALYZE");
-        if (jsonResponse == null || jsonResponse.isBlank()) {
-            throw new CustomException(ErrorCode.AI_EMPTY_RESPONSE);
-        }
-
-        try {
-            return objectMapper.readValue(jsonResponse, FeedbackResponseDto.class);
-        } catch (JsonProcessingException e) {
-            // 파싱 실패 내부 로직 오류
-            throw new CustomException(ErrorCode.AI_INTERNAL_SERVER_ERROR);
-        }
+                );
+    // Pro 모델 모드(ANALYZE) 호출
+    String jsonResponse = gmsClient.callGmsApi(feedbackPrompt, "ANALYZE");
+    if (jsonResponse == null || jsonResponse.isBlank()) {
+      throw new CustomException(ErrorCode.AI_EMPTY_RESPONSE);
     }
+
+    try {
+      return objectMapper.readValue(jsonResponse, FeedbackResponseDto.class);
+    } catch (JsonProcessingException e) {
+      // 파싱 실패 내부 로직 오류
+      throw new CustomException(ErrorCode.AI_INTERNAL_SERVER_ERROR);
+    }
+  }
 }

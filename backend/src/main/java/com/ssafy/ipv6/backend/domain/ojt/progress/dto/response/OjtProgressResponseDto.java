@@ -1,13 +1,12 @@
 package com.ssafy.ipv6.backend.domain.ojt.progress.dto.response;
 
 import com.ssafy.ipv6.backend.domain.ojt.progress.entity.UserOjtProgressEntity;
+import java.sql.Timestamp;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.sql.Timestamp;
-import java.util.UUID;
 
 /*
  * UserOjtProgressEntity에서 companyId만 제외한 dto
@@ -17,26 +16,25 @@ import java.util.UUID;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class OjtProgressResponseDto {
 
-    private UUID progressId;
-    private Integer passDeckCount;
-    private Integer simulCount;
-    private Integer totalScore;
-    private Timestamp completedAt;
-    private boolean isActive;
-    private UUID userId;
-    private UUID policyId;
+  private UUID progressId;
+  private Integer passDeckCount;
+  private Integer simulCount;
+  private Integer totalScore;
+  private Timestamp completedAt;
+  private boolean isActive;
+  private UUID userId;
+  private UUID policyId;
 
-    public static OjtProgressResponseDto from(UserOjtProgressEntity userOjtProgressEntity) {
-        return OjtProgressResponseDto.builder()
-            .progressId(userOjtProgressEntity.getProgressId())
-            .passDeckCount(userOjtProgressEntity.getPassDeckCount())
-            .simulCount(userOjtProgressEntity.getSimulCount())
-            .totalScore(userOjtProgressEntity.getTotalScore())
-            .completedAt(userOjtProgressEntity.getCompletedAt())
-            .isActive(userOjtProgressEntity.isActive())
-            .userId(userOjtProgressEntity.getUserId())
-            .policyId(userOjtProgressEntity.getPolicyId())
-            .build();
-    }
-
+  public static OjtProgressResponseDto from(UserOjtProgressEntity userOjtProgressEntity) {
+    return OjtProgressResponseDto.builder()
+        .progressId(userOjtProgressEntity.getProgressId())
+        .passDeckCount(userOjtProgressEntity.getPassDeckCount())
+        .simulCount(userOjtProgressEntity.getSimulCount())
+        .totalScore(userOjtProgressEntity.getTotalScore())
+        .completedAt(userOjtProgressEntity.getCompletedAt())
+        .isActive(userOjtProgressEntity.isActive())
+        .userId(userOjtProgressEntity.getUserId())
+        .policyId(userOjtProgressEntity.getPolicyId())
+        .build();
+  }
 }

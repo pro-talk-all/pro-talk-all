@@ -8,7 +8,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class LoginResponseDto extends ResponseDto {
-    private String accessToken;
-    private String refreshToken;
-    private UserRole role;
+  private String accessToken;
+  private String refreshToken;
+  private UserRole role;
 }

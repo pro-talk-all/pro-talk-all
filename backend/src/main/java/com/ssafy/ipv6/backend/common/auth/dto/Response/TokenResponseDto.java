@@ -7,6 +7,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class TokenResponseDto {
-    private String accessToken;
-    private UserRole role;
+  private String accessToken;
+  private UserRole role;
 }

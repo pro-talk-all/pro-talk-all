@@ -8,12 +8,9 @@ import lombok.Getter;
 @AllArgsConstructor
 public class CompanyRegistRequestDto {
 
-    @NotBlank
-    private String companyName;
+  @NotBlank private String companyName;
 
-    @NotBlank
-    private String cultureFit;
+  @NotBlank private String cultureFit;
 
-    @NotBlank
-    private String accessCode;
+  @NotBlank private String accessCode;
 }

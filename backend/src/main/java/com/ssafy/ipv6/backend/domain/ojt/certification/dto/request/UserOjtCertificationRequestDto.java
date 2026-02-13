@@ -1,31 +1,29 @@
 package com.ssafy.ipv6.backend.domain.ojt.certification.dto.request;
 
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Getter
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserOjtCertificationRequestDto {
 
-    @NotNull(message = "사용자 id 값은 필수입니다.")
-    private UUID userId;
+  @NotNull(message = "사용자 id 값은 필수입니다.")
+  private UUID userId;
 
-    @NotNull(message = "기업 id 값은 필수입니다.")
-    private UUID companyId;
+  @NotNull(message = "기업 id 값은 필수입니다.")
+  private UUID companyId;
 
-    @NotNull(message = "정책 id 값은 필수입니다.")
-    private UUID policyId;
+  @NotNull(message = "정책 id 값은 필수입니다.")
+  private UUID policyId;
 
-    @NotNull(message = "최종점수는 필수입니다.")
-    private Integer finalScore;
+  @NotNull(message = "최종점수는 필수입니다.")
+  private Integer finalScore;
 
-    // @JsonFormat(shape = JsonFormat.Shape.STRING, pattern =
-    // "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
-    private LocalDateTime issuedAt;
-
+  // @JsonFormat(shape = JsonFormat.Shape.STRING, pattern =
+  // "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+  private LocalDateTime issuedAt;
 }

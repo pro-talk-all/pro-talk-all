@@ -8,14 +8,11 @@ import lombok.Getter;
 @Builder
 public class RankDto {
 
-    private String rankName;
-    private int level;
+  private String rankName;
+  private int level;
 
-    public static RankDto from(RankEntity rank) {
-        if (rank == null) return null;
-        return RankDto.builder()
-            .rankName(rank.getRankName())
-            .level(rank.getLevel())
-            .build();
-    }
+  public static RankDto from(RankEntity rank) {
+    if (rank == null) return null;
+    return RankDto.builder().rankName(rank.getRankName()).level(rank.getLevel()).build();
+  }
 }

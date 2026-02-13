@@ -3,6 +3,8 @@ package com.ssafy.ipv6.backend.common.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.Getter;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -10,27 +12,24 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 @Getter
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity {
 
-    @CreatedBy
-    @Column(updatable = false, columnDefinition = "BINARY(16)")
-    private UUID createdBy;
+  @CreatedBy
+  @Column(updatable = false, columnDefinition = "BINARY(16)")
+  private UUID createdBy;
 
-    @CreatedDate
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
+  @CreatedDate
+  @Column(name = "created_at", updatable = false)
+  private LocalDateTime createdAt;
 
-    @LastModifiedBy
-    @Column(columnDefinition = "BINARY(16)")
-    private UUID lastModifiedBy;
+  @LastModifiedBy
+  @Column(columnDefinition = "BINARY(16)")
+  private UUID lastModifiedBy;
 
-    @LastModifiedDate
-    @Column(name = "last_modified_at", columnDefinition = "TIMESTAMP")
-    private LocalDateTime lastModifiedAt;
+  @LastModifiedDate
+  @Column(name = "last_modified_at", columnDefinition = "TIMESTAMP")
+  private LocalDateTime lastModifiedAt;
 }
