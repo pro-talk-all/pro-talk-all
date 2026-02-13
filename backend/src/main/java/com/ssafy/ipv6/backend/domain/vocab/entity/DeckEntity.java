@@ -2,7 +2,17 @@ package com.ssafy.ipv6.backend.domain.vocab.entity;
 
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
-import jakarta.persistence.*;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -18,40 +28,31 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class DeckEntity extends BaseEntity {
 
-  // 단어장 PK
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(columnDefinition = "BINARY(16)")
   private UUID deckId;
 
-  // 단어장 이름
   @Column(length = 255)
   private String deckTitle;
 
-  // 단어장 타입
   @NotNull
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
-  private DeckType deckType; // OFFICIAL, SHARED, PRIVATE
+  private DeckType deckType;
 
-  // 단어장 버전
   private Integer deckVersion;
 
-  // 필수 학습 개수
   private Integer deckReqStudyCount;
 
-  // 총 단어 개수
   private Integer wordsCount;
 
-  // 소유 사용자
   @Column(name = "owner_user_id", columnDefinition = "BINARY(16)")
   private UUID ownerUserId;
 
-  // 소유 회사
   @Column(name = "owner_company_id", columnDefinition = "BINARY(16)")
   private UUID ownerCompanyId;
 
-  /* 덱 생성 시 기본값 설정 */
   @PrePersist
   protected void initDefaults() {
     if (deckVersion == null) {

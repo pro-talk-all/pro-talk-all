@@ -10,11 +10,27 @@ import com.ssafy.ipv6.backend.domain.vocab.dto.request.AdminDeckUpdateRequestDto
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckCreateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.DeckUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.MyDeckCreateRequestDto;
-import com.ssafy.ipv6.backend.domain.vocab.dto.response.*;
-import com.ssafy.ipv6.backend.domain.vocab.entity.*;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckCreateResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckEditResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchListResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.DeckSearchResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchListResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.dto.response.WordSearchResponseDto;
+import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.DeckWordMapEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.TestAttemptEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.UserWordCardEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.WordEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.CardStatus;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
-import com.ssafy.ipv6.backend.domain.vocab.repository.*;
+import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.DeckWordMapRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.UserDeckSubscriptionRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.UserWordCardRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestAttemptRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestUserAnswerRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.WordRepository;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -753,11 +769,6 @@ public class DeckServiceImpl implements DeckService {
     throw new CustomException(ErrorCode.FORBIDDEN_ACCESS);
   }
 
-  /**
-   * 학습 가능 단어장의 모든 단어 조회
-   *
-   * @return 해당 단어장의 단어 리스트
-   */
   @Transactional(readOnly = true)
   public WordSearchListResponseDto getWords(UUID deckId) {
     // 단어장 존재 여부 검증
