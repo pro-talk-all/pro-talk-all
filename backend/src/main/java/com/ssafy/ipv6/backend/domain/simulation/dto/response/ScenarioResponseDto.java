@@ -3,7 +3,10 @@ package com.ssafy.ipv6.backend.domain.simulation.dto.response;
 import com.ssafy.ipv6.backend.domain.simulation.entity.enums.ScenarioCategory;
 import com.ssafy.ipv6.backend.domain.simulation.repository.ScenarioRepository;
 import java.util.UUID;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
 @Builder

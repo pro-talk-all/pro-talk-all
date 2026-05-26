@@ -4,7 +4,12 @@ import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.dto.ResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioDetailResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultDetailResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationScoreResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.service.SimulationService;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,7 +21,13 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Tag(name = "Simulation", description = "시뮬레이션 API")

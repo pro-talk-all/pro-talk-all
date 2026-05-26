@@ -9,7 +9,14 @@ import com.ssafy.ipv6.backend.domain.ai.service.AiService;
 import com.ssafy.ipv6.backend.domain.ojt.progress.service.UserOjtProgressService;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.ScenarioRequestDto;
 import com.ssafy.ipv6.backend.domain.simulation.dto.request.SimulationRequestDto;
-import com.ssafy.ipv6.backend.domain.simulation.dto.response.*;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.EvaluationScoreDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioDetailResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.ScenarioResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultDetailResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationResultResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationScoreResponseDto;
+import com.ssafy.ipv6.backend.domain.simulation.dto.response.SimulationScoresResponseDto;
 import com.ssafy.ipv6.backend.domain.simulation.entity.EvaluationScoreEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.ScenarioEntity;
 import com.ssafy.ipv6.backend.domain.simulation.entity.SimulationAttemptEntity;
@@ -23,13 +30,14 @@ import com.ssafy.ipv6.backend.domain.user.entity.UserRole;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SimulationServiceImpl implements SimulationService {
 
   private final ScenarioRepository scenarioRepository;
@@ -39,7 +47,7 @@ public class SimulationServiceImpl implements SimulationService {
   private final EvaluationScoreRespository evaluationScoreRespository;
   private final AiService aiService;
   private final LearningStatisticsService learningStatisticsService;
-  private final UserOjtProgressService userOjtProgressService; // NEW INJECTION
+  private final UserOjtProgressService userOjtProgressService;
   private final ObjectMapper objectMapper;
 
   // 조건에 맞는 시나리오 조회
@@ -47,7 +55,7 @@ public class SimulationServiceImpl implements SimulationService {
   @Transactional(readOnly = true)
   public List<ScenarioResponseDto> getScenarios(UUID userId, ScenarioRequestDto dto) {
     // 유저 검증 및 엔티티 조회
-    UserEntity user = validateAndGetUser(userId);
+    validateAndGetUser(userId);
 
     // 시나리오 난이도 추가
 
@@ -61,41 +69,29 @@ public class SimulationServiceImpl implements SimulationService {
     }
 
     // DTO 로 변환하여 반환
-    return result.stream().map(ScenarioResponseDto::fromEntity).collect(Collectors.toList());
+    return result.stream().map(ScenarioResponseDto::fromEntity).toList();
   }
 
   // 특정 시나리오 상세 조회 -> 시뮬레이션 시도 화면에 함께 제공
   @Override
   public ScenarioDetailResponseDto getScenarioDetail(UUID scenarioId, UUID userId) {
-    // JWT 에서 가져온 userId가 정상적으로 넘어왔는지 확인
-    if (userId == null) {
-      throw new CustomException(ErrorCode.UNAUTHORIZED_USER); // 401
-    }
     // userId 유효성 검사
-    UserEntity user =
-        userRepository
-            .findById(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
+    validateAndGetUser(userId);
 
     // scenarioId 유효성 검사
-    ScenarioEntity scenario =
-        scenarioRepository
-            .findById(scenarioId)
-            .orElseThrow(() -> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
+    ScenarioEntity scenario = getScenarioOrThrow(scenarioId);
 
     // dto 에 시나리오 정보와 요구사항을 담아 반환
     return ScenarioDetailResponseDto.fromEntity(scenario);
   }
 
   // 입력값을 받아 AI 총평을 포함하여 DB에 등록
+  @Override
   @Transactional
   public SimulationResponseDto submitSimulationAttemptWithAi(
       SimulationRequestDto dto, UserEntity user) {
     // 존재하는 시나리오인지 확인, 404
-    ScenarioEntity scenario =
-        scenarioRepository
-            .findById(dto.getScenarioId())
-            .orElseThrow(() -> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
+    ScenarioEntity scenario = getScenarioOrThrow(dto.getScenarioId());
 
     // entity 생성 (score, totalContent 값 없음) 및 AI 호출
     SimulationAttemptEntity attempt = SimulationAttemptEntity.of(dto, user, scenario);
@@ -132,12 +128,14 @@ public class SimulationServiceImpl implements SimulationService {
     // 시뮬레이션 기록 저장
     SimulationAttemptEntity simulationAttemptEntity = simulationRepository.save(attempt);
 
-    System.out.println("totalComment: " + aiResponse.getTotalComment());
-    System.out.println("accuracy: " + aiResponse.getEvaluation().getScoreAccuracy());
-    System.out.println("clarity: " + aiResponse.getEvaluation().getScoreClarity());
-    System.out.println("comprehension: " + aiResponse.getEvaluation().getScoreComprehension());
-    System.out.println("expression: " + aiResponse.getEvaluation().getScoreExpression());
-    System.out.println("etiquette: " + aiResponse.getEvaluation().getScoreEtiquette());
+    log.debug(
+        "Simulation feedback saved: totalComment={}, accuracy={}, clarity={}, comprehension={}, expression={}, etiquette={}",
+        aiResponse.getTotalComment(),
+        aiResponse.getEvaluation().getScoreAccuracy(),
+        aiResponse.getEvaluation().getScoreClarity(),
+        aiResponse.getEvaluation().getScoreComprehension(),
+        aiResponse.getEvaluation().getScoreExpression(),
+        aiResponse.getEvaluation().getScoreEtiquette());
 
     // 통계 정보 업데이트
     learningStatisticsService.applySimulationResult(
@@ -172,7 +170,7 @@ public class SimulationServiceImpl implements SimulationService {
         simulationRepository.findByUser_UserIdOrderByCreatedAtDesc(targetUserId);
 
     // DTO 로 변환 후 반환
-    return entityList.stream().map(SimulationResultResponseDto::from).collect(Collectors.toList());
+    return entityList.stream().map(SimulationResultResponseDto::from).toList();
   }
 
   // 시뮬레이션 결과 상세 조회 -> Statistic 도메인에 같은 기능 있음
@@ -214,7 +212,7 @@ public class SimulationServiceImpl implements SimulationService {
       }
     } catch (JsonProcessingException e) {
       // JSON 파싱 실패 시 빈 리스트 혹은 기본 메시지 처리 (500 에러 방지)
-      System.err.println("Failed to parse AI feedback JSON: " + e.getMessage());
+      log.warn("Failed to parse AI feedback JSON for simulation attempt {}", simulAttemptId, e);
     }
 
     // Entity -> DTO 변환
@@ -253,6 +251,12 @@ public class SimulationServiceImpl implements SimulationService {
     return userRepository
         .findById(userId)
         .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND)); // 404
+  }
+
+  private ScenarioEntity getScenarioOrThrow(UUID scenarioId) {
+    return scenarioRepository
+        .findById(scenarioId)
+        .orElseThrow(() -> new CustomException(ErrorCode.SCENARIO_NOT_FOUND));
   }
 
   // 서비스/기업 관리자가 아니면서, 요청받은 userId가 본인의 ID가 아닌지 확인

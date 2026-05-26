@@ -11,10 +11,26 @@ import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import com.ssafy.ipv6.backend.domain.vocab.dto.request.VocabTestRequestDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestResponseDto;
 import com.ssafy.ipv6.backend.domain.vocab.dto.response.VocabTestSubmitResponseDto;
-import com.ssafy.ipv6.backend.domain.vocab.entity.*;
+import com.ssafy.ipv6.backend.domain.vocab.entity.DeckEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.DeckWordMapEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.TestAttemptEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.TestQuestionEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.TestUserAnswerEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.UserDeckSubscriptionEntity;
+import com.ssafy.ipv6.backend.domain.vocab.entity.WordEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
-import com.ssafy.ipv6.backend.domain.vocab.repository.*;
-import java.util.*;
+import com.ssafy.ipv6.backend.domain.vocab.repository.DeckRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.DeckWordMapRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.UserDeckSubscriptionRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.UserWordCardRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestAttemptRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestRepository;
+import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestUserAnswerRepository;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +49,7 @@ public class VocabTestServiceImpl implements VocabTestService {
   private final UserRepository userRepository;
   private final VocabTestUserAnswerRepository vocabTestUserAnswerRepository;
   private final LearningStatisticsService learningStatisticsService;
-  private final UserOjtProgressService userOjtProgressService; // NEW INJECTION
+  private final UserOjtProgressService userOjtProgressService;
 
   /*
   테스트 조회

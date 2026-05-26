@@ -31,7 +31,14 @@ import com.ssafy.ipv6.backend.domain.vocab.repository.UserWordCardRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestAttemptRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.VocabTestUserAnswerRepository;
 import com.ssafy.ipv6.backend.domain.vocab.repository.WordRepository;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +49,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Slf4j
 public class DeckServiceImpl implements DeckService {
+
+  private static final int MAX_WORDS_PER_DECK = 50;
 
   private final DeckRepository deckRepository;
   private final WordRepository wordRepository;
@@ -94,18 +103,13 @@ public class DeckServiceImpl implements DeckService {
 
     // wordId 검증
     List<Long> wordIds = request.getWordIds();
+    validateRequiredWordIds(wordIds);
 
-    if (wordIds == null || wordIds.isEmpty()) { // 비어있는지
-      throw new CustomException(ErrorCode.INVALID_INPUT);
-    }
-
-    if (wordIds.size() > 50) {
+    if (wordIds.size() > MAX_WORDS_PER_DECK) {
       throw new CustomException(ErrorCode.INVALID_INPUT); // 최대 개수 제한(50개)
     }
 
-    if (wordIds.size() != new HashSet<>(wordIds).size()) {
-      throw new CustomException(ErrorCode.INVALID_INPUT); // 중복 ID 방지
-    }
+    validateUniqueWordIds(wordIds);
 
     List<WordEntity> words = wordRepository.findAllById(wordIds);
     if (words.size() != wordIds.size()) {
@@ -409,16 +413,7 @@ public class DeckServiceImpl implements DeckService {
     }
 
     // 요청 단어 검증
-    List<Long> requestWordIds = request.getWordIds();
-    if (requestWordIds == null || requestWordIds.isEmpty()) {
-      throw new CustomException(ErrorCode.INVALID_INPUT);
-    }
-
-    // 중복 방지
-    Set<Long> requestedWordIds = new HashSet<>(requestWordIds);
-    if (requestedWordIds.size() != requestWordIds.size()) {
-      throw new CustomException(ErrorCode.INVALID_INPUT);
-    }
+    Set<Long> requestedWordIds = validateRequiredUniqueWordIds(request.getWordIds());
 
     // 현재 ACTIVE 단어 조회
     Set<Long> existingWordIds =
@@ -564,23 +559,13 @@ public class DeckServiceImpl implements DeckService {
     }
 
     // 단어 ID 검증
-    List<Long> requestWordIds = request.getWordIds();
-    if (requestWordIds == null || requestWordIds.isEmpty()) {
-      throw new CustomException(ErrorCode.INVALID_INPUT);
-    }
-
-    // 중복 검사
-    if (requestWordIds.size() != new HashSet<>(requestWordIds).size()) {
-      throw new CustomException(ErrorCode.INVALID_INPUT);
-    }
+    Set<Long> requestedWordIds = validateRequiredUniqueWordIds(request.getWordIds());
 
     // 기존 단어 조회
     List<DeckWordMapEntity> deckWordMaps = deckWordMapRepository.findAllByDeck_DeckId(deckId);
 
     Set<Long> existingWordIds =
         deckWordMaps.stream().map(m -> m.getWord().getWordId()).collect(Collectors.toSet());
-
-    Set<Long> requestedWordIds = new HashSet<>(requestWordIds);
 
     // SHARED 단어장 필수 학습 개수 검증
     if (deck.getDeckType() == DeckType.SHARED) {
@@ -639,18 +624,11 @@ public class DeckServiceImpl implements DeckService {
       deck.increaseVersion();
     }
 
-    // --- NEW: 기업 단어장 변경 시 테스트 기록 초기화 ---
     // 변경된 단어 구성/수료 기준이 구독자에게 동기화되면,
     // 기존 테스트 기록(정답 수, 통과 여부)도 초기화되는 것이 UX 상 자연스럽습니다.
     if (deck.getDeckType() == DeckType.SHARED && (isMetaChanged || isWordChanged)) {
-      List<TestAttemptEntity> attempts = vocabTestAttemptRepository.findByDeck_DeckId(deckId);
-      if (!attempts.isEmpty()) {
-        List<UUID> attemptIds = attempts.stream().map(TestAttemptEntity::getTestAttemptId).toList();
-        vocabTestUserAnswerRepository.deleteByTestAttempt_TestAttemptIdIn(attemptIds);
-        vocabTestAttemptRepository.deleteAll(attempts);
-      }
+      resetTestAttempts(vocabTestAttemptRepository.findByDeck_DeckId(deckId));
     }
-    // --- END NEW LOGIC ---
   }
 
   /**
@@ -733,18 +711,40 @@ public class DeckServiceImpl implements DeckService {
     // 동기화 완료 처리
     subscription.syncToVersion(deck.getDeckVersion());
 
-    // --- NEW: 동기화 시 사용자 테스트 기록 초기화 ---
     // 단어장 구성이 변경되어 동기화된 경우, 기존 테스트 기록은 의미가 없으므로 초기화
-    List<TestAttemptEntity> attempts =
-        vocabTestAttemptRepository.findByDeck_DeckIdAndUser_UserId(deck.getDeckId(), userId);
-    if (!attempts.isEmpty()) {
-      List<UUID> attemptIds = attempts.stream().map(TestAttemptEntity::getTestAttemptId).toList();
-      vocabTestUserAnswerRepository.deleteByTestAttempt_TestAttemptIdIn(attemptIds);
-      vocabTestAttemptRepository.deleteAll(attempts);
-    }
-    // --- END NEW LOGIC ---
+    resetTestAttempts(
+        vocabTestAttemptRepository.findByDeck_DeckIdAndUser_UserId(deck.getDeckId(), userId));
 
     return true;
+  }
+
+  private void resetTestAttempts(List<TestAttemptEntity> attempts) {
+    if (attempts.isEmpty()) {
+      return;
+    }
+
+    List<UUID> attemptIds = attempts.stream().map(TestAttemptEntity::getTestAttemptId).toList();
+    vocabTestUserAnswerRepository.deleteByTestAttempt_TestAttemptIdIn(attemptIds);
+    vocabTestAttemptRepository.deleteAll(attempts);
+  }
+
+  private Set<Long> validateRequiredUniqueWordIds(List<Long> wordIds) {
+    validateRequiredWordIds(wordIds);
+    return validateUniqueWordIds(wordIds);
+  }
+
+  private void validateRequiredWordIds(List<Long> wordIds) {
+    if (wordIds == null || wordIds.isEmpty()) {
+      throw new CustomException(ErrorCode.INVALID_INPUT);
+    }
+  }
+
+  private Set<Long> validateUniqueWordIds(List<Long> wordIds) {
+    Set<Long> uniqueWordIds = new HashSet<>(wordIds);
+    if (uniqueWordIds.size() != wordIds.size()) {
+      throw new CustomException(ErrorCode.INVALID_INPUT);
+    }
+    return uniqueWordIds;
   }
 
   /**

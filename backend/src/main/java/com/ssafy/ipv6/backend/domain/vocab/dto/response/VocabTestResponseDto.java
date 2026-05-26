@@ -1,7 +1,10 @@
 package com.ssafy.ipv6.backend.domain.vocab.dto.response;
 
 import java.util.List;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
 @NoArgsConstructor
