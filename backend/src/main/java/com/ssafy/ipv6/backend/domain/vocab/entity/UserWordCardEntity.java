@@ -51,11 +51,6 @@ public class UserWordCardEntity extends BaseEntity {
   @JoinColumn(name = "subscription_id")
   private UserDeckSubscriptionEntity userDeckSubscription;
 
-  // 추후 확장
-  //    private int wordCardProficiency; //숙련도
-  //    private LocalDateTime nextReviewAt; //다음 공부 일자
-  //    private LocalDateTime lastStudiedAt; //마지막 공부 시각
-
   /* 단어카드 등록 시 기본값 설정 */
   @PrePersist
   private void prePersist() {

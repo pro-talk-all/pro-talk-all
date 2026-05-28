@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class VocabTestResponseDto {
-  //    private Long deckId; // 단어장 ID
   private Long totalCount; // 단어 개수
   private List<ItemDto> items; // 단어 테스트 정보
 

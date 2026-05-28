@@ -36,8 +36,6 @@ public class TestAttemptEntity extends BaseEntity {
 
   @Builder.Default private boolean isPassed = false; // 통과여부
 
-  //    private LocalDateTime testAt;
-
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "user_id", nullable = false)
   private UserEntity user;
