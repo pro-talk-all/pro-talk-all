@@ -1,4 +1,4 @@
-package com.ssafy.ipv6.backend.common.auth.dto.Request;
+package com.ssafy.ipv6.backend.common.auth.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
