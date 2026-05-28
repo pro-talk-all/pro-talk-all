@@ -1,4 +1,4 @@
-package com.ssafy.ipv6.backend.common.Provider;
+package com.ssafy.ipv6.backend.common.auth.provider;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;

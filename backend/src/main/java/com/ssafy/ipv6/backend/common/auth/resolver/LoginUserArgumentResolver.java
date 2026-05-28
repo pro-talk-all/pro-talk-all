@@ -39,7 +39,7 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
     String userId = (String) request.getAttribute("userId");
 
     if (userId == null) {
-      return null;
+      throw new CustomException(ErrorCode.UNAUTHORIZED_USER);
     }
 
     Class<?> parameterType = parameter.getParameterType();
@@ -74,6 +74,6 @@ public class LoginUserArgumentResolver implements HandlerMethodArgumentResolver 
           .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
     }
 
-    return null;
+    throw new IllegalArgumentException("@LoginUser does not support " + parameterType.getName());
   }
 }

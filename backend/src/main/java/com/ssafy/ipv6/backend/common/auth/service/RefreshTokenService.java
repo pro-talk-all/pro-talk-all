@@ -1,6 +1,6 @@
 package com.ssafy.ipv6.backend.common.auth.service;
 
-import com.ssafy.ipv6.backend.common.Provider.JwtProvider;
+import com.ssafy.ipv6.backend.common.auth.provider.JwtProvider;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
