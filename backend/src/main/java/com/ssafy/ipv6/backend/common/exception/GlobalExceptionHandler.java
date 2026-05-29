@@ -37,19 +37,19 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ResponseDto<Void>> handleHttpMessageNotReadableException(
       HttpMessageNotReadableException e) {
-    return ResponseDto.error(ErrorCode.INVALID_INPUT);
+    return ResponseDto.invalidInput();
   }
 
   // PathVariable / RequestParam 검증 오류
   @ExceptionHandler(ConstraintViolationException.class)
   public ResponseEntity<ResponseDto<Void>> handleConstraintViolationException(
       ConstraintViolationException e) {
-    return ResponseDto.error(ErrorCode.INVALID_INPUT);
+    return ResponseDto.invalidInput();
   }
 
   // 5. 최후의 안전망
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ResponseDto<Void>> handleException(Exception e) {
-    return ResponseDto.error(ErrorCode.INTERNAL_SERVER_ERROR);
+    return ResponseDto.internalServerError();
   }
 }
