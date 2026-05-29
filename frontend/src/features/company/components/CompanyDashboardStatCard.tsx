@@ -1,15 +1,20 @@
-
 import Wave from 'react-wavify';
+import { clampPercent } from '@/shared/lib/number';
 
-interface StatCardProps {
+interface CompanyDashboardStatCardProps {
   title: string;
   value: string;
   unit?: string;
   fillPercent?: number;
 }
 
-export function StatCard({ title, value, unit, fillPercent }: StatCardProps) {
-  const normalizedFill = Math.max(0, Math.min(100, fillPercent ?? 0));
+export function CompanyDashboardStatCard({
+  title,
+  value,
+  unit,
+  fillPercent,
+}: CompanyDashboardStatCardProps) {
+  const normalizedFill = clampPercent(fillPercent);
 
   return (
     <div className="bg-p-white rounded-xl p-6 shadow-custom flex flex-col justify-between h-44 relative overflow-hidden transition-colors duration-200">

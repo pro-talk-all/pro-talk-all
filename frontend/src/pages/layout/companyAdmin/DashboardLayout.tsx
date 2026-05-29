@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 
-export function CompanyDashBoardLayout() {
+export function DashboardLayout() {
   return (
     <>
       <Outlet />

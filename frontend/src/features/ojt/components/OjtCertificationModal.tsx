@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { useAuthStore } from '@/features/auth/model/useAuthStore';
+import { useAuthStore } from '@/features/auth';
+import { formatDotDateValue } from '@/shared/lib/date';
 
 export interface OjtCertificateData {
   employeeName: string;
@@ -16,15 +17,6 @@ interface OjtCertificationModalProps {
   data: OjtCertificateData | null;
   onClose: () => void;
 }
-
-const formatDate = (iso: string) => {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '-';
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}.${month}.${day}`;
-};
 
 export function OjtCertificationModal({ isOpen, data, onClose }: OjtCertificationModalProps) {
   const { userInfo } = useAuthStore();
@@ -63,7 +55,7 @@ export function OjtCertificationModal({ isOpen, data, onClose }: OjtCertificatio
             <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-3 text-left text-sm">
               <div className="rounded-lg border border-[#C7D7FF] bg-white/80 px-4 py-3">
                 <p className="text-gray-500">발급일</p>
-                <p className="font-bold text-[#1E3A8A]">{formatDate(data.issuedAt)}</p>
+                <p className="font-bold text-[#1E3A8A]">{formatDotDateValue(data.issuedAt, { invalidFallback: '-' })}</p>
               </div>
               <div className="rounded-lg border border-[#C7D7FF] bg-white/80 px-4 py-3">
                 <p className="text-gray-500">최종 점수</p>
