@@ -2,6 +2,8 @@ package com.ssafy.ipv6.backend.common.auth.util;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Arrays;
+import java.util.Optional;
 import org.springframework.http.ResponseCookie;
 
 public class CookieUtil {
@@ -31,17 +33,15 @@ public class CookieUtil {
         .build();
   }
 
-  // Cookie에서 refreshToken 가져오기
-  // Cookie에 refreshToken으로 시작하는 이름이 없으면 null 반환
-  public static String getRefreshTokenFromCookie(HttpServletRequest request) {
+  public static Optional<String> getRefreshTokenFromCookie(HttpServletRequest request) {
     Cookie[] cookies = request.getCookies();
-    if (cookies != null) {
-      for (Cookie cookie : cookies) {
-        if (REFRESH_TOKEN_COOKIE_NAME.equals(cookie.getName())) {
-          return cookie.getValue();
-        }
-      }
+    if (cookies == null) {
+      return Optional.empty();
     }
-    return null;
+
+    return Arrays.stream(cookies)
+        .filter(cookie -> REFRESH_TOKEN_COOKIE_NAME.equals(cookie.getName()))
+        .map(Cookie::getValue)
+        .findFirst();
   }
 }
