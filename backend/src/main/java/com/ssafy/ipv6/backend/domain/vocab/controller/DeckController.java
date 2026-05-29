@@ -75,7 +75,7 @@ public class DeckController {
   public ResponseEntity<ResponseDto<Void>> unsubscribeDeck(
       @LoginUser UUID userId, @PathVariable UUID deckId) {
     deckService.unsubscribeDeck(userId, deckId);
-    return ResponseDto.success(HttpStatus.OK, "단어장 구독 취소에 성공했습니다.", null);
+    return ResponseDto.success(HttpStatus.OK, "단어장 구독 취소에 성공했습니다.");
   }
 
   @Operation(summary = "단어장 수정 화면 진입 시 단어 목록 조회", description = "단어장 수정 화면 진입 시 단어 목록을 조회합니다.")
@@ -95,7 +95,7 @@ public class DeckController {
       @RequestBody DeckUpdateRequestDto request) {
     deckService.updateDeckWords(subscriptionId, userId, request);
 
-    return ResponseDto.success(HttpStatus.OK, "단어장 수정에 성공했습니다.", null);
+    return ResponseDto.success(HttpStatus.OK, "단어장 수정에 성공했습니다.");
   }
 
   @Operation(
@@ -114,7 +114,7 @@ public class DeckController {
   public ResponseEntity<ResponseDto<Void>> updateAdminDeck(
       @PathVariable UUID deckId, @RequestBody AdminDeckUpdateRequestDto request) {
     deckService.updateAdminDeck(deckId, request);
-    return ResponseDto.success(HttpStatus.OK, "관리자 단어장 수정에 성공했습니다.", null);
+    return ResponseDto.success(HttpStatus.OK, "관리자 단어장 수정에 성공했습니다.");
   }
 
   @Operation(summary = "구독한 단어장 동기화", description = "사용자가 구독한 단어장을 조회 전 동기화합니다.")
@@ -124,10 +124,10 @@ public class DeckController {
     boolean synced = deckService.syncMyDeck(userId, subscriptionId);
 
     if (!synced) { // 이미 최신이라면
-      return ResponseDto.success(HttpStatus.NO_CONTENT, "동기화 내용이 없습니다.", null);
+      return ResponseDto.success(HttpStatus.NO_CONTENT, "동기화 내용이 없습니다.");
     }
 
-    return ResponseDto.success(HttpStatus.OK, "단어장 동기화가 완료되었습니다.", null);
+    return ResponseDto.success(HttpStatus.OK, "단어장 동기화가 완료되었습니다.");
   }
 
   @Operation(summary = "관리자 단어장 목록 조회", description = "관리자가 단어장 목록을 조회합니다.")

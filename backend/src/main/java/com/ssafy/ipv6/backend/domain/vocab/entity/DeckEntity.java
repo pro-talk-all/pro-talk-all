@@ -2,7 +2,6 @@ package com.ssafy.ipv6.backend.domain.vocab.entity;
 
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
