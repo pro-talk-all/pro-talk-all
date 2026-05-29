@@ -1,4 +1,4 @@
-package com.ssafy.ipv6.backend.domain.rank.respository;
+package com.ssafy.ipv6.backend.domain.rank.repository;
 
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
 import java.util.List;
@@ -9,11 +9,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface RankRepository extends JpaRepository<RankEntity, UUID> {
-  Optional<RankEntity> findByRankName(String rankName);
-
   Optional<RankEntity> findByCompany_CompanyNameAndRankName(String companyName, String rankName);
-
-  Optional<RankEntity> findByCompany_CompanyIdAndRankName(UUID companyId, String rankName);
 
   List<RankEntity> findByCompany_CompanyId(UUID companyId);
 }

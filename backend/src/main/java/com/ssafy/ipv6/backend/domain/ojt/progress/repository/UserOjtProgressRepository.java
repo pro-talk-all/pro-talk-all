@@ -8,17 +8,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface UserOjtProgressRespository extends JpaRepository<UserOjtProgressEntity, UUID> {
+public interface UserOjtProgressRepository extends JpaRepository<UserOjtProgressEntity, UUID> {
 
-  Optional<List<UserOjtProgressEntity>> findAllByCompanyId(UUID companyId);
+  List<UserOjtProgressEntity> findAllByCompanyId(UUID companyId);
 
   Optional<UserOjtProgressEntity> findByUserId(UUID userId);
 
-  Optional<List<UserOjtProgressEntity>> findAllByUserId(UUID userId);
+  List<UserOjtProgressEntity> findAllByUserId(UUID userId);
 
   Optional<UserOjtProgressEntity> findByUserIdAndIsActiveTrue(UUID userId);
-
-  Optional<List<UserOjtProgressEntity>> findAllByCompanyIdAndIsActiveTrue(UUID companyId);
 
   boolean existsByUserIdAndPolicyId(UUID userId, UUID policyId);
 }

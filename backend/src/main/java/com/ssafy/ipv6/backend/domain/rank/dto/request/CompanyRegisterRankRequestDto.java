@@ -9,7 +9,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
-public class CompanyRegistRankRequestDto {
+public class CompanyRegisterRankRequestDto {
 
   @NotEmpty(message = "직급 목록은 필수입니다.")
   private List<RankDto> ranks;

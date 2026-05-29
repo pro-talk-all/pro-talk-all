@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public class CompanyRegistRequestDto {
+public class CompanyRegisterRequestDto {
 
   @NotBlank private String companyName;
 

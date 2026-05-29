@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface SimulationScoreRepository extends JpaRepository<EvaluationScoreEntity, UUID> {
+public interface EvaluationScoreRepository extends JpaRepository<EvaluationScoreEntity, UUID> {
   List<EvaluationScoreEntity> findAllBySimulationAttempt_User_UserId(UUID userId);
 }

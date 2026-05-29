@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CompanyOjtPolicyRegistRequestDto {
+public class CompanyOjtPolicyRegisterRequestDto {
 
   @NotNull private Integer year;
 
