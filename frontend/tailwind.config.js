@@ -1,3 +1,5 @@
+import animate from "tailwindcss-animate";
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -19,7 +21,6 @@ export default {
             fontFamily: {
                 nexon: ['"Nexon Lv1 Gothic"', 'sans-serif'],
                 noto: ['"Noto Sans"', 'sans-serif'],
-                // Mapping sans to Noto Sans KR as per reference, but I'll keep 'noto' explicitly available too.
                 sans: ['"Noto Sans"', 'sans-serif'],
             },
             borderRadius: {
@@ -43,6 +44,6 @@ export default {
         },
     },
     plugins: [
-      require("tailwindcss-animate"),
+      animate,
     ],
 }

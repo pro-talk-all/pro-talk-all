@@ -1,28 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  /* Colors */
+  --color-p-blue-primary: #3A78E9;
+  --color-p-blue-dark: #0D3F9C;
+  --color-p-blue-light: #C9D6FE;
 
-  --color-p-blue-primary: #3A78E9; /* 메인 파랑 */
-  --color-p-blue-dark: #0D3F9C; /* 어두운 파랑 */
-  --color-p-blue-light: #C9D6FE; /* 밝은 파랑 */
+  --color-p-gray-6: #616161;
+  --color-p-gray-5: #99A1AF;
+  --color-p-gray-4: #C0C0C0;
+  --color-p-gray-3: #D9D9D9;
+  --color-p-gray-2: #EFEFEF;
+  --color-p-gray-1: #F9F9F9;
 
-  --color-p-gray-6: #616161; /* 그레이 6 */
-  --color-p-gray-5: #99A1AF; /* 그레이 5 */
-  --color-p-gray-4: #C0C0C0; /* 그레이 4  dark*/
-  --color-p-gray-3: #D9D9D9;  /* 그레이 3  heavy*/
-  --color-p-gray-2: #EFEFEF; /* 그레이 2  medium */
-  --color-p-gray-1: #F9F9F9; /* 그레이 1  light*/   
+  --color-p-black: #111111;
+  --color-p-white: #FDFDFD;
 
-
-  --color-p-black: #111111; /* 검정 */
-  --color-p-white: #FDFDFD; /* 흰색 */
-
-  /* Font Family */
   --font-sans: 'Noto Sans KR', sans-serif;
   --font-nexon: 'Nexon Lv1 Gothic', sans-serif;
 
-  /* Box Shadow */
   --shadow-custom: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
 

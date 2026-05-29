@@ -1,14 +1,9 @@
 import { Button } from '@/shared/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@/features/auth/model/useAuthStore';
+import { useAuthStore } from '@/features/auth';
 import horizonBlueLogo from '@/assets/logo/horizon_blue.svg';
 
-interface HeaderProps {
-  userType?: string;
-}
-
-export const Header = ({ userType: initialUserType }: HeaderProps) => {
-  void initialUserType;
+export const Header = () => {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const userInfo = useAuthStore((state) => state.userInfo);

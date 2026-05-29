@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 
 interface PrevButtonProps {
   onClick: () => void;
@@ -15,10 +16,7 @@ export const PrevButton = ({ onClick, disabled }: PrevButtonProps ) => {
         : "hover:scale-110 hover:text-blue-600 text-gray-400"}
       `}
     >
-      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
-           viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} fill="none">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
-      </svg>
+      <ChevronLeft className="h-8 w-8" strokeWidth={3} />
     </button>
-  )
-}
+  );
+};

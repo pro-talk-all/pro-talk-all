@@ -1,62 +1,63 @@
-import React from 'react';
-
-// ============================================
-// 5각형 레이더 차트 컴포넌트
-// ============================================
+import type { ReactElement } from 'react';
+import { cn } from '@/shared/lib/class-name';
 
 export interface PentagonChartProps {
-    /** 0-100 사이의 값 5개 (이해력, 정확도, 공적 매너, 표현력, 명확도 순) */
     data: number[];
-    /** 각 축의 라벨 5개 */
     labels: string[];
-    /** 추가 클래스 */
     className?: string;
 }
 
-export function PentagonChart({ data, labels, className = '' }: PentagonChartProps) {
-    const centerX = 150;
-    const centerY = 150;
-    const maxRadius = 100;
-    const levels = 4;
+interface ChartPoint {
+    x: number;
+    y: number;
+}
 
-    // 오각형 꼭지점 계산 (상단부터 시계방향)
-    const getPoint = (index: number, radius: number) => {
-        const angle = (Math.PI * 2 * index) / 5 - Math.PI / 2;
-        const x = centerX + radius * Math.cos(angle);
-        const y = centerY + radius * Math.sin(angle);
-        return { x, y };
+const CHART_SIZE = 300;
+const CENTER = CHART_SIZE / 2;
+const MAX_RADIUS = 100;
+const AXIS_COUNT = 5;
+const GRID_LEVELS = 4;
+
+const getPoint = (index: number, radius: number): ChartPoint => {
+    const angle = (Math.PI * 2 * index) / AXIS_COUNT - Math.PI / 2;
+    return {
+        x: CENTER + radius * Math.cos(angle),
+        y: CENTER + radius * Math.sin(angle),
     };
+};
 
-    // 그리드 라인 생성
-    const gridLines: React.ReactElement[] = [];
-    for (let level = 1; level <= levels; level++) {
-        const radius = (maxRadius / levels) * level;
-        const points: string[] = [];
-        for (let i = 0; i < 5; i++) {
-            const { x, y } = getPoint(i, radius);
-            points.push(`${x},${y}`);
-        }
-        gridLines.push(
+const toPolygonPoints = (points: ChartPoint[]) => (
+    points.map((point) => `${point.x},${point.y}`).join(' ')
+);
+
+const createGridLines = () => {
+    return Array.from({ length: GRID_LEVELS }, (_, index) => {
+        const level = index + 1;
+        const radius = (MAX_RADIUS / GRID_LEVELS) * level;
+        const points = Array.from({ length: AXIS_COUNT }, (_, axisIndex) => getPoint(axisIndex, radius));
+
+        return (
             <polygon
                 key={level}
-                points={points.join(' ')}
+                points={toPolygonPoints(points)}
                 fill="none"
                 stroke="#E5E7EB"
                 strokeWidth="1"
-                strokeDasharray={level < levels ? "4,4" : "none"}
+                strokeDasharray={level < GRID_LEVELS ? "4,4" : "none"}
             />
         );
-    }
+    });
+};
 
-    // 축 라인 생성
-    const axisLines: React.ReactElement[] = [];
-    for (let i = 0; i < 5; i++) {
-        const { x, y } = getPoint(i, maxRadius);
-        axisLines.push(
+const createAxisLines = () => {
+    return Array.from({ length: AXIS_COUNT }, (_, index) => {
+        const { x, y } = getPoint(index, MAX_RADIUS);
+
+        return (
             <line
-                key={i}
-                x1={centerX}
-                y1={centerY}
+                key={`axis-${index}`}
+                x1={CENTER}
+                y1={CENTER}
                 x2={x}
                 y2={y}
                 stroke="#E5E7EB"
@@ -64,59 +65,67 @@ export function PentagonChart({ data, labels, className = '' }: PentagonChartPro
                 strokeDasharray="4,4"
             />
         );
-    }
-
-    // 데이터가 없으면 빈 차트 반환
-    if (!data || data.length === 0 || !labels || labels.length === 0) {
-        return (
-            <svg viewBox="0 0 300 300" className={`w-full h-full max-h-[300px] mx-auto ${className}`}>
-                {gridLines}
-                {axisLines}
-            </svg>
-        );
-    }
-
-    // 데이터 영역 생성
-    const dataPoints = data.map((value, index) => {
-        const radius = (value / 100) * maxRadius;
-        return getPoint(index, radius);
     });
-    const dataPolygonPoints = dataPoints.map(p => `${p.x},${p.y}`).join(' ');
+};
 
-    // 라벨 위치 계산
-    const labelPositions = labels.map((label, index) => {
-        const { x, y } = getPoint(index, maxRadius + 35);
-        return { label, x, y };
-    });
-
+function PentagonChartFrame({
+    className,
+    children,
+}: {
+    className?: string;
+    children: ReactElement | ReactElement[];
+}) {
     return (
-        <svg viewBox="0 0 300 300" className={`w-full h-full max-h-[300px] mx-auto ${className}`}>
-            {/* 그리드 */}
-            {gridLines}
-            {/* 축 */}
-            {axisLines}
-            {/* 데이터 영역 */}
-            <polygon
-                points={dataPolygonPoints}
-                fill="rgba(58, 120, 233, 0.2)"
-                stroke="#3A78E9"
-                strokeWidth="2"
-            />
-            {/* 라벨 */}
-            {labelPositions.map((item, index) => (
-                <text
-                    key={index}
-                    x={item.x}
-                    y={item.y}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    className="text-xs font-bold fill-gray-700 font-sans"
-                >
-                    {item.label}
-                </text>
-            ))}
+        <svg viewBox={`0 0 ${CHART_SIZE} ${CHART_SIZE}`} className={cn('w-full h-full max-h-[300px] mx-auto', className)}>
+            {children}
         </svg>
     );
 }
 
-export default PentagonChart;
+export function PentagonChart({ data, labels, className }: PentagonChartProps) {
+    const gridLines = createGridLines();
+    const axisLines = createAxisLines();
+    const hasData = data.length > 0 && labels.length > 0;
+
+    if (!hasData) {
+        return (
+            <PentagonChartFrame className={className}>
+                {[...gridLines, ...axisLines]}
+            </PentagonChartFrame>
+        );
+    }
+
+    const dataPoints = data.map((value, index) => getPoint(index, (value / 100) * MAX_RADIUS));
+    const labelPositions = labels.map((label, index) => ({
+        label,
+        ...getPoint(index, MAX_RADIUS + 35),
+    }));
+
+    return (
+        <PentagonChartFrame className={className}>
+            {[
+                ...gridLines,
+                ...axisLines,
+                <polygon
+                    key="data"
+                    points={toPolygonPoints(dataPoints)}
+                    fill="rgba(58, 120, 233, 0.2)"
+                    stroke="#3A78E9"
+                    strokeWidth="2"
+                />,
+                ...labelPositions.map((item, index) => (
+                    <text
+                        key={`${item.label}-${index}`}
+                        x={item.x}
+                        y={item.y}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        className="text-xs font-bold fill-gray-700 font-sans"
+                    >
+                        {item.label}
+                    </text>
+                )),
+            ]}
+        </PentagonChartFrame>
+    );
+}

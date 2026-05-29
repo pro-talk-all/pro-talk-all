@@ -1,7 +1,16 @@
-import axios from 'axios';
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
+import { responseData } from '@/shared/api/response';
+import type { AuthTokenResponse } from '@/shared/types/auth.types';
+import type { ResponseDto } from '@/shared/types/response.types';
 
-// Access Token을 메모리에 저장 (보안 강화)
+const SESSION_EXPIRED_REDIRECT_DELAY_MS = 100;
+const REFRESH_SKIPPED_PATHS = ['/auth/login', '/auth/refresh'];
+
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+    _retry?: boolean;
+}
+
 let accessToken: string | null = null;
 let logoutCallback: (() => void) | null = null;
 
@@ -17,16 +26,44 @@ export const registerLogoutCallback = (callback: () => void) => {
     logoutCallback = callback;
 };
 
-const api = axios.create({
+const handleSessionExpired = () => {
+    setAccessToken(null);
+
+    if (logoutCallback) {
+        logoutCallback();
+        return;
+    }
+
+    toast.error("세션이 만료되었습니다. 다시 로그인해주세요.", {
+        description: "장시간 미사용으로 자동 로그아웃 되었습니다.",
+        duration: 4000,
+    });
+
+    setTimeout(() => {
+        window.location.href = '/login';
+    }, SESSION_EXPIRED_REDIRECT_DELAY_MS);
+};
+
+const isAuthRefreshCandidate = (error: AxiosError) => error.response?.status === 401;
+
+const shouldSkipTokenRefresh = (url?: string) => (
+    Boolean(url && REFRESH_SKIPPED_PATHS.some((path) => url.includes(path)))
+);
+
+const refreshAccessToken = async () => {
+    const refreshResponse = await axiosInstance.post<ResponseDto<AuthTokenResponse>>('/auth/refresh');
+    return responseData(refreshResponse).accessToken;
+};
+
+export const axiosInstance = axios.create({
     baseURL: import.meta.env.VITE_API_URL || '/api/v1',
     headers: {
         'Content-Type': 'application/json',
     },
-    withCredentials: true, // 쿠키(Refresh Token) 전송을 위해 필수
+    withCredentials: true,
 });
 
-// 요청 인터셉터: 메모리에 있는 토큰 주입
-api.interceptors.request.use(
+axiosInstance.interceptors.request.use(
     (config) => {
         if (accessToken) {
             config.headers.Authorization = `Bearer ${accessToken}`;
@@ -38,61 +75,26 @@ api.interceptors.request.use(
     }
 );
 
-// 응답 인터셉터
-api.interceptors.response.use(
+axiosInstance.interceptors.response.use(
     (response) => response,
-    async (error) => {
-        const originalRequest = error.config;
+    async (error: AxiosError) => {
+        const originalRequest = error.config as RetryableRequestConfig | undefined;
 
-        // 401 에러 감지
-        if (error.response?.status === 401 && !originalRequest._retry) {
-            console.log('[Axios] 401 Detected. Attempting Silent Refresh...');
-
-            // 로그인 또는 토큰 갱신 요청에서 발생한 401은 무시
-            if (originalRequest.url?.includes('/auth/login') || originalRequest.url?.includes('/auth/refresh')) {
-                console.log(`[Axios] 401 on ${originalRequest.url}. Ignoring refresh.`);
+        if (isAuthRefreshCandidate(error) && originalRequest && !originalRequest._retry) {
+            if (shouldSkipTokenRefresh(originalRequest.url)) {
                 return Promise.reject(error);
             }
 
-            originalRequest._retry = true; // 재시도 방지 루프
+            originalRequest._retry = true;
 
             try {
-                // 토큰 재발급 시도 (Refresh Token은 쿠키에 있으므로 자동으로 전송됨)
-                console.log('[Axios] Calling /auth/refresh...');
-                const refreshResponse = await api.post('/auth/refresh');
-                console.log('[Axios] Refresh Response:', refreshResponse.data);
+                const newAccessToken = await refreshAccessToken();
+                setAccessToken(newAccessToken);
 
-                if (refreshResponse.data.code === 'SUCCESS' && refreshResponse.data.data) {
-                    const newAccessToken = refreshResponse.data.data.accessToken;
-                    console.log('[Axios] Refresh Success. New Token:', newAccessToken);
-                    setAccessToken(newAccessToken);
-
-                    // 실패했던 요청의 헤더 업데이트
-                    originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-
-                    // 재시도
-                    console.log('[Axios] Retrying original request...');
-                    return api(originalRequest);
-                } else {
-                    console.error('[Axios] Refresh Failed: Code not SUCCESS');
-                }
-            } catch (refreshError) {
-                console.error('[Axios] Refresh API Failed:', refreshError);
-                // 재발급 실패 시 로그아웃 처리
-                setAccessToken(null);
-
-                if (logoutCallback) {
-                    logoutCallback();
-                } else {
-                    // Fallback if no callback registered (e.g., outside React)
-                    toast.error("세션이 만료되었습니다. 다시 로그인해주세요.", {
-                        description: "장시간 미사용으로 자동 로그아웃 되었습니다.",
-                        duration: 4000,
-                    });
-                    setTimeout(() => {
-                        window.location.href = '/login';
-                    }, 100);
-                }
+                originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+                return axiosInstance(originalRequest);
+            } catch {
+                handleSessionExpired();
             }
 
             return Promise.reject(error);
@@ -100,5 +102,3 @@ api.interceptors.response.use(
         return Promise.reject(error);
     }
 );
-
-export default api;

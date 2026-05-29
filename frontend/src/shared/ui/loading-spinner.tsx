@@ -1,11 +1,9 @@
-import React from 'react';
-
 interface LoadingSpinnerProps {
     className?: string;
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 }
 
-export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ className = '', size = 'md' }) => {
+export function LoadingSpinner({ className = '', size = 'md' }: LoadingSpinnerProps) {
 
     const sizeClasses = {
         xs: 'w-4 h-4 border-2',
@@ -21,4 +19,4 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ className = '', 
             <div className={`absolute inset-0 rounded-full border-[#546EF6] border-t-transparent animate-spin ${sizeClasses[size].split(' ')[2]}`}></div>
         </div>
     );
-};
+}
