@@ -35,18 +35,23 @@ public class EvaluationScoreEntity extends BaseEntity {
   private UUID evaluationId; // 평가코드
 
   @Column(nullable = false)
+  @Builder.Default
   private Integer scoreComprehension = 0; // 이해력
 
   @Column(nullable = false)
+  @Builder.Default
   private Integer scoreAccuracy = 0; // 정확도S
 
   @Column(nullable = false)
+  @Builder.Default
   private Integer scoreEtiquette = 0; // 공적 매너
 
   @Column(nullable = false)
+  @Builder.Default
   private Integer scoreExpression = 0; // 표현력
 
   @Column(nullable = false)
+  @Builder.Default
   private Integer scoreClarity = 0; // 명확도
 
   // 시뮬레이션 시도 엔티티와의 연관 관계 (N:1)

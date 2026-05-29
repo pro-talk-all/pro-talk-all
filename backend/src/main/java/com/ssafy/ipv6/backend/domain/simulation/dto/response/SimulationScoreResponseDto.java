@@ -2,7 +2,6 @@ package com.ssafy.ipv6.backend.domain.simulation.dto.response;
 
 import com.ssafy.ipv6.backend.domain.simulation.entity.EvaluationScoreEntity;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -34,7 +33,7 @@ public class SimulationScoreResponseDto {
                             .scoreClarity(entity.getScoreClarity())
                             .createdAt(entity.getCreatedAt())
                             .build())
-                .collect(Collectors.toList()))
+                .toList())
         .build();
   }
 }
