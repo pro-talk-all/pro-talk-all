@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.domain.chat.service;
 
 import com.ssafy.ipv6.backend.domain.chat.dto.ChatMessageDto;
+import java.util.List;
 
 public interface ChatService {
 
@@ -11,7 +12,7 @@ public interface ChatService {
    */
   void saveMessage(ChatMessageDto chatMessageDto);
 
-  java.util.List<ChatMessageDto> getChatHistory(String roomId);
+  List<ChatMessageDto> getChatHistory(String roomId);
 
-  java.util.List<ChatMessageDto> getChatRoomList();
+  List<ChatMessageDto> getChatRoomList();
 }

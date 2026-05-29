@@ -5,6 +5,7 @@ import com.ssafy.ipv6.backend.domain.chat.service.ChatService;
 import com.ssafy.ipv6.backend.domain.chat.service.RedisPublisher;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/chat")
+@Slf4j
 public class ChatController {
 
   private final RedisPublisher redisPublisher;
@@ -23,14 +25,11 @@ public class ChatController {
   // WebSocket: /pub/chat/message
   @MessageMapping("/message")
   public void message(ChatMessageDto message) {
-    // Debug Log: Trace all incoming WebSocket messages
-    System.out.println(
-        "Received WS Message: Type="
-            + message.getType()
-            + ", RoomId="
-            + message.getRoomId()
-            + ", Sender="
-            + message.getSender());
+    log.debug(
+        "Received WS message: type={}, roomId={}, sender={}",
+        message.getType(),
+        message.getRoomId(),
+        message.getSender());
 
     // 메시지 타입이 입장(ENTER)인 경우 시스템 메시지 설정
     if (ChatMessageDto.MessageType.ENTER.equals(message.getType())) {
