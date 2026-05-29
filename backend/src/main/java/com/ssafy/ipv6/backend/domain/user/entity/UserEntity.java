@@ -1,11 +1,10 @@
 package com.ssafy.ipv6.backend.domain.user.entity;
 
-import com.ssafy.ipv6.backend.common.auth.dto.Request.SignUpRequestDto;
+import com.ssafy.ipv6.backend.common.auth.dto.SignUpRequestDto;
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
 import com.ssafy.ipv6.backend.domain.admin.dto.request.CreateCompanyAdminRequestDto;
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
-import com.ssafy.ipv6.backend.domain.user.dto.request.UserUpdateRequestDto;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -40,8 +39,6 @@ public class UserEntity extends BaseEntity {
 
   @Column(nullable = false)
   private String password;
-
-  @Column private String befoPassword;
 
   @Column(nullable = false)
   private String name;
@@ -130,10 +127,12 @@ public class UserEntity extends BaseEntity {
         .build();
   }
 
-  public void updateProfile(UserUpdateRequestDto request, String encodedPassword) {
-    this.name = request.getName();
-    this.phoneNumber = request.getPhoneNumber();
-    this.password = encodedPassword;
+  public void updateProfile(String name, String phoneNumber, String encodedPassword) {
+    this.name = name;
+    this.phoneNumber = phoneNumber;
+    if (encodedPassword != null) {
+      this.password = encodedPassword;
+    }
   }
 
   public void approve() {

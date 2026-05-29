@@ -6,6 +6,7 @@ import com.ssafy.ipv6.backend.common.dto.ResponseDto;
 import com.ssafy.ipv6.backend.domain.chat.dto.TurnConfigDto;
 import com.ssafy.ipv6.backend.domain.chat.service.TurnService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +23,6 @@ public class TurnController {
   public ResponseEntity<ResponseDto<TurnConfigDto>> getTurnConfig(
       @LoginUser LoginUserDto loginUser) {
     TurnConfigDto config = turnService.getTurnConfig(String.valueOf(loginUser.getUserId()));
-    return ResponseDto.success(org.springframework.http.HttpStatus.OK, config);
+    return ResponseDto.success(HttpStatus.OK, config);
   }
 }

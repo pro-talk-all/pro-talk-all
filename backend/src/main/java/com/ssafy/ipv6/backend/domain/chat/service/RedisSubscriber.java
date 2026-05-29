@@ -1,8 +1,11 @@
 package com.ssafy.ipv6.backend.domain.chat.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ssafy.ipv6.backend.domain.chat.dto.ChatMessageDto;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.MessagingException;
 import org.springframework.messaging.simp.SimpMessageSendingOperations;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +15,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class RedisSubscriber {
   private final ObjectMapper objectMapper;
   private final SimpMessageSendingOperations messagingTemplate;
@@ -24,12 +28,10 @@ public class RedisSubscriber {
    */
   public void sendMessage(String publishMessage) {
     try {
-      // 받은 메시지를 ChatMessageDto 객체로 역직렬화함.
       ChatMessageDto message = objectMapper.readValue(publishMessage, ChatMessageDto.class);
-      // 해당 채팅방을 구독하고 있는 클라이언트(웹소켓 구독자)들에게 메시지를 전달함.
       messagingTemplate.convertAndSend("/sub/chat/room/" + message.getRoomId(), message);
-    } catch (Exception e) {
-      e.printStackTrace();
+    } catch (JsonProcessingException | MessagingException e) {
+      log.warn("Failed to process Redis chat message", e);
     }
   }
 }

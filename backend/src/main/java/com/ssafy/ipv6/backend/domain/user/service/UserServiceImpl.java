@@ -9,12 +9,10 @@ import com.ssafy.ipv6.backend.domain.user.dto.response.UserInfoResponseDto;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -39,9 +37,9 @@ public class UserServiceImpl implements UserService {
       throw new CustomException(ErrorCode.PASSWORD_AUTH_REQUIRED);
     }
 
-    String encodedPassword = passwordEncoder.encode(request.getPassword());
+    String encodedPassword = encodePasswordIfPresent(request.getPassword());
 
-    user.updateProfile(request, encodedPassword);
+    user.updateProfile(request.getName(), request.getPhoneNumber(), encodedPassword);
 
     // 수정 완료 후 인증 상태 삭제
     passwordAuthService.deleteAuthStatus(userId);
@@ -72,5 +70,13 @@ public class UserServiceImpl implements UserService {
 
     // 비밀번호 인증 성공 시 Redis에 상태 저장 (5분간 유효)
     passwordAuthService.saveAuthStatus(String.valueOf(loginUser.getUserId()));
+  }
+
+  private String encodePasswordIfPresent(String password) {
+    if (password == null || password.isBlank()) {
+      return null;
+    }
+
+    return passwordEncoder.encode(password);
   }
 }

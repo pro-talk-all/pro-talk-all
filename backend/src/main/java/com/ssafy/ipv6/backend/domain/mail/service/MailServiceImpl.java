@@ -2,7 +2,7 @@ package com.ssafy.ipv6.backend.domain.mail.service;
 
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
-import java.util.Random;
+import java.security.SecureRandom;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +21,8 @@ public class MailServiceImpl implements MailService {
   private static final String MAIL_VERIFIED_PREFIX = "mail:verified:";
   private static final long CODE_EXPIRATION_MINUTES = 5;
   private static final long VERIFIED_EXPIRATION_MINUTES = 30;
+  private static final int VERIFICATION_CODE_BOUND = 1_000_000;
+  private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
   private final RedisTemplate<String, String> redisTemplate;
   private final JavaMailSender mailSender;
@@ -89,7 +91,6 @@ public class MailServiceImpl implements MailService {
   }
 
   private String generateVerificationCode() {
-    Random random = new Random();
-    return String.format("%06d", random.nextInt(1000000));
+    return String.format("%06d", SECURE_RANDOM.nextInt(VERIFICATION_CODE_BOUND));
   }
 }

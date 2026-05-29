@@ -2,7 +2,7 @@ package com.ssafy.ipv6.backend.domain.user.controller;
 
 import com.ssafy.ipv6.backend.common.auth.annotation.LoginUser;
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
-import com.ssafy.ipv6.backend.common.auth.dto.Request.PasswordAuthRequestDto;
+import com.ssafy.ipv6.backend.common.auth.dto.PasswordAuthRequestDto;
 import com.ssafy.ipv6.backend.common.dto.ResponseDto;
 import com.ssafy.ipv6.backend.domain.user.dto.request.UserUpdateRequestDto;
 import com.ssafy.ipv6.backend.domain.user.dto.response.UserInfoResponseDto;
@@ -34,15 +34,15 @@ public class UserController {
       @LoginUser String email, @Valid @RequestBody UserUpdateRequestDto request) {
     userService.updateUser(email, request);
 
-    return ResponseDto.success(HttpStatus.OK, "회원정보 수정이 성공적으로 처리되었습니다.", null);
+    return ResponseDto.success(HttpStatus.OK, "회원정보 수정이 성공적으로 처리되었습니다.");
   }
 
   @Operation(summary = "회원 조회", description = "로그인한 유저의 이메일을 사용하여 해당 유저의 정보를 가져옵니다.")
   @GetMapping("/")
-  public ResponseEntity<UserInfoResponseDto> getUser(@LoginUser String email) {
+  public ResponseEntity<ResponseDto<UserInfoResponseDto>> getUser(@LoginUser String email) {
     UserInfoResponseDto response = userService.getUser(email);
 
-    return ResponseEntity.ok().body(response);
+    return ResponseDto.success(HttpStatus.OK, "회원 조회에 성공했습니다.", response);
   }
 
   @Operation(summary = "비밀번호 인증", description = "비밀번호를 입력해서 사용자 본인인증을 합니다.")
@@ -51,6 +51,6 @@ public class UserController {
       @Valid @RequestBody PasswordAuthRequestDto request, @LoginUser LoginUserDto loginUser) {
     userService.verifyPassword(request.getPassword(), loginUser);
 
-    return ResponseDto.success(HttpStatus.OK, "비밀번호 인증에 성공했습니다.", null);
+    return ResponseDto.success(HttpStatus.OK, "비밀번호 인증에 성공했습니다.");
   }
 }
