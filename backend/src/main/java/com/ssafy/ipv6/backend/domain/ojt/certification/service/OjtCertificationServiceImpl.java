@@ -35,53 +35,35 @@ public class OjtCertificationServiceImpl implements OjtCertificationService {
       LoginUserDto loginUser, UUID userId) {
 
     authService.validateSelfOrAdmin(loginUser, userId);
+    UserEntity user = getUser(userId);
+    UUID companyId = getUserCompanyId(user);
 
-    List<OjtCertificationEntity> userOjtProgressEntities =
-        ojtCertificationRepository
-            .findAllByUserId(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.CERTIFICATION_NOT_FOUND));
-
-    CompanyEntity companyEntity =
-        companyRepository
-            .findByCompanyId(loginUser.getCompanyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
+    List<OjtCertificationEntity> certifications =
+        ojtCertificationRepository.findAllByUserId(userId);
 
     return UserOjtCertificationResponseDto.from(
-        userOjtProgressEntities, companyEntity.getCompanyName());
+        certifications, getCompany(companyId).getCompanyName());
   }
 
   @Override
-  public OjtCertificationResponseDto registUserOjtCertification(
-      UserOjtCertificationRequestDto request, LoginUserDto loginUser) {
-
-    authService.validateSelfOrAdmin(loginUser, request.getUserId());
-
-    OjtCertificationEntity existCertification =
-        ojtCertificationRepository.findByUserId(request.getUserId());
-
-    if (existCertification != null) {
+  public OjtCertificationResponseDto issueUserOjtCertification(
+      UUID userId, UserOjtCertificationRequestDto request, LoginUserDto loginUser) {
+    if (ojtCertificationRepository.existsByUserId(userId)) {
       throw new CustomException(ErrorCode.CERTIFICATE_ALREADY_ISSUED);
     }
 
-    UserEntity userEntity =
-        userRepository
-            .findByUserId(request.getUserId())
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+    UserEntity user = getUser(userId);
+    CompanyOjtPolicyEntity policy = getPolicy(request.getPolicyId());
+    UUID companyId = getUserCompanyId(user);
+    validatePolicyCompany(policy, companyId);
+    authService.validateCompanyAdmin(loginUser, companyId);
 
-    CompanyEntity companyEntity =
-        companyRepository
-            .findByCompanyId(request.getCompanyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
-
-    CompanyOjtPolicyEntity companyOjtPolicyEntity =
-        companyOjtPolicyRepository
-            .findByPolicyId(request.getPolicyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_POLICY_NOT_FOUND));
+    CompanyEntity company = getCompany(companyId);
 
     OjtCertificationEntity newCertification =
         OjtCertificationEntity.builder()
-            .userId(request.getUserId())
-            .companyId(request.getCompanyId())
+            .userId(userId)
+            .companyId(companyId)
             .policyId(request.getPolicyId())
             .finalScore(request.getFinalScore())
             .issuedAt(request.getIssuedAt())
@@ -89,6 +71,37 @@ public class OjtCertificationServiceImpl implements OjtCertificationService {
 
     OjtCertificationEntity savedCertification = ojtCertificationRepository.save(newCertification);
 
-    return OjtCertificationResponseDto.from(savedCertification, companyEntity.getCompanyName());
+    return OjtCertificationResponseDto.from(savedCertification, company.getCompanyName());
+  }
+
+  private UserEntity getUser(UUID userId) {
+    return userRepository
+        .findByUserId(userId)
+        .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+  }
+
+  private CompanyOjtPolicyEntity getPolicy(UUID policyId) {
+    return companyOjtPolicyRepository
+        .findByPolicyId(policyId)
+        .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_POLICY_NOT_FOUND));
+  }
+
+  private UUID getUserCompanyId(UserEntity user) {
+    if (user.getCompany() == null) {
+      throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
+    }
+    return user.getCompany().getCompanyId();
+  }
+
+  private void validatePolicyCompany(CompanyOjtPolicyEntity policy, UUID companyId) {
+    if (!companyId.equals(policy.getCompanyId())) {
+      throw new CustomException(ErrorCode.COMPANY_POLICY_NOT_FOUND);
+    }
+  }
+
+  private CompanyEntity getCompany(UUID companyId) {
+    return companyRepository
+        .findByCompanyId(companyId)
+        .orElseThrow(() -> new CustomException(ErrorCode.COMPANY_NOT_FOUND));
   }
 }

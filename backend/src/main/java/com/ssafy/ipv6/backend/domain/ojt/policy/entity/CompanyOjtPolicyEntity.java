@@ -1,7 +1,7 @@
 package com.ssafy.ipv6.backend.domain.ojt.policy.entity;
 
 import com.ssafy.ipv6.backend.common.entity.BaseEntity;
-import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegistRequestDto;
+import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegisterRequestDto;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -85,8 +85,8 @@ public class CompanyOjtPolicyEntity extends BaseEntity {
     this.isActive = false;
   }
 
-  public static CompanyOjtPolicyEntity fromCompanyOjtPolicyEntity(
-      CompanyOjtPolicyRegistRequestDto request, UUID companyId) {
+  public static CompanyOjtPolicyEntity from(
+      CompanyOjtPolicyRegisterRequestDto request, UUID companyId) {
     return CompanyOjtPolicyEntity.builder()
         .year(request.getYear())
         .version(request.getVersion())

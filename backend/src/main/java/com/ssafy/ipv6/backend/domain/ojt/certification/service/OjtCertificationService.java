@@ -10,6 +10,6 @@ public interface OjtCertificationService {
 
   UserOjtCertificationResponseDto getUserOjtCertification(LoginUserDto loginUser, UUID userId);
 
-  OjtCertificationResponseDto registUserOjtCertification(
-      UserOjtCertificationRequestDto request, LoginUserDto loginUser);
+  OjtCertificationResponseDto issueUserOjtCertification(
+      UUID userId, UserOjtCertificationRequestDto request, LoginUserDto loginUser);
 }

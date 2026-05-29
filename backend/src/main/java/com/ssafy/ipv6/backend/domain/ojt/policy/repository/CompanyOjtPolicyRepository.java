@@ -13,8 +13,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface CompanyOjtPolicyRepository extends JpaRepository<CompanyOjtPolicyEntity, UUID> {
 
-  CompanyOjtPolicyEntity findByVersionAndCompanyId(String version, UUID companyId);
-
   Optional<CompanyOjtPolicyEntity> findByVersionAndCompanyIdAndYear(
       String version, UUID companyId, Integer year);
 

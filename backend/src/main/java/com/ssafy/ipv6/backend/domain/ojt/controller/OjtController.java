@@ -7,7 +7,7 @@ import com.ssafy.ipv6.backend.domain.ojt.certification.dto.request.UserOjtCertif
 import com.ssafy.ipv6.backend.domain.ojt.certification.dto.response.OjtCertificationResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.certification.dto.response.UserOjtCertificationResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.certification.service.OjtCertificationService;
-import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegistRequestDto;
+import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegisterRequestDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.response.CompanyOjtPolicyListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
 import com.ssafy.ipv6.backend.domain.ojt.policy.service.CompanyOjtPolicyService;
@@ -60,12 +60,12 @@ public class OjtController {
 
   @Operation(summary = "기업 OJT 정책 등록", description = "기업 관리자는 OJT 정책을 등록할 수 있습니다.")
   @PostMapping("/policy")
-  public ResponseEntity<ResponseDto<Void>> registCompanyOjtPolicy(
-      @Valid @RequestBody CompanyOjtPolicyRegistRequestDto request,
+  public ResponseEntity<ResponseDto<Void>> registerCompanyOjtPolicy(
+      @Valid @RequestBody CompanyOjtPolicyRegisterRequestDto request,
       @LoginUser LoginUserDto loginUser) {
-    companyOjtPolicyService.registCompanyOjtPolicy(request, loginUser);
+    companyOjtPolicyService.registerCompanyOjtPolicy(request, loginUser);
 
-    return ResponseDto.success(HttpStatus.CREATED, "기업의 OJT 정책이 추가되었습니다.", null);
+    return ResponseDto.success(HttpStatus.CREATED, "기업의 OJT 정책이 추가되었습니다.");
   }
 
   @Operation(
@@ -102,11 +102,12 @@ public class OjtController {
 
   @Operation(summary = "기업 OJT 인증서 발급", description = "사용자에게 OJT 인증서를 발급할 수 있습니다.")
   @PostMapping("/certification/{userId}")
-  public ResponseEntity<ResponseDto<OjtCertificationResponseDto>> registUserOjtCertification(
+  public ResponseEntity<ResponseDto<OjtCertificationResponseDto>> issueUserOjtCertification(
+      @PathVariable("userId") UUID userId,
       @Valid @RequestBody UserOjtCertificationRequestDto request,
       @LoginUser LoginUserDto loginUser) {
     OjtCertificationResponseDto response =
-        ojtCertificationService.registUserOjtCertification(request, loginUser);
+        ojtCertificationService.issueUserOjtCertification(userId, request, loginUser);
 
     return ResponseDto.success(HttpStatus.CREATED, "사용자가 해당 OJT를 수료했습니다.", response);
   }

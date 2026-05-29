@@ -10,10 +10,10 @@ import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.CompanyOjtProgres
 import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.OjtProgressResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.progress.dto.response.UserOjtProgressListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.progress.entity.UserOjtProgressEntity;
-import com.ssafy.ipv6.backend.domain.ojt.progress.repository.UserOjtProgressRespository;
+import com.ssafy.ipv6.backend.domain.ojt.progress.repository.UserOjtProgressRepository;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class UserOjtProgressServiceImpl implements UserOjtProgressService {
 
-  private final UserOjtProgressRespository userOjtProgressRespository;
+  private final UserOjtProgressRepository userOjtProgressRepository;
   private final CompanyOjtPolicyRepository companyOjtPolicyRepository;
   private final AuthService authService;
 
@@ -34,9 +34,7 @@ public class UserOjtProgressServiceImpl implements UserOjtProgressService {
     authService.validateCompanyAdmin(loginUser, companyId);
 
     List<UserOjtProgressEntity> userOjtProgressEntities =
-        userOjtProgressRespository
-            .findAllByCompanyId(companyId)
-            .orElseThrow(() -> new CustomException(ErrorCode.OJT_PROGRESS_NOT_FOUND));
+        userOjtProgressRepository.findAllByCompanyId(companyId);
 
     return CompanyOjtProgressListResponseDto.from(userOjtProgressEntities);
   }
@@ -48,9 +46,7 @@ public class UserOjtProgressServiceImpl implements UserOjtProgressService {
     authService.validateSelfOrAdmin(loginUser, userId);
 
     List<UserOjtProgressEntity> userOjtProgressEntities =
-        userOjtProgressRespository
-            .findAllByUserId(loginUser.getUserId())
-            .orElseThrow(() -> new CustomException(ErrorCode.OJT_PROGRESS_NOT_FOUND));
+        userOjtProgressRepository.findAllByUserId(userId);
 
     return UserOjtProgressListResponseDto.from(userOjtProgressEntities);
   }
@@ -61,7 +57,7 @@ public class UserOjtProgressServiceImpl implements UserOjtProgressService {
     authService.validateSelfOrAdmin(loginUser, userId);
 
     UserOjtProgressEntity progressEntity =
-        userOjtProgressRespository
+        userOjtProgressRepository
             .findByUserId(userId)
             .orElseThrow(() -> new CustomException(ErrorCode.OJT_PROGRESS_NOT_FOUND));
 
@@ -71,29 +67,7 @@ public class UserOjtProgressServiceImpl implements UserOjtProgressService {
   @Override
   @Transactional
   public void updateProgressAfterSimulation(UUID userId, Integer score) {
-    // 1. 현재 활성화된 사용자의 OJT 진행 상태를 가져옴
-    Optional<UserOjtProgressEntity> progressOpt =
-        userOjtProgressRespository.findByUserIdAndIsActiveTrue(userId);
-
-    // OJT 진행 상태가 없으면 아무것도 하지 않음
-    if (progressOpt.isEmpty()) {
-      return;
-    }
-    UserOjtProgressEntity progress = progressOpt.get();
-
-    // 2. OJT 정책 정보를 가져옴
-    CompanyOjtPolicyEntity policy =
-        companyOjtPolicyRepository
-            .findById(progress.getPolicyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND));
-
-    // 3. 시뮬레이션 결과 반영
-    progress.addSimulationResult(score);
-
-    // 4. OJT 완료 여부 확인 및 상태 업데이트
-    progress.checkForCompletion(policy);
-
-    userOjtProgressRespository.save(progress);
+    updateActiveProgress(userId, progress -> progress.addSimulationResult(score));
   }
 
   @Override
@@ -104,28 +78,24 @@ public class UserOjtProgressServiceImpl implements UserOjtProgressService {
       return;
     }
 
-    // 1. 현재 활성화된 사용자의 OJT 진행 상태를 가져옴
-    Optional<UserOjtProgressEntity> progressOpt =
-        userOjtProgressRespository.findByUserIdAndIsActiveTrue(userId);
+    updateActiveProgress(userId, UserOjtProgressEntity::incrementPassDeckCount);
+  }
 
-    // OJT 진행 상태가 없으면 아무것도 하지 않음
-    if (progressOpt.isEmpty()) {
-      return;
-    }
-    UserOjtProgressEntity progress = progressOpt.get();
+  private void updateActiveProgress(UUID userId, Consumer<UserOjtProgressEntity> updateAction) {
+    userOjtProgressRepository
+        .findByUserIdAndIsActiveTrue(userId)
+        .ifPresent(
+            progress -> {
+              CompanyOjtPolicyEntity policy = getPolicy(progress.getPolicyId());
+              updateAction.accept(progress);
+              progress.checkForCompletion(policy);
+              userOjtProgressRepository.save(progress);
+            });
+  }
 
-    // 2. OJT 정책 정보를 가져옴
-    CompanyOjtPolicyEntity policy =
-        companyOjtPolicyRepository
-            .findById(progress.getPolicyId())
-            .orElseThrow(() -> new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND));
-
-    // 3. 단어장 통과 횟수 증가
-    progress.incrementPassDeckCount();
-
-    // 4. OJT 완료 여부 확인 및 상태 업데이트
-    progress.checkForCompletion(policy);
-
-    userOjtProgressRespository.save(progress);
+  private CompanyOjtPolicyEntity getPolicy(UUID policyId) {
+    return companyOjtPolicyRepository
+        .findById(policyId)
+        .orElseThrow(() -> new CustomException(ErrorCode.OJT_POLICY_NOT_FOUND));
   }
 }

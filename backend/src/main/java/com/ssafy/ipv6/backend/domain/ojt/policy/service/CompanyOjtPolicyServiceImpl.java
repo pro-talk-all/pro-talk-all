@@ -4,7 +4,7 @@ import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
 import com.ssafy.ipv6.backend.common.auth.service.AuthService;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
-import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegistRequestDto;
+import com.ssafy.ipv6.backend.domain.ojt.policy.dto.request.CompanyOjtPolicyRegisterRequestDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.dto.response.CompanyOjtPolicyListResponseDto;
 import com.ssafy.ipv6.backend.domain.ojt.policy.entity.CompanyOjtPolicyEntity;
 import com.ssafy.ipv6.backend.domain.ojt.policy.repository.CompanyOjtPolicyRepository;
@@ -12,13 +12,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
 @Service
-// @Transactional(readOnly = true) // Class-level readOnly removed
 @RequiredArgsConstructor
 public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
 
@@ -26,7 +23,7 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
   private final AuthService authService;
 
   @Override
-  @Transactional(readOnly = true) // Added readOnly back for this method
+  @Transactional
   public CompanyOjtPolicyListResponseDto getCompanyOjtPolicies(LoginUserDto loginUser) {
 
     UUID companyId = loginUser.getCompanyId();
@@ -35,7 +32,6 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
     List<CompanyOjtPolicyEntity> policyEntities =
         companyOjtPolicyRepository.findByCompanyId(companyId);
 
-    // 오늘 날짜를 기준으로 정책 활성화 여부 동적으로 결정
     LocalDate today = LocalDate.now();
     for (CompanyOjtPolicyEntity policy : policyEntities) {
       LocalDate from = policy.getEffectiveFrom().toLocalDate();
@@ -47,14 +43,13 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
         policy.deactivate();
       }
     }
-    // Save the changes made by activate/deactivate
-    companyOjtPolicyRepository.saveAll(policyEntities); // <--- IMPORTANT: Save changes
+    companyOjtPolicyRepository.saveAll(policyEntities);
 
     return CompanyOjtPolicyListResponseDto.from(companyId, policyEntities);
   }
 
   @Override
-  @Transactional(readOnly = true) // Added readOnly for this method
+  @Transactional(readOnly = true)
   public CompanyOjtPolicyEntity getCompanyOjtPolicyById(String policyId, LoginUserDto loginUser) {
     UUID policyUuid = UUID.fromString(policyId);
     CompanyOjtPolicyEntity policy =
@@ -73,8 +68,8 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
 
   @Override
   @Transactional
-  public void registCompanyOjtPolicy(
-      CompanyOjtPolicyRegistRequestDto request, LoginUserDto loginUser) {
+  public void registerCompanyOjtPolicy(
+      CompanyOjtPolicyRegisterRequestDto request, LoginUserDto loginUser) {
 
     UUID companyId = loginUser.getCompanyId();
     authService.validateCompanyAdmin(loginUser, companyId);
@@ -86,9 +81,7 @@ public class CompanyOjtPolicyServiceImpl implements CompanyOjtPolicyService {
       throw new CustomException(ErrorCode.DUPLICATE_OJT_POLICY_VERSION);
     }
 
-    // 새 정책 저장 (활성 상태는 getCompanyOjtPolicies에서 동적으로 결정됨)
-    CompanyOjtPolicyEntity newPolicy =
-        CompanyOjtPolicyEntity.fromCompanyOjtPolicyEntity(request, companyId);
+    CompanyOjtPolicyEntity newPolicy = CompanyOjtPolicyEntity.from(request, companyId);
     companyOjtPolicyRepository.save(newPolicy);
   }
 }
