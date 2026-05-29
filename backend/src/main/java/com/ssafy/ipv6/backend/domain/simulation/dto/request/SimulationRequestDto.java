@@ -1,6 +1,12 @@
 package com.ssafy.ipv6.backend.domain.simulation.dto.request;
 
-import jakarta.validation.constraints.*;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.EMAIL_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.EMAIL_PATTERN;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -22,26 +28,11 @@ public class SimulationRequestDto {
   @Size(max = 255, message = "메일 제목은 최대 255자까지 가능합니다.")
   private String userSubject;
 
-  private List<
-          @Pattern(
-              regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
-              message = "이메일 형식이 올바르지 않습니다.")
-          String>
-      userRecipients;
+  private List<@Pattern(regexp = EMAIL_PATTERN, message = EMAIL_MESSAGE) String> userRecipients;
 
-  private List<
-          @Pattern(
-              regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
-              message = "이메일 형식이 올바르지 않습니다.")
-          String>
-      userCc;
+  private List<@Pattern(regexp = EMAIL_PATTERN, message = EMAIL_MESSAGE) String> userCc;
 
-  private List<
-          @Pattern(
-              regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$",
-              message = "이메일 형식이 올바르지 않습니다.")
-          String>
-      userBcc;
+  private List<@Pattern(regexp = EMAIL_PATTERN, message = EMAIL_MESSAGE) String> userBcc;
 
   private String recipientRole;
 

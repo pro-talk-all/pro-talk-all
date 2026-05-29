@@ -2,7 +2,6 @@ package com.ssafy.ipv6.backend.domain.ojt.progress.dto.response;
 
 import com.ssafy.ipv6.backend.domain.ojt.progress.entity.UserOjtProgressEntity;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,15 +15,12 @@ import lombok.Getter;
 @AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserOjtProgressListResponseDto {
 
-  List<OjtProgressResponseDto> userProgresses;
+  List<OjtProgressResponseDto> progressList;
 
   public static UserOjtProgressListResponseDto from(
       List<UserOjtProgressEntity> userOjtProgressEntities) {
     return UserOjtProgressListResponseDto.builder()
-        .userProgresses(
-            userOjtProgressEntities.stream()
-                .map(OjtProgressResponseDto::from)
-                .collect(Collectors.toList()))
+        .progressList(userOjtProgressEntities.stream().map(OjtProgressResponseDto::from).toList())
         .build();
   }
 }

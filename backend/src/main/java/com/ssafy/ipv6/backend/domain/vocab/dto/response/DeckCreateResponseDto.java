@@ -1,5 +1,6 @@
 package com.ssafy.ipv6.backend.domain.vocab.dto.response;
 
+import com.ssafy.ipv6.backend.domain.vocab.entity.enums.DeckType;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +15,7 @@ public class DeckCreateResponseDto {
 
   private String deckTitle;
 
-  private String deckType;
+  private DeckType deckType;
 
   private int totalWordCount;
 }
