@@ -1,111 +1,27 @@
-import { useState, useEffect, useRef } from 'react';
 import { Send, MoreVertical, Monitor } from 'lucide-react';
-import { useChatStore } from '@/features/chat/model/useChatStore';
-import { useScreenShareStore } from '@/features/chat/model/useScreenShareStore';
-import { useAuthStore } from "@/features/auth/model/useAuthStore";
+import {
+    getChatDisplayMessage,
+    getChatMessageKey,
+    useUserChatRoom,
+} from '@/features/chat';
 
 export const Chatting = () => {
-    // Store State
-    const messages = useChatStore((state) => state.messages);
-    const sendMessage = useChatStore((state) => state.sendMessage);
-    const connected = useChatStore((state) => state.connected);
-    const sendSignalingMessage = useChatStore((state) => state.sendSignalingMessage);
+    const {
+        messages,
+        connected,
+        userInfo,
+        isAuthLoading,
+        inputValue,
+        setInputValue,
+        messagesEndRef,
+        showShareModal,
+        handleAcceptShare,
+        handleDeclineShare,
+        sendCurrentMessage,
+        handleKeyPress,
+    } = useUserChatRoom();
 
-    const userInfo = useAuthStore((state) => state.userInfo);
-
-    const contextStartScreenShare = useScreenShareStore((state) => state.startScreenShare);
-
-    // Local UI State
-    const [inputValue, setInputValue] = useState('');
-    const [showShareModal, setShowShareModal] = useState(false);
-
-    // Auto-scroll logic
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    useEffect(() => {
-        scrollToBottom();
-    }, [messages]);
-
-    const startChatScreenShare = async () => {
-        if (!userInfo) return;
-
-        try {
-             // Use ScreenShare Context to start share
-            const { pc, stream } = await contextStartScreenShare(userInfo.userId, (type, payload) => {
-                 // Forward signals via UserChatContext
-                 sendSignalingMessage(type, payload);
-            });
-
-            if (!pc || !stream) {
-                console.error("Failed to create peer connection or stream");
-                return;
-            }
-
-            // Detect when user stops sharing via browser UI
-            const videoTrack = stream.getVideoTracks()[0];
-            if (videoTrack) {
-                videoTrack.onended = () => {
-                    sendSignalingMessage('SCREEN_SHARE_END', { message: '화면 공유가 종료되었습니다.' });
-                };
-            }
-
-            // Create and send OFFER
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
-
-            sendSignalingMessage('OFFER', { sdp: offer.sdp });
-
-        } catch (err) {
-            console.error("Error starting screen share:", err);
-            handleDeclineShare();
-        }
-    };
-
-    // Watch for share requests in messages
-    useEffect(() => {
-        if (messages.length > 0) {
-            const lastMsg = messages[messages.length - 1];
-            if (lastMsg.type === 'SCREEN_SHARE_REQUEST') {
-                setShowShareModal(true);
-            }
-        }
-    }, [messages]);
-
-    const handleAcceptShare = () => {
-        setShowShareModal(false);
-        if (userInfo) {
-            sendSignalingMessage('SCREEN_SHARE_ACCEPT', { message: "화면 공유를 수락했습니다." });
-            startChatScreenShare();
-        }
-    };
-
-    const handleDeclineShare = () => {
-        setShowShareModal(false);
-        if (userInfo) {
-            sendSignalingMessage('SCREEN_SHARE_DECLINE', { message: "화면 공유를 거절했습니다." });
-        }
-    };
-
-    const activeHandleSendMessage = () => {
-        if (!inputValue.trim() || !connected) return;
-        sendMessage(inputValue);
-        setInputValue('');
-    };
-
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            activeHandleSendMessage();
-        }
-    };
-
-    const isLoading = useAuthStore((state) => state.isLoading);
-
-    if (isLoading) {
+    if (isAuthLoading) {
         return <div className="p-10 text-center">로딩 중...</div>;
     }
 
@@ -138,41 +54,40 @@ export const Chatting = () => {
                 </div>
 
                 {messages.map((message, index) => {
-                    const isSystemMessage = ['SCREEN_SHARE_REQUEST', 'SCREEN_SHARE_ACCEPT', 'SCREEN_SHARE_DECLINE', 'SCREEN_SHARE_END'].includes(message.type);
-                    if (['OFFER', 'ANSWER', 'ICE'].includes(message.type)) return null;
+                    const displayMessage = getChatDisplayMessage(message);
+                    const messageKey = getChatMessageKey(message, index);
 
-                    if (isSystemMessage) {
+                    if (displayMessage.kind === 'hidden') return null;
+
+                    if (displayMessage.kind === 'system') {
                         return (
-                            <div key={index} className="flex justify-center my-4">
+                            <div key={messageKey} className="flex justify-center my-4">
                                 <span className="px-4 py-1.5 bg-gray-100 dark:bg-gray-800 text-xs text-gray-500 dark:text-gray-400 rounded-full border border-gray-200 dark:border-gray-700">
-                                    {message.message || (
-                                        message.type === 'SCREEN_SHARE_REQUEST' ? '화면 공유를 요청했습니다.' :
-                                        message.type === 'SCREEN_SHARE_ACCEPT' ? '화면 공유를 수락했습니다.' :
-                                        message.type === 'SCREEN_SHARE_DECLINE' ? '화면 공유를 거절했습니다.' : '화면 공유가 종료되었습니다.'
-                                    )}
+                                    {displayMessage.text}
                                 </span>
                             </div>
                         );
                     }
 
-                    const isMe = message.sender === userInfo.name;
+                    const chatMessage = displayMessage.message;
+                    const isMe = chatMessage.sender === userInfo.name;
                     return (
-                        <div key={index} className={`flex gap-4 max-w-3xl ${isMe ? 'ml-auto flex-row-reverse' : ''}`}>
+                        <div key={messageKey} className={`flex gap-4 max-w-3xl ${isMe ? 'ml-auto flex-row-reverse' : ''}`}>
                              <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${isMe
                                     ? 'bg-blue-100 dark:bg-blue-900 text-blue-600'
                                     : 'bg-white dark:bg-gray-700 text-gray-600'
                                 }`}>
-                                <span className="text-sm font-bold">{message.sender[0]}</span>
+                                <span className="text-sm font-bold">{chatMessage.sender[0]}</span>
                             </div>
                             <div className={`flex flex-col gap-1 ${isMe ? 'items-end' : ''}`}>
                                 <span className={`text-sm text-gray-500 dark:text-gray-400 font-medium ${isMe ? 'mr-1' : 'ml-1'}`}>
-                                    {isMe ? '나' : message.sender}
+                                    {isMe ? '나' : chatMessage.sender}
                                 </span>
                                 <div className={`p-4 rounded-2xl shadow-sm text-gray-800 dark:text-gray-100 border border-gray-100 dark:border-gray-600 ${isMe
                                         ? 'bg-blue-600 text-white rounded-tr-none'
                                         : 'bg-white dark:bg-gray-700 rounded-tl-none'
                                     }`}>
-                                    <p className="whitespace-pre-wrap">{message.message}</p>
+                                    <p className="whitespace-pre-wrap">{chatMessage.message}</p>
                                 </div>
                             </div>
                         </div>
@@ -195,7 +110,7 @@ export const Chatting = () => {
                     <div className="flex gap-1 self-end mb-1">
                         <button
                             className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl shadow-md transition-colors flex items-center justify-center w-10 h-10"
-                            onClick={activeHandleSendMessage}
+                            onClick={sendCurrentMessage}
                             disabled={!connected}
                         >
                             <Send className="w-5 h-5" />
@@ -204,7 +119,6 @@ export const Chatting = () => {
                 </div>
             </div>
 
-            {/* Screen Share Request Modal */}
             {showShareModal && (
                 <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
                     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 w-full max-w-sm border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in duration-200">

@@ -1,37 +1,10 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '@/shared/api/axiosInstance';
 import { MessageSquare, User, ChevronRight } from 'lucide-react';
-
-interface ChatMessage {
-    roomId: string;
-    sender: string;
-    message: string;
-    createdAt?: string;
-    type: string;
-}
+import { useAdminChatRooms } from '@/features/chat';
 
 export const AdminChatList = () => {
-    const [rooms, setRooms] = useState<ChatMessage[]>([]);
     const navigate = useNavigate();
-
-    useEffect(() => {
-        const fetchRooms = async () => {
-            try {
-                // api interceptor handles token
-                const response = await api.get('/chat/rooms');
-                setRooms(response.data);
-            } catch (error) {
-                console.error("Failed to fetch chat rooms", error);
-            }
-        };
-
-        fetchRooms(); // Initial fetch
-
-        const intervalId = setInterval(fetchRooms, 3000); // Poll every 3 seconds
-
-        return () => clearInterval(intervalId); // Cleanup
-    }, []);
+    const { rooms, error } = useAdminChatRooms();
 
     return (
         <div className="flex-1 h-full bg-white dark:bg-gray-800 rounded-2xl shadow-sm flex flex-col p-6 overflow-hidden">
@@ -41,7 +14,9 @@ export const AdminChatList = () => {
             </h2>
 
             <div className="flex-1 overflow-y-auto space-y-3">
-                {rooms.length === 0 ? (
+                {error ? (
+                    <div className="text-center text-red-500 mt-10">{error}</div>
+                ) : rooms.length === 0 ? (
                     <div className="text-center text-gray-500 mt-10">진행 중인 상담이 없습니다.</div>
                 ) : (
                     rooms.map((room) => (
@@ -60,10 +35,6 @@ export const AdminChatList = () => {
                                 </div>
                             </div>
                             <div className="flex items-center gap-4">
-                                {/* <span className="text-xs text-gray-400 flex items-center gap-1">
-                                    <Clock className="w-3 h-3" />
-                                    {new Date(room.createdAt).toLocaleDateString()}
-                                </span> */}
                                 <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors" />
                             </div>
                         </div>

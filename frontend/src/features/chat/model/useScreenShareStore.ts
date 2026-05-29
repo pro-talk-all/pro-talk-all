@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import api, { getAccessToken } from '@/shared/api/axiosInstance';
+import { chatApi } from '../api/chatApi';
+import type { ChatMessageType, SignalPayload, TurnIceServer } from './types';
 
 interface ScreenShareState {
     isScreenSharing: boolean;
@@ -7,41 +8,30 @@ interface ScreenShareState {
     localStream: MediaStream | null;
     peerConnection: RTCPeerConnection | null;
 
-    // Actions
-    startConnection: (roomId: string, sendSignal: (type: string, payload: any) => void) => Promise<RTCPeerConnection>;
-    startScreenShare: (roomId: string, sendSignal: (type: string, payload: any) => void) => Promise<{ pc: RTCPeerConnection, stream: MediaStream }>;
+    startConnection: (roomId: string, sendSignal: (type: ChatMessageType, payload: SignalPayload) => void) => Promise<RTCPeerConnection>;
+    startScreenShare: (roomId: string, sendSignal: (type: ChatMessageType, payload: SignalPayload) => void) => Promise<{ pc: RTCPeerConnection, stream: MediaStream }>;
     closeConnection: () => void;
     getPeerConnection: () => RTCPeerConnection | null;
 }
 
-// Fetch ICE Servers from Backend
+const FALLBACK_ICE_SERVERS: RTCIceServer[] = [
+    { urls: 'stun:stun.l.google.com:19302' },
+];
+
+const toRtcIceServer = (server: TurnIceServer): RTCIceServer => ({
+    urls: server.urls,
+    username: server.username,
+    credential: server.credential,
+});
+
 const fetchIceServers = async (): Promise<RTCIceServer[]> => {
     try {
-        const token = getAccessToken();
-        const response = await api.get('/turn/config', {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-
-        if (response.data && response.data.data && response.data.data.iceServers) {
-             const servers = response.data.data.iceServers.map((server: any) => ({
-                urls: server.urls,
-                username: server.username,
-                credential: server.credential
-            }));
-
-            // Add Google STUN as backup
-             return [
-                { urls: 'stun:stun.l.google.com:19302' },
-                ...servers
-            ];
-        }
-
-    } catch (error) {
-        console.error("Failed to fetch TURN config, falling back to public STUN", error);
+        const { iceServers } = await chatApi.getTurnConfig();
+        const turnServers = iceServers.map(toRtcIceServer);
+        return [...FALLBACK_ICE_SERVERS, ...turnServers];
+    } catch {
+        return [...FALLBACK_ICE_SERVERS];
     }
-
-    // Fallback if API fails
-    return [{ urls: 'stun:stun.l.google.com:19302' }];
 };
 
 export const useScreenShareStore = create<ScreenShareState>((set, get) => ({
@@ -69,12 +59,9 @@ export const useScreenShareStore = create<ScreenShareState>((set, get) => ({
     },
 
     startConnection: async (roomId, sendSignal) => {
-        // Close existing
         get().closeConnection();
 
         const iceServers = await fetchIceServers();
-        console.log("Initializing PC with ICE Servers:", iceServers);
-
         const pc = new RTCPeerConnection({ iceServers });
 
         pc.onicecandidate = (event) => {
@@ -87,7 +74,6 @@ export const useScreenShareStore = create<ScreenShareState>((set, get) => ({
         };
 
         pc.ontrack = (event) => {
-            console.log("Global Store: Received remote track", event.streams[0]);
             set({ remoteStream: event.streams[0], isScreenSharing: true });
         };
 
@@ -106,17 +92,12 @@ export const useScreenShareStore = create<ScreenShareState>((set, get) => ({
             }
 
             const iceServers = await fetchIceServers();
-             console.log("Initializing ScreenShare PC with ICE Servers:", iceServers);
-
             const pc = new RTCPeerConnection({ iceServers });
 
             stream.getTracks().forEach(track => pc.addTrack(track, stream));
 
             stream.getVideoTracks()[0].onended = () => {
                 get().closeConnection();
-                // Optionally notify peers?
-                // sendSignal('SCREEN_SHARE_END', { ... });
-                // Context handles the signal sending for 'end' usually from UI or here via callback if passed.
             };
 
             pc.onicecandidate = (event) => {
@@ -130,9 +111,9 @@ export const useScreenShareStore = create<ScreenShareState>((set, get) => ({
 
             set({ peerConnection: pc });
             return { pc, stream };
-        } catch (err) {
-            console.error("Error starting screen share:", err);
-            throw err;
+        } catch (error) {
+            get().closeConnection();
+            throw error;
         }
     }
 }));
