@@ -1,6 +1,7 @@
 package com.ssafy.ipv6.backend.common.config;
 
 import com.ssafy.ipv6.backend.domain.chat.service.RedisSubscriber;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -23,6 +24,11 @@ public class RedisConfig {
    * @return 설정이 완료된 Redis 메시지 리스너 컨테이너
    */
   @Bean
+  @ConditionalOnProperty(
+      prefix = "app.redis.listener",
+      name = "enabled",
+      havingValue = "true",
+      matchIfMissing = true)
   public RedisMessageListenerContainer redisMessageListenerContainer(
       RedisConnectionFactory connectionFactory, MessageListenerAdapter listenerAdapter) {
     RedisMessageListenerContainer container = new RedisMessageListenerContainer();

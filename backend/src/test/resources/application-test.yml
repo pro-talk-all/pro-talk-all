@@ -1,0 +1,51 @@
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:backend-test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: false
+    show-sql: false
+    defer-datasource-initialization: false
+
+  sql:
+    init:
+      mode: never
+
+  mail:
+    host: localhost
+    port: 2525
+    username: test@example.com
+    password: test
+
+app:
+  redis:
+    listener:
+      enabled: false
+
+jwt:
+  secret: test-secret-key-with-at-least-32-bytes
+  access-expiration: 3600000
+  refresh-expiration: 86400000
+
+mail:
+  mock-enabled: true
+
+gms:
+  api:
+    key: test-api-key
+    url: http://localhost/gms
+    feedback:
+      url: http://localhost/gms-feedback
+
+turn:
+  secret: test-turn-secret
+  url: turn:localhost:3478
+  ttl: 86400
