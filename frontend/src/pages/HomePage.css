@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+@font-face {
+  font-family: 'NEXON Lv1 Gothic';
+  src:
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/NEXONLv1Gothic/NEXONLv1Gothic-Regular.woff2')
+      format('woff2'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/NEXONLv1Gothic/NEXONLv1Gothic-Regular.woff')
+      format('woff');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'NEXON Lv1 Gothic';
+  src:
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/NEXONLv1Gothic/NEXONLv1Gothic-Bold.woff2')
+      format('woff2'),
+    url('https://cdn.jsdelivr.net/gh/fonts-archive/NEXONLv1Gothic/NEXONLv1Gothic-Bold.woff')
+      format('woff');
+  font-weight: 700;
+  font-style: normal;
+}
+
+.font-title {
+  font-family: 'NEXON Lv1 Gothic', sans-serif;
+}
+
+.font-body {
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+@keyframes blob-move {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+
+  to {
+    transform: translate(20px, -20px) scale(1.1);
+  }
+}
+
+.animate-blob {
+  animation: blob-move 10s infinite alternate;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.marquee-container {
+  display: flex;
+  width: max-content;
+}
+
+.marquee-container:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+.animate-marquee {
+  display: flex;
+  flex-shrink: 0;
+  animation: marquee 120s linear infinite;
+}
+
+.text-primary {
+  color: #3a78e9;
+}
+
+.text-primary-dark {
+  color: #0d3f9c;
+}
+
+.bg-primary {
+  background-color: #3a78e9;
+}
+
+.bg-primary-light {
+  background-color: #c9d6fe;
+}
+
+.bg-primary-dark {
+  background-color: #0d3f9c;
+}
+
+.border-primary {
+  border-color: #3a78e9;
+}
+
+.border-primary-light {
+  border-color: #c9d6fe;
+}
+
+.shadow-primary {
+  --tw-shadow-color: rgba(58, 120, 233, 0.3);
+}
+
+.hover\:bg-primary-dark:hover {
+  background-color: #0d3f9c;
+}
+
+.hover\:text-primary:hover {
+  color: #3a78e9;
+}
+
+.selection\:bg-primary-light::selection {
+  background-color: #c9d6fe;
+}
