@@ -1,3 +1,5 @@
+import type { UserRole } from '@/shared/types/auth.types';
+
 export interface CompanyInfo {
     companyId: string;
     companyName: string;
@@ -16,15 +18,16 @@ export interface UserInfo {
     mannerTemp?: number;
     company?: CompanyInfo | null;
     rank?: RankInfo | null;
-    role: 'SERVICEADMIN' | 'COMPANYADMIN' | 'USER';
+    role: UserRole;
     createdAt?: string;
 }
 
-export interface LoginResponse {
-    code: string;
-    message: string;
-    data: {
-        accessToken: string;
-        role: UserInfo['role'];
-    } | null;
+export interface SignUpRequest {
+    name: string;
+    email: string;
+    password: string;
+    phoneNumber: string;
+    birth: string;
+    companyName?: string;
+    rankName?: string;
 }
