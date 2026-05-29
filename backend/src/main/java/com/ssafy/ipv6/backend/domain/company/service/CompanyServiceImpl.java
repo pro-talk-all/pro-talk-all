@@ -1,11 +1,10 @@
 package com.ssafy.ipv6.backend.domain.company.service;
 
 import com.ssafy.ipv6.backend.common.auth.dto.LoginUserDto;
-import com.ssafy.ipv6.backend.common.auth.service.AuthService;
 import com.ssafy.ipv6.backend.common.dto.ErrorCode;
 import com.ssafy.ipv6.backend.common.exception.CustomException;
 import com.ssafy.ipv6.backend.domain.company.dto.request.AddEmployeeRequestDto;
-import com.ssafy.ipv6.backend.domain.company.dto.request.CompanyRegistRequestDto;
+import com.ssafy.ipv6.backend.domain.company.dto.request.CompanyRegisterRequestDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyDetailResponseDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.CompanyListResponseDto;
 import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeDetailResponseDto;
@@ -13,17 +12,15 @@ import com.ssafy.ipv6.backend.domain.company.dto.response.EmployeeListResponseDt
 import com.ssafy.ipv6.backend.domain.company.entity.CompanyEntity;
 import com.ssafy.ipv6.backend.domain.company.repository.CompanyRepository;
 import com.ssafy.ipv6.backend.domain.rank.entity.RankEntity;
-import com.ssafy.ipv6.backend.domain.rank.respository.RankRepository;
+import com.ssafy.ipv6.backend.domain.rank.repository.RankRepository;
 import com.ssafy.ipv6.backend.domain.user.entity.UserEntity;
 import com.ssafy.ipv6.backend.domain.user.repository.UserRepository;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -32,11 +29,11 @@ public class CompanyServiceImpl implements CompanyService {
   private final CompanyRepository companyRepository;
   private final RankRepository rankRepository;
   private final UserRepository userRepository;
-  private final AuthService authService;
+  private final CompanyAccessValidator companyAccessValidator;
 
   @Override
   @Transactional
-  public void registCompany(CompanyRegistRequestDto request) {
+  public void registerCompany(CompanyRegisterRequestDto request) {
 
     if (companyRepository.findByCompanyName(request.getCompanyName()).isPresent()) {
       throw new CustomException(ErrorCode.DUPLICATE_COMPANY_NAME);
@@ -71,11 +68,8 @@ public class CompanyServiceImpl implements CompanyService {
   }
 
   @Override
-  public EmployeeListResponseDto getEmployees(LoginUserDto loginUser) {
-
-    UUID companyId = loginUser.getCompanyId();
-
-    authService.validateCompanyAdmin(loginUser, companyId);
+  public EmployeeListResponseDto getEmployees(LoginUserDto loginUser, UUID companyId) {
+    companyAccessValidator.validateAdmin(loginUser, companyId);
 
     List<UserEntity> userEntities = userRepository.findAllByCompany_CompanyId(companyId);
 
@@ -83,21 +77,11 @@ public class CompanyServiceImpl implements CompanyService {
   }
 
   @Override
-  public EmployeeDetailResponseDto getEmployeeDetail(LoginUserDto loginUser, UUID userId) {
-    // 1. 직원 조회
-    UserEntity employee =
-        userRepository
-            .findByUserId(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+  public EmployeeDetailResponseDto getEmployeeDetail(
+      LoginUserDto loginUser, UUID companyId, UUID userId) {
+    UserEntity employee = companyAccessValidator.getEmployeeInCompanyById(companyId, userId);
+    companyAccessValidator.validateAdmin(loginUser, companyId);
 
-    // 2. 권한 검증 (요청자와 대상자가 같은 회사 소속인지 확인)
-    if (employee.getCompany() == null
-        || !employee.getCompany().getCompanyId().equals(loginUser.getCompanyId())) {
-      throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
-    }
-    authService.validateCompanyAdmin(loginUser, employee.getCompany().getCompanyId());
-
-    // 3. DTO로 변환하여 반환
     return EmployeeDetailResponseDto.from(employee);
   }
 
@@ -105,16 +89,10 @@ public class CompanyServiceImpl implements CompanyService {
   @Transactional
   public void addEmployee(LoginUserDto loginUser, UUID companyId, AddEmployeeRequestDto request) {
 
-    authService.validateCompanyAdmin(loginUser, companyId);
+    companyAccessValidator.validateAdmin(loginUser, companyId);
 
     UserEntity user =
-        userRepository
-            .findByEmail(request.getEmail())
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
-
-    if (user.getCompany() == null || !user.getCompany().getCompanyId().equals(companyId)) {
-      throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
-    }
+        companyAccessValidator.getEmployeeInCompanyByEmail(companyId, request.getEmail());
 
     if (user.getIsApproved()) {
       throw new CustomException(ErrorCode.USER_ALREADY_APPROVED);
@@ -127,16 +105,9 @@ public class CompanyServiceImpl implements CompanyService {
   @Transactional
   public void removeEmployee(LoginUserDto loginUser, UUID companyId, UUID userId) {
 
-    authService.validateCompanyAdmin(loginUser, companyId);
+    companyAccessValidator.validateAdmin(loginUser, companyId);
 
-    UserEntity user =
-        userRepository
-            .findByUserId(userId)
-            .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
-
-    if (user.getCompany() == null || !user.getCompany().getCompanyId().equals(companyId)) {
-      throw new CustomException(ErrorCode.USER_NOT_IN_COMPANY);
-    }
+    UserEntity user = companyAccessValidator.getEmployeeInCompanyById(companyId, userId);
 
     user.removeFromCompany();
 
@@ -147,7 +118,7 @@ public class CompanyServiceImpl implements CompanyService {
   @Transactional
   public void updateCultureFit(LoginUserDto loginUser, String cultureFit) {
     UUID companyId = loginUser.getCompanyId();
-    authService.validateCompanyAdmin(loginUser, companyId);
+    companyAccessValidator.validateAdmin(loginUser, companyId);
 
     CompanyEntity company =
         companyRepository
@@ -161,7 +132,7 @@ public class CompanyServiceImpl implements CompanyService {
   @Override
   public String getCultureFit(LoginUserDto loginUser) {
     UUID companyId = loginUser.getCompanyId();
-    authService.validateCompanyAdmin(loginUser, companyId);
+    companyAccessValidator.validateAdmin(loginUser, companyId);
 
     CompanyEntity company =
         companyRepository

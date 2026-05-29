@@ -1,5 +1,16 @@
 package com.ssafy.ipv6.backend.domain.admin.dto.request;
 
+import static com.ssafy.ipv6.backend.common.validation.ValidationMessages.BIRTH_REQUIRED_FIELD_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationMessages.COMPANY_ID_REQUIRED_FIELD_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationMessages.EMAIL_REQUIRED_FIELD_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationMessages.NAME_REQUIRED_FIELD_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationMessages.PASSWORD_REQUIRED_FIELD_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationMessages.PHONE_NUMBER_REQUIRED_FIELD_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.EMAIL_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.EMAIL_PATTERN;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.PHONE_NUMBER_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.PHONE_NUMBER_PATTERN;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -13,25 +24,23 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CreateCompanyAdminRequestDto {
 
-  @NotBlank(message = "이메일은 필수입니다.")
-  @Pattern(
-      regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
-      message = "올바른 이메일 형식이 아닙니다.")
+  @NotBlank(message = EMAIL_REQUIRED_FIELD_MESSAGE)
+  @Pattern(regexp = EMAIL_PATTERN, message = EMAIL_MESSAGE)
   private String email;
 
-  @NotBlank(message = "비밀번호는 필수입니다.")
+  @NotBlank(message = PASSWORD_REQUIRED_FIELD_MESSAGE)
   private String password;
 
-  @NotBlank(message = "이름은 필수입니다.")
+  @NotBlank(message = NAME_REQUIRED_FIELD_MESSAGE)
   private String name;
 
-  @NotBlank(message = "전화번호는 필수입니다.")
-  @Pattern(regexp = "^01([0|1|6|7|8|9])-?([0-9]{4})-?([0-9]{4})$", message = "올바른 전화번호 형식이 아닙니다.")
+  @NotBlank(message = PHONE_NUMBER_REQUIRED_FIELD_MESSAGE)
+  @Pattern(regexp = PHONE_NUMBER_PATTERN, message = PHONE_NUMBER_MESSAGE)
   private String phoneNumber;
 
-  @NotBlank(message = "생년월일은 필수입니다.")
+  @NotBlank(message = BIRTH_REQUIRED_FIELD_MESSAGE)
   private String birth;
 
-  @NotNull(message = "기업 ID는 필수입니다.")
+  @NotNull(message = COMPANY_ID_REQUIRED_FIELD_MESSAGE)
   private UUID companyId;
 }

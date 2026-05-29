@@ -30,6 +30,6 @@ public class AdminController {
       @LoginUser LoginUserDto loginUser, @Valid @RequestBody CreateCompanyAdminRequestDto request) {
     adminService.createCompanyAdmin(loginUser, request);
 
-    return ResponseDto.success(HttpStatus.CREATED, "기업 관리자 계정이 성공적으로 생성되었습니다.", null);
+    return ResponseDto.success(HttpStatus.CREATED, "기업 관리자 계정이 성공적으로 생성되었습니다.");
   }
 }
