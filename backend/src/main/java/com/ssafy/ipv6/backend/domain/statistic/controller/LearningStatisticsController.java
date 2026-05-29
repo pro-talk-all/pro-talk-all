@@ -45,6 +45,6 @@ public class LearningStatisticsController {
     learningStatisticsService.logDeckStudy(
         loginUser.getUserId(), request.getDeckId(), request.getDuration());
 
-    return ResponseDto.success(HttpStatus.OK, "학습 로그 저장에 성공했습니다.", null);
+    return ResponseDto.success(HttpStatus.OK, "학습 로그 저장에 성공했습니다.");
   }
 }

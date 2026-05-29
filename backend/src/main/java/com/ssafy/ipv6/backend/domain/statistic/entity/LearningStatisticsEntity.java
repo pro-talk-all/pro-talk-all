@@ -44,13 +44,13 @@ public class LearningStatisticsEntity {
       Integer totalVocabCount,
       Integer totalSimulCount) {
     this.userId = userId;
-    this.scoreComprehension = scoreComprehension;
-    this.scoreAccuracy = scoreAccuracy;
-    this.scoreEtiquette = scoreEtiquette;
-    this.scoreExpression = scoreExpression;
-    this.scoreClarity = scoreClarity;
-    this.totalVocabCount = totalVocabCount;
-    this.totalSimulCount = totalSimulCount;
+    this.scoreComprehension = defaultZero(scoreComprehension);
+    this.scoreAccuracy = defaultZero(scoreAccuracy);
+    this.scoreEtiquette = defaultZero(scoreEtiquette);
+    this.scoreExpression = defaultZero(scoreExpression);
+    this.scoreClarity = defaultZero(scoreClarity);
+    this.totalVocabCount = defaultZero(totalVocabCount);
+    this.totalSimulCount = defaultZero(totalSimulCount);
   }
 
   public void updateScores(int comp, int acc, int eti, int exp, int clar) {
@@ -79,5 +79,9 @@ public class LearningStatisticsEntity {
     int currentVal = (current == null) ? 0 : current;
     int count = (this.totalSimulCount == null) ? 0 : this.totalSimulCount;
     return (int) Math.round(((double) currentVal * count + newVal) / (count + 1));
+  }
+
+  private int defaultZero(Integer value) {
+    return value == null ? 0 : value;
   }
 }
