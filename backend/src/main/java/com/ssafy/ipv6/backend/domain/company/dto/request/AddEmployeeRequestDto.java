@@ -1,5 +1,9 @@
 package com.ssafy.ipv6.backend.domain.company.dto.request;
 
+import static com.ssafy.ipv6.backend.common.validation.ValidationMessages.EMAIL_REQUIRED_FIELD_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.EMAIL_MESSAGE;
+import static com.ssafy.ipv6.backend.common.validation.ValidationPatterns.EMAIL_PATTERN;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
@@ -11,9 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AddEmployeeRequestDto {
 
-  @NotBlank(message = "이메일은 필수입니다.")
-  @Pattern(
-      regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
-      message = "올바른 이메일 형식이 아닙니다.")
+  @NotBlank(message = EMAIL_REQUIRED_FIELD_MESSAGE)
+  @Pattern(regexp = EMAIL_PATTERN, message = EMAIL_MESSAGE)
   private String email;
 }
