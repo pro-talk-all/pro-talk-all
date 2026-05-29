@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Edit2 } from 'lucide-react';
-import { UserEditModal } from './UserEditModal';
-import { PasswordConfirmModal } from './PasswordConfirmModal';
-import type { UserInfo } from '@/features/auth/model/types';
+import type { UserInfo } from '@/features/auth';
+import { formatDotDateValue } from '@/shared/lib/date';
+import { clamp } from '@/shared/lib/number';
+import { formatBirthDate, formatKoreanPhoneNumber } from '@/shared/lib/profile';
 import symbolBlackLogo from '@/assets/logo/symbol_black.svg';
+import { PasswordConfirmModal } from './PasswordConfirmModal';
+import { UserEditModal } from './UserEditModal';
 
 interface UserInfoSectionProps {
   userInfo: UserInfo;
@@ -26,37 +29,8 @@ export const UserInfoSection = ({ userInfo }: UserInfoSectionProps) => {
   const handleEditClick = () => setIsPasswordModalOpen(true);
   const handlePasswordConfirmed = () => setIsEditModalOpen(true);
 
-  const formatJoinedDate = (dateString?: string) => {
-    if (!dateString) return '-';
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}.${month}.${day}`;
-  };
-
-  const formatPhoneNumber = (phone?: string) => {
-    if (!phone) return '-';
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length === 11) return `${digits.slice(0, 3)} - ${digits.slice(3, 7)} - ${digits.slice(7)}`;
-    if (digits.length === 10) return `${digits.slice(0, 3)} - ${digits.slice(3, 6)} - ${digits.slice(6)}`;
-    return phone;
-  };
-
-  const formatBirthDate = (birth?: string) => {
-    if (!birth) return '-';
-    const digits = birth.replace(/\D/g, '');
-    if (digits.length === 8) return `${digits.slice(0, 4)}.${digits.slice(4, 6)}.${digits.slice(6)}`;
-    const date = new Date(birth);
-    if (Number.isNaN(date.getTime())) return birth;
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}.${month}.${day}`;
-  };
-
   const mannerTemp = Number(userInfo.mannerTemp ?? 36.5);
-  const mannerBarWidth = Math.max(30, Math.min(mannerTemp, 100));
+  const mannerBarWidth = clamp(mannerTemp, 30, 100);
 
   return (
     <section className="flex w-full gap-6 items-stretch">
@@ -91,17 +65,23 @@ export const UserInfoSection = ({ userInfo }: UserInfoSectionProps) => {
         <div className="w-[48%] grid grid-cols-1 gap-2 text-gray-600 content-center">
           <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-4 py-2 min-h-[42px]">
             <span className="font-semibold text-gray-500 text-[12px]">{LABEL_PHONE}</span>
-            <span className="font-semibold text-gray-900 truncate max-w-[65%] text-right text-[13px]">{formatPhoneNumber(userInfo.phoneNumber)}</span>
+            <span className="font-semibold text-gray-900 truncate max-w-[65%] text-right text-[13px]">
+              {formatKoreanPhoneNumber(userInfo.phoneNumber)}
+            </span>
           </div>
 
           <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-4 py-2 min-h-[42px]">
             <span className="font-semibold text-gray-500 text-[12px]">{LABEL_BIRTH}</span>
-            <span className="font-semibold text-gray-900 truncate max-w-[65%] text-right text-[13px]">{formatBirthDate(userInfo.birth)}</span>
+            <span className="font-semibold text-gray-900 truncate max-w-[65%] text-right text-[13px]">
+              {formatBirthDate(userInfo.birth)}
+            </span>
           </div>
 
           <div className="flex items-center justify-between rounded-xl bg-gray-50 border border-gray-100 px-4 py-2 min-h-[42px]">
             <span className="font-semibold text-gray-500 text-[12px]">{LABEL_JOINED}</span>
-            <span className="font-semibold text-gray-900 truncate max-w-[65%] text-right text-[13px]">{formatJoinedDate(userInfo.createdAt)}</span>
+            <span className="font-semibold text-gray-900 truncate max-w-[65%] text-right text-[13px]">
+              {formatDotDateValue(userInfo.createdAt)}
+            </span>
           </div>
         </div>
 

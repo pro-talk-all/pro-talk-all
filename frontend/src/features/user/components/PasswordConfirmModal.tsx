@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { KeyRound, X } from 'lucide-react';
-import api from '@/shared/api/axiosInstance';
+import { X } from 'lucide-react';
+import { usePasswordConfirmation } from '../model/usePasswordConfirmation';
 
 interface PasswordConfirmModalProps {
   isOpen: boolean;
@@ -9,38 +8,12 @@ interface PasswordConfirmModalProps {
 }
 
 export function PasswordConfirmModal({ isOpen, onClose, onConfirm }: PasswordConfirmModalProps) {
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { password, setPassword, error, isLoading, handleSubmit } = usePasswordConfirmation({
+    onClose,
+    onConfirm,
+  });
 
   if (!isOpen) return null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    if (!password.trim()) {
-      setError('비밀번호를 입력해주세요.');
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const response = await api.post('/users/verify-password', { password });
-      if (response.data.code === 'SUCCESS' || response.status === 200) {
-        setPassword('');
-        onConfirm();
-        onClose();
-      } else {
-        setError(response.data.message || '비밀번호가 일치하지 않습니다.');
-      }
-    } catch {
-      setError('서버 연결 실패');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -79,7 +52,4 @@ export function PasswordConfirmModal({ isOpen, onClose, onConfirm }: PasswordCon
       </div>
     </div>
   );
-
 }
-
-
