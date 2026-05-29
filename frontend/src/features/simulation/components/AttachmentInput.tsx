@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect, type KeyboardEvent } from 'react';
 import { X, Check, Paperclip } from 'lucide-react';
-
-interface Suggestion {
-    name: string;
-}
+import { cn } from '@/shared/lib/class-name';
+import {
+    appendLimitedUniqueString,
+    filterStringSuggestions,
+    removeString,
+} from '../model/suggestions';
+import { useSuggestionInput } from '../model/useSuggestionInput';
 
 interface AttachmentInputProps {
     value: string[];
@@ -16,7 +18,6 @@ interface AttachmentInputProps {
         container?: string;
         input?: string;
         chip?: string;
-        button?: string;
     };
 }
 
@@ -29,88 +30,45 @@ export const AttachmentInput = ({
     maxItems,
     customStyles = {},
 }: AttachmentInputProps) => {
-    const [inputValue, setInputValue] = useState('');
-    const [isOpen, setIsOpen] = useState(false);
-    const [activeIndex, setActiveIndex] = useState(0);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    // Filter suggestions based on input
-    const filteredSuggestions = suggestions.filter(
-        (s) =>
-            !value.includes(s) &&
-            s.toLowerCase().includes(inputValue.toLowerCase())
-    );
-
-    // Handle outside click to close dropdown
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
     const addFile = (fileName: string) => {
-        if (maxItems && value.length >= maxItems) {
-            // Option 1: Replace if maxItems is 1
-            if (maxItems === 1) {
-                onChange([fileName]);
-                setInputValue('');
-                setIsOpen(false);
-                inputRef.current?.focus();
-                return;
-            }
-            // Option 2: Block if maxItems > 1 (or make replacement behavior standard)
-            // For now, let's just return to prevent adding more
+        if (maxItems && value.length >= maxItems && maxItems > 1) {
             return;
         }
 
-        if (!value.includes(fileName)) {
-            onChange([...value, fileName]);
+        const nextValue = appendLimitedUniqueString(value, fileName, maxItems);
+        if (nextValue !== value) {
+            onChange(nextValue);
         }
-        setInputValue('');
-        setIsOpen(false);
-        inputRef.current?.focus();
     };
 
     const removeFile = (fileToRemove: string) => {
-        onChange(value.filter((file) => file !== fileToRemove));
+        onChange(removeString(value, fileToRemove));
     };
 
-    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Backspace' && !inputValue && value.length > 0) {
-            removeFile(value[value.length - 1]);
-        } else if (e.key === 'Enter') {
-            e.preventDefault();
-            if (isOpen && filteredSuggestions.length > 0) {
-                addFile(filteredSuggestions[activeIndex]);
-            } else if (inputValue) {
-                addFile(inputValue);
-            }
-        } else if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setActiveIndex((prev) => (prev + 1) % filteredSuggestions.length);
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            setActiveIndex((prev) => (prev - 1 + filteredSuggestions.length) % filteredSuggestions.length);
-        } else if (e.key === 'Escape') {
-            setIsOpen(false);
-        }
-    };
-
-    const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setInputValue(e.target.value);
-        setIsOpen(true);
-        setActiveIndex(0);
-    };
+    const {
+        inputValue,
+        isOpen,
+        setIsOpen,
+        activeIndex,
+        setActiveIndex,
+        suggestions: filteredSuggestions,
+        inputRef,
+        containerRef,
+        addValue,
+        handleInput,
+        handleKeyDown,
+    } = useSuggestionInput({
+        value,
+        getSuggestions: (inputValue) => filterStringSuggestions(suggestions, inputValue, value),
+        getSuggestionValue: (suggestion) => suggestion,
+        onAdd: addFile,
+        onRemove: removeFile,
+    });
 
     return (
         <div
             ref={containerRef}
-            className={customStyles.container || "grid grid-cols-[100px_1fr] items-start pt-2 pb-2"}
+            className={customStyles.container || 'grid grid-cols-[100px_1fr] items-start pt-2 pb-2'}
             onClick={() => inputRef.current?.focus()}
         >
             {label && <label className="font-bold text-gray-800 dark:text-gray-200 text-sm py-1.5">{label}</label>}
@@ -119,7 +77,7 @@ export const AttachmentInput = ({
                     {value.map((fileName) => (
                         <span
                             key={fileName}
-                            className={customStyles.chip || "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700"}
+                            className={customStyles.chip || 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700'}
                         >
                             <Paperclip className="w-3 h-3 text-gray-500" />
                             {fileName}
@@ -130,6 +88,7 @@ export const AttachmentInput = ({
                                     removeFile(fileName);
                                 }}
                                 className="p-0.5 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors"
+                                aria-label={`${fileName} 제거`}
                             >
                                 <X className="w-3 h-3" />
                             </button>
@@ -149,18 +108,19 @@ export const AttachmentInput = ({
                     )}
                 </div>
 
-                {/* Dropdown */}
                 {isOpen && filteredSuggestions.length > 0 && (
                     <div className="absolute top-full left-0 z-50 w-full mt-1 bg-white dark:bg-card-dark rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden max-h-60 overflow-y-auto">
                         <ul>
                             {filteredSuggestions.map((suggestion, index) => (
                                 <li
                                     key={suggestion}
-                                    className={`px-4 py-2 cursor-pointer flex items-center justify-between text-sm ${index === activeIndex
-                                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-100'
-                                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
-                                        }`}
-                                    onClick={() => addFile(suggestion)}
+                                    className={cn(
+                                        'px-4 py-2 cursor-pointer flex items-center justify-between text-sm',
+                                        index === activeIndex
+                                            ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-100'
+                                            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
+                                    )}
+                                    onClick={() => addValue(suggestion)}
                                     onMouseEnter={() => setActiveIndex(index)}
                                 >
                                     <div className="flex flex-col">

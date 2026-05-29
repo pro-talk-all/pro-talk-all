@@ -1,8 +1,7 @@
-import { useRef } from 'react';
-import { EmailRecipientInput } from '@/features/simulation/components/EmailRecipientInput';
-import { AttachmentInput } from '@/features/simulation/components/AttachmentInput';
+import { AttachmentInput } from './AttachmentInput';
+import { NaverRecipientRow } from './MailFormRecipientRows';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
-import type { MailFormProps } from '@/features/simulation/types/component.types';
+import type { MailFormProps } from '../types/component.types';
 
 export const MailFormNaver = ({
     to,
@@ -25,16 +24,15 @@ export const MailFormNaver = ({
     bccPlaceholder,
     isSubmitting,
 }: MailFormProps) => {
-
-    const contentRef = useRef<HTMLTextAreaElement>(null);
+    const excludedRecipients = [...to, ...cc, ...bcc];
 
     return (
         <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
             <div className="bg-white min-h-[640px] pb-6 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600">
-                {/* Header Toolbar Area - Naver Style */}
                 <div className="border-b border-gray-200 px-4 py-3 top-0 bg-white z-10 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <button
+                            type="button"
                             onClick={onSubmit}
                             disabled={isSubmitting}
                             className="bg-[#03C75A] hover:bg-[#02b351] text-white px-4 py-1.5 rounded-sm font-bold text-sm transition-colors border border-transparent disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 shadow-sm"
@@ -51,69 +49,34 @@ export const MailFormNaver = ({
                     </div>
                 </div>
 
-                {/* Form Area - Naver Style */}
                 <div className="px-6 py-4 mx-auto">
                     <div className="space-y-1">
-                        {/* Recipient Rows */}
-                        <div className="grid grid-cols-[100px_1fr] items-start border-b border-gray-100 py-1">
-                            <label className="text-sm font-bold text-gray-700 pt-2">받는사람</label>
-                            <div className="w-full">
-                                <EmailRecipientInput
-                                    label=""
-                                    value={to}
-                                    onChange={setTo}
-                                    suggestions={suggestions}
-                                    placeholder={recipientPlaceholder || '받는사람'}
-                                    exclude={[...to, ...cc, ...bcc]}
-                                    customStyles={{
-                                        container: "border-none px-0 shadow-none bg-transparent",
-                                        input: "text-sm",
-                                        chip: "bg-[#E5F9E9] text-[#03C75A] rounded px-2 py-0.5 text-sm",
-                                        list: "mt-1 shadow-lg border-gray-200"
-                                    }}
-                                />
-                            </div>
-                        </div>
+                        <NaverRecipientRow
+                            label="받는사람"
+                            value={to}
+                            onChange={setTo}
+                            suggestions={suggestions}
+                            placeholder={recipientPlaceholder}
+                            excludedRecipients={excludedRecipients}
+                            variant="primary"
+                        />
+                        <NaverRecipientRow
+                            label="참조"
+                            value={cc}
+                            onChange={setCc}
+                            suggestions={suggestions}
+                            placeholder={ccPlaceholder}
+                            excludedRecipients={excludedRecipients}
+                        />
+                        <NaverRecipientRow
+                            label="숨은참조"
+                            value={bcc}
+                            onChange={setBcc}
+                            suggestions={suggestions}
+                            placeholder={bccPlaceholder}
+                            excludedRecipients={excludedRecipients}
+                        />
 
-                        <div className="grid grid-cols-[100px_1fr] items-start border-b border-gray-100 py-1">
-                            <label className="text-sm font-bold text-gray-700 pt-2">참조</label>
-                            <div className="w-full">
-                                <EmailRecipientInput
-                                    label=""
-                                    value={cc}
-                                    onChange={setCc}
-                                    suggestions={suggestions}
-                                    placeholder={ccPlaceholder || '참조'}
-                                    exclude={[...to, ...cc, ...bcc]}
-                                    customStyles={{
-                                        container: "border-none px-0 shadow-none bg-transparent",
-                                        input: "text-sm",
-                                        chip: "bg-gray-100 text-gray-700 rounded px-2 py-0.5 text-sm",
-                                    }}
-                                />
-                            </div>
-                        </div>
-                        {/* Only show BCC if there are suggestions or explicitly requested/needed, keeping simple for now, but following pattern */}
-                        <div className="grid grid-cols-[100px_1fr] items-start border-b border-gray-100 py-1">
-                            <label className="text-sm font-bold text-gray-700 pt-2">숨은참조</label>
-                            <div className="w-full">
-                                <EmailRecipientInput
-                                    label=""
-                                    value={bcc}
-                                    onChange={setBcc}
-                                    suggestions={suggestions}
-                                    placeholder={bccPlaceholder || '숨은참조'}
-                                    exclude={[...to, ...cc, ...bcc]}
-                                    customStyles={{
-                                        container: "border-none px-0 shadow-none bg-transparent",
-                                        input: "text-sm",
-                                        chip: "bg-gray-100 text-gray-700 rounded px-2 py-0.5 text-sm",
-                                    }}
-                                />
-                            </div>
-                        </div>
-
-                        {/* Subject */}
                         <div className="grid grid-cols-[100px_1fr] items-center border-b border-gray-100 py-2">
                             <label className="text-sm font-bold text-gray-700">제목</label>
                             <input
@@ -125,7 +88,6 @@ export const MailFormNaver = ({
                             />
                         </div>
 
-                        {/* Attachments */}
                         <div className="grid grid-cols-[100px_1fr] items-start border-b border-gray-100 py-2">
                             <div className="pt-1">
                                 <label className="text-sm font-bold text-gray-700">파일첨부</label>
@@ -140,19 +102,16 @@ export const MailFormNaver = ({
                                     maxItems={1}
                                     customStyles={{
                                         container: "border border-gray-200 rounded-sm px-3 py-1 bg-gray-50",
-                                        button: "hidden", // Hide default upload button if desired, or style it
                                     }}
                                 />
                             </div>
                         </div>
                     </div>
 
-                    {/* Editor Area */}
                     <div className="mt-4 border border-gray-300 rounded-md overflow-hidden min-h-[400px] flex flex-col">
                         <div className="bg-gray-200 border-b border-gray-300 h-10" />
 
                         <textarea
-                            ref={contentRef}
                             className="w-full flex-1 p-4 bg-white border-0 focus:ring-0 resize-none text-gray-800 text-sm leading-relaxed outline-none"
                             placeholder=""
                             value={content}

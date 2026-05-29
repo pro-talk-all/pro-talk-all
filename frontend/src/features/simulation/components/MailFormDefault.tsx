@@ -1,7 +1,7 @@
-import { EmailRecipientInput } from '@/features/simulation/components/EmailRecipientInput';
-import { AttachmentInput } from '@/features/simulation/components/AttachmentInput';
+import { EmailRecipientInput } from './EmailRecipientInput';
+import { AttachmentInput } from './AttachmentInput';
 import { LoadingSpinner } from '@/shared/ui/loading-spinner';
-import type { MailFormProps } from '@/features/simulation/types/component.types';
+import type { MailFormProps } from '../types/component.types';
 
 export const MailFormDefault = ({
     to,

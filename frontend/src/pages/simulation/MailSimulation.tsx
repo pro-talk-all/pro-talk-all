@@ -1,177 +1,69 @@
-import { useState, useEffect } from 'react';
+import { useCallback } from 'react';
 import { Monitor } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { simulationApi, type ScenarioDetailResponseDto, type SimulationRequestDto } from '@/features/simulation/api/simulationApi';
-import { LoadingSpinner } from '@/shared/ui/loading-spinner';
-import { MailFormDefault } from '@/features/simulation/components/MailFormDefault';
-import { MailFormNaver } from '@/features/simulation/components/MailFormNaver';
-import { MailFormGmail } from '@/features/simulation/components/MailFormGmail';
-import { MailFormOutlook } from '@/features/simulation/components/MailFormOutlook';
+import { PageErrorState, PageLoadingState } from '@/shared/ui/page-state';
+import {
+    getSimulationCategoryLabel,
+    getSimulationCategoryRouteState,
+    getSimulationMailThemeFromValue,
+    MailFormDefault,
+    MailFormGmail,
+    MailFormNaver,
+    MailFormOutlook,
+    useMailSimulation,
+    type MailSimulationSubmittedResult,
+} from '@/features/simulation';
 import { BackButton } from '@/shared/ui/back-button';
 
-type Theme = 'default' | 'naver' | 'gmail' | 'outlook';
+const MAIL_FORM_COMPONENTS = {
+    default: MailFormDefault,
+    naver: MailFormNaver,
+    gmail: MailFormGmail,
+    outlook: MailFormOutlook,
+};
 
 export const MailSimulation = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { scenarioId } = useParams<{ scenarioId: string }>();
+    const handleSubmitted = useCallback((result: MailSimulationSubmittedResult) => {
+        navigate('/app/simulation/result', { state: { result } });
+    }, [navigate]);
+    const {
+        scenario,
+        isLoading,
+        error,
+        theme,
+        setTheme,
+        to,
+        setTo,
+        cc,
+        setCc,
+        bcc,
+        setBcc,
+        subject,
+        setSubject,
+        content,
+        setContent,
+        attachmentFiles,
+        setAttachmentFiles,
+        suggestions,
+        attachmentSuggestions,
+        isSubmitting,
+        handleSubmit,
+    } = useMailSimulation({ scenarioId, onSubmitted: handleSubmitted });
 
-    const [scenario, setScenario] = useState<ScenarioDetailResponseDto | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [theme, setTheme] = useState<Theme>('default');
-
-    const stateCategory = (location.state as { category?: string } | null)?.category;
+    const stateCategory = getSimulationCategoryRouteState(location.state);
     const displayCategory = scenario?.category ?? stateCategory;
-    const categoryLabelMap: Record<string, string> = {
-        STUDENT: '대학생활',
-        NEW_EMPLOYEE: '신입사원',
-        COMPANY: '회사생활',
-    };
-    const categoryLabel = displayCategory ? (categoryLabelMap[displayCategory] ?? displayCategory) : null;
-
-    // Form state
-    const [to, setTo] = useState<string[]>([]);
-    const [cc, setCc] = useState<string[]>([]);
-    const [bcc, setBcc] = useState<string[]>([]);
-    const [subject, setSubject] = useState('');
-    const [content, setContent] = useState('');
-    const [attachmentFiles, setAttachmentFiles] = useState<string[]>([]);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [startTime] = useState(Date.now());
-
-    // Dynamic suggestions based on scenario
-    const [suggestions, setSuggestions] = useState<{ email: string; name: string }[]>([]);
-    const [attachmentSuggestions, setAttachmentSuggestions] = useState<string[]>([]);
-
-    useEffect(() => {
-        const fetchScenario = async () => {
-            if (!scenarioId) {
-                setError('시나리오 ID가 없습니다.');
-                setIsLoading(false);
-                return;
-            }
-
-            try {
-                setIsLoading(true);
-                const data = await simulationApi.getScenarioDetail(scenarioId);
-                setScenario(data);
-
-                if (data.recipientEmail) {
-                    setTo([data.recipientEmail]);
-                }
-                if (data.ccEmail) {
-                    setCc(data.ccEmail.split(',').map(e => e.trim()));
-                }
-                if (data.bccEmail) {
-                    setBcc(data.bccEmail.split(',').map(e => e.trim()));
-                }
-
-                if (data.instruction && data.instruction.length > 0) {
-                    const fullText = data.instruction.join('\n');
-
-                    // 1. Parse Email Suggestions
-                    const extractedSuggestions: { email: string; name: string }[] = [];
-                    const characterRegex = /\d+\.\s+([가-힣\w]+)\s+\([\w\s]+\/\s+([\w.@]+)\)/g;
-
-                    let match;
-                    while ((match = characterRegex.exec(fullText)) !== null) {
-                        if (match[1] && match[2]) {
-                            extractedSuggestions.push({
-                                name: match[1],
-                                email: match[2]
-                            });
-                        }
-                    }
-                    setSuggestions(extractedSuggestions);
-
-                    // 2. Parse Attachment Suggestions
-                    const attachmentMatch = fullText.match(/- 첨부파일:\s*(.+)/);
-                    if (attachmentMatch && attachmentMatch[1]) {
-                        const fileString = attachmentMatch[1].trim();
-                        if (fileString !== '(없음)' && fileString !== '없음') {
-                            const files = fileString.split(',').map(f => f.trim());
-                            setAttachmentSuggestions(files);
-                        } else {
-                            setAttachmentSuggestions([]);
-                        }
-                    } else {
-                        setAttachmentSuggestions([]);
-                    }
-                }
-
-            } catch (err) {
-                console.error('Failed to fetch scenario:', err);
-                setError('시나리오를 불러오는데 실패했습니다.');
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchScenario();
-    }, [scenarioId]);
-
-    const handleSubmit = async () => {
-        if (!scenario || !scenarioId) return;
-
-        // Validation
-        if (to.length === 0) {
-            alert('받는 사람을 입력해주세요.');
-            return;
-        }
-        if (!subject.trim()) {
-            alert('제목을 입력해주세요.');
-            return;
-        }
-        if (!content.trim() || content.trim().length < 10) {
-            alert('본문 내용은 최소 10자 이상이어야 합니다.');
-            return;
-        }
-
-        try {
-            setIsSubmitting(true);
-
-            // Calculate study duration in seconds
-            const studyDuration = Math.floor((Date.now() - startTime) / 1000);
-
-            const requestData: SimulationRequestDto = {
-                scenarioId: scenarioId,
-                userSubject: subject,
-                userRecipients: to,
-                userCc: cc,
-                userBcc: bcc,
-                inputContent: content,
-                studiedAt: new Date().toISOString(),
-                studyDuration: studyDuration,
-                attachmentTitle: attachmentFiles.join(','), // Join files with comma
-            };
-
-            const result = await simulationApi.submitSimulation(requestData);
-
-            // Navigate to result page with the response data
-            navigate('/app/simulation/result', { state: { result } });
-        } catch (err) {
-            console.error('Failed to submit simulation:', err);
-            alert('시뮬레이션 제출에 실패했습니다.');
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
+    const categoryLabel = getSimulationCategoryLabel(displayCategory);
+    const MailFormComponent = MAIL_FORM_COMPONENTS[theme];
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <div className="text-gray-600">시나리오를 불러오는 중...</div>
-            </div>
-        );
+        return <PageLoadingState message="시나리오를 불러오는 중..." />;
     }
 
     if (error || !scenario) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <div className="text-red-600">{error || '시나리오를 찾을 수 없습니다.'}</div>
-            </div>
-        );
+        return <PageErrorState message={error || '시나리오를 찾을 수 없습니다.'} />;
     }
 
     return (
@@ -180,7 +72,6 @@ export const MailSimulation = () => {
                 <div className="mb-5 flex items-center justify-between">
                     <BackButton onClick={() => navigate(-1)} />
 
-                    {/* Theme Selector */}
                     <div className="flex items-center gap-2">
                         <div className="text-xs font-medium text-gray-500 flex items-center gap-1">
                             <Monitor className="w-3.5 h-3.5" />
@@ -188,7 +79,7 @@ export const MailSimulation = () => {
                         </div>
                         <select
                             value={theme}
-                            onChange={(e) => setTheme(e.target.value as Theme)}
+                            onChange={(e) => setTheme(getSimulationMailThemeFromValue(e.target.value, theme))}
                             className="bg-white dark:bg-card-dark border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm rounded-md pl-2 pr-8 py-1 focus:ring-2 focus:ring-p-blue-primary focus:border-p-blue-primary outline-none h-8 w-32 cursor-pointer"
                         >
                             <option value="default">기본</option>
@@ -219,46 +110,35 @@ export const MailSimulation = () => {
                         <div>
                             <h3 className="font-bold text-gray-900 mb-2 text-lg">요구사항</h3>
                             <ul className="text-gray-600 text-sm space-y-1">
-                                {scenario.instruction?.map((req, index) => (
-                                    <li key={index}>{req}</li>
+                                {scenario.instruction?.map((req) => (
+                                    <li key={req}>{req}</li>
                                 ))}
                             </ul>
                         </div>
                     </div>
                 </div>
 
-                {(() => {
-                    const MailFormComponent = {
-                        default: MailFormDefault,
-                        naver: MailFormNaver,
-                        gmail: MailFormGmail,
-                        outlook: MailFormOutlook,
-                    }[theme];
-
-                    return (
-                        <MailFormComponent
-                            to={to}
-                            setTo={setTo}
-                            cc={cc}
-                            setCc={setCc}
-                            bcc={bcc}
-                            setBcc={setBcc}
-                            subject={subject}
-                            setSubject={setSubject}
-                            content={content}
-                            setContent={setContent}
-                            attachmentFiles={attachmentFiles}
-                            setAttachmentFiles={setAttachmentFiles}
-                            onSubmit={handleSubmit}
-                            suggestions={suggestions}
-                            attachmentSuggestions={attachmentSuggestions}
-                            isSubmitting={isSubmitting}
-                            recipientPlaceholder={scenario.recipientEmail}
-                            ccPlaceholder={scenario.ccEmail}
-                            bccPlaceholder={scenario.bccEmail}
-                        />
-                    );
-                })()}
+                <MailFormComponent
+                    to={to}
+                    setTo={setTo}
+                    cc={cc}
+                    setCc={setCc}
+                    bcc={bcc}
+                    setBcc={setBcc}
+                    subject={subject}
+                    setSubject={setSubject}
+                    content={content}
+                    setContent={setContent}
+                    attachmentFiles={attachmentFiles}
+                    setAttachmentFiles={setAttachmentFiles}
+                    onSubmit={handleSubmit}
+                    suggestions={suggestions}
+                    attachmentSuggestions={attachmentSuggestions}
+                    isSubmitting={isSubmitting}
+                    recipientPlaceholder={scenario.recipientEmail}
+                    ccPlaceholder={scenario.ccEmail}
+                    bccPlaceholder={scenario.bccEmail}
+                />
             </div>
         </div>
     );
