@@ -1,4 +1,5 @@
-import type { Vocabulary } from "@features/vocabulary/types/vocabulary.types.ts";
+import type { Vocabulary } from "../types/vocabulary.types";
+import type { MouseEvent } from "react";
 
 interface CompanyVocabularyListCardProps {
   data: Vocabulary;
@@ -13,7 +14,7 @@ export const CompanyVocabularyListCard = ({
 }: CompanyVocabularyListCardProps) => {
   const { id, title, creator, wordCount, isCompany } = data;
 
-  const handleEditClick = (e: React.MouseEvent) => {
+  const handleEditClick = (e: MouseEvent) => {
     e.stopPropagation();
     onEdit(id);
   };
